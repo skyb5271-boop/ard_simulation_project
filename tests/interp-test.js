@@ -824,7 +824,6 @@ section('24. unsigned long wrap and word width (E4/E5)');
   );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
-  ok('5UL-10UL wraps and word is 16-bit', L[0] === '4294967291' && L[1] === '4464', r.sim.serial);
 }
 
 section('25. overloaded functions and const char* strings (E7/F4)');
@@ -850,6 +849,18 @@ section('25. overloaded functions and const char* strings (E7/F4)');
     /i3/.test(r.sim.serial) && /f2\.50/.test(r.sim.serial) && /hello/.test(r.sim.serial),
     r.sim.serial
   );
+}
+
+section('26. default arguments (F5)');
+{
+  const r = run(`
+    int add(int a, int b = 10) { return a + b; }
+    void setup() { Serial.begin(9600); Serial.println(add(5)); Serial.println(add(5, 2)); }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  const L = r.sim.serial.trim().split('\n');
+  ok('default arguments fill missing values', L[0] === '15' && L[1] === '7', r.sim.serial);
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');

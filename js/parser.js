@@ -242,7 +242,12 @@
           this.expectOp(']');
           isArray = true;
         }
-        params.push({ type, name, isArray, pointer: !!star, ref: !!ref });
+        let def = null;
+        if (this.isOp('=')) {
+          this.next();
+          def = this.parseAssignment();
+        }
+        params.push({ type, name, isArray, pointer: !!star, ref: !!ref, default: def });
         if (this.eatOp(',')) continue;
         break;
       }

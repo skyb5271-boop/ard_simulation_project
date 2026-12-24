@@ -1218,7 +1218,10 @@
         }
         if (this.functions[name]) {
           const list = (this.functionList && this.functionList[name]) || [this.functions[name]];
-          let fn = list.find((f) => f.params.length === node.args.length);
+          let fn = list.find((f) => {
+            const req = f.params.filter((p) => !p.default).length;
+            return node.args.length >= req && node.args.length <= f.params.length;
+          });
           if (!fn) {
             throw this.err(
               'Wrong number of arguments to ' +
@@ -1254,6 +1257,10 @@
                 args.push({ __ptr: true, array: obj, index: idx });
               }
             } else args.push(yield* this.evalExpr(a, env));
+          }
+          for (let ai = node.args.length; ai < fn.params.length; ai++) {
+            const pdef = fn.params[ai];
+            args.push(pdef.default ? yield* this.evalExpr(pdef.default, env) : 0);
           }
           return yield* this.callUser(fn, args);
         }
