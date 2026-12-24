@@ -255,6 +255,7 @@
       this.capState = {};
       this.warnings = [];
       this.damagedPins = {};
+      this._digitalState = {};
       this.interrupts = {};
       this._pinLevels = {};
       this._levels = null;
@@ -384,6 +385,7 @@
       if (partId == null) {
         this.burned = {};
         this.damagedPins = {};
+        this._digitalState = {};
       } else {
         delete this.burned[partId];
       }
@@ -1099,7 +1101,42 @@
 
     readDigital(pinId) {
       if (this.modes[pinId] === MODE_OUTPUT) return (this.outputs[pinId] || 0) > 127 ? 1 : 0;
-      return this.levelOfPin(pinId) > 127 ? 1 : 0;
+      const net = this.pinNet(pinId);
+      if (!net) return 0;
+      let v = null;
+      try {
+        const board = this.board;
+        const gnd =
+          board &&
+          (this.nets.netOf(board.id, 'GND') ||
+            this.nets.netOf(board.id, 'GND1') ||
+            this.nets.netOf(board.id, 'GND2'));
+        const sol = this.dcSolve({
+          com: gnd || undefined,
+          probe: net,
+          includeSources: true,
+          includeMeters: true,
+          metersForBurn: true,
+        });
+        if (sol) {
+          const vv = gnd ? sol.nodeVoltage(net) - sol.nodeVoltage(gnd) : sol.nodeVoltage(net);
+          if (isFinite(vv)) v = vv;
+        }
+      } catch (e) {
+        v = null;
+      }
+      if (v == null) return this.levelOfPin(pinId) > 127 ? 1 : 0;
+      /* Uno input thresholds: below ~1.5 V is LOW, above ~3.0 V is HIGH,
+         and in between the pin keeps its previous reading (hysteresis). */
+      if (v < 1.5) {
+        this._digitalState[pinId] = 0;
+        return 0;
+      }
+      if (v > 3.0) {
+        this._digitalState[pinId] = 1;
+        return 1;
+      }
+      return this._digitalState[pinId] || 0;
     }
 
     levelOfPin(pinId) {

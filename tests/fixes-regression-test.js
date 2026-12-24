@@ -777,4 +777,26 @@ console.log('\nH. Cache warming preserves state and results');
 }
 
 console.log(`\n${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+
+console.log('\nZ. digitalRead uses the real solved pin voltage (A2)');
+{
+  n = 0;
+  const uno = mk('arduino-uno');
+  const r1 = mk('resistor', { value: 100000 });
+  const r2 = mk('resistor', { value: 1000 });
+  const sim = simOf(
+    [uno, r1, r2],
+    [w(uno, '5V', r1, '1'), w(r1, '2', uno, 'D2'), w(r1, '2', r2, '1'), w(r2, '2', uno, 'GND')]
+  );
+  ok('5V-100k-pin-1k-GND reads LOW, not HIGH', sim.readDigital('D2') === 0, sim.readDigital('D2'));
+  const uno2 = mk('arduino-uno');
+  const ra = mk('resistor', { value: 1000 });
+  const rb = mk('resistor', { value: 9000 });
+  const sim2 = simOf(
+    [uno2, ra, rb],
+    [w(uno2, '5V', ra, '1'), w(ra, '2', uno2, 'D3'), w(ra, '2', rb, '1'), w(rb, '2', uno2, 'GND')]
+  );
+  ok('divider at 4.5 V reads HIGH', sim2.readDigital('D3') === 1, sim2.readDigital('D3'));
+}
+console.log('\nfixed-regression: ' + passed + ' passed, ' + failed + ' failed');
+if (failed) process.exit(1);
