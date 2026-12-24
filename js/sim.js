@@ -1325,6 +1325,17 @@
       if (!net) return 0;
       const board = this.board;
       if (!board) return 0;
+      /* A PWM output on the same net switches 0/5 V; analogRead sees one of
+         those instantaneous levels, not the averaged voltage. */
+      for (const p of Object.keys(this.modes)) {
+        if (this.modes[p] === MODE_OUTPUT && this.isPwmPin(p)) {
+          const raw = Number(this.outputs[p] || 0);
+          if (raw > 0 && raw < 255 && this.nets.netOf(board.id, p) === net) {
+            const phase = (this.time * 490) % 1;
+            return phase < raw / 255 ? 1023 : 0;
+          }
+        }
+      }
       const gnd =
         this.nets.netOf(board.id, 'GND') ||
         this.nets.netOf(board.id, 'GND1') ||
