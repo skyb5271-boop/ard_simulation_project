@@ -1166,15 +1166,11 @@ console.log('\nT. Multimeter');
   link(pPowered, omP, 'COM', rP, '1');
   link(pPowered, omP, 'PROBE', rP, '2');
   meter = new AC.Sim(pPowered).states()[omP.id].meter;
-  /* An ohmmeter DEACTIVATES a powered supply (EMF -> short, internal resistance
-     kept); it does not delete it. With the battery across the resistor the
-     meter sees R in parallel with the battery's 1.5 ohm, and says the circuit is
-     powered. The unpowered control below reads the resistor itself. */
-  near(
-    'powered ohmmeter sees the deactivated supply in parallel',
-    meter.value,
-    (1000 * 1.5) / 1001.5,
-    0.01,
+  /* C10: a real ohmmeter refuses to measure resistance in a powered circuit
+     instead of inventing a number from the deactivated supply. */
+  ok(
+    'powered ohmmeter refuses the measurement',
+    meter.value === null && meter.overload && meter.display === '---',
     meter
   );
   ok('powered ohmmeter warns', /powered/i.test(meter.warning || ''), meter);
