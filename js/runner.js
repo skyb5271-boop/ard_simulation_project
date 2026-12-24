@@ -93,7 +93,9 @@
       while (remaining > 1e-9 && guard++ < 100000) {
         const now = this.sim.now();
         if (this.wakeAt > now) {
-          const adv = Math.min(remaining, this.wakeAt - now);
+          /* Advance in <=1 ms slices so pin edges are sampled at Arduino-like
+             resolution and interrupt handlers can fire during a delay. */
+          const adv = Math.min(remaining, this.wakeAt - now, 1);
           this.sim.update(adv);
           remaining -= adv;
           if (remaining <= 1e-9) break;

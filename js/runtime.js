@@ -481,7 +481,10 @@
       switch (node.type) {
         case 'Block': {
           const inner = new Env(env);
-          for (const s of node.body) yield* this.execStmt(s, inner);
+          for (const s of node.body) {
+            yield* this.execStmt(s, inner);
+            yield* this.runInterrupts();
+          }
           return;
         }
         case 'Empty':
