@@ -1,0 +1,114 @@
+﻿CircuitLab - flip / display improvement notes
+=============================================
+
+Requested change
+----------------
+Add a "Flip" option to the right-click menu on a component. A flipped part must
+keep its printed values (notably the battery voltage) readable, not mirrored.
+
+Applied to this copy (C:\...\ard\circuitlab_cfixe)
+--------------------------------------------------
+The flip fix and the display/graphics/appearance improvements listed in
+new_improv.text are now applied here, in the order below.
+
+Applied, in best order
+----------------------
+1. Flip primitives: AC.pinWorld() mirrors pin coordinates before rotation;
+   Canvas.partTransform() mirrors the artwork around the part centre. Wires
+   and pins stay aligned when a part is flipped.
+2. Readable text: Canvas.unmirrorTextForFlip() counter-mirrors <text> nodes so
+   the battery voltage, meter readouts and labels stay upright. It now also
+   runs after refreshPart() rebuilds artwork for live values - the case where
+   a flip could silently come back mirrored. The helper no longer skips
+   schematic-style art; the schematic auto-layout uses canonical symbols.
+3. Commands and discoverability:
+   - Right-click menu: "Rotate 90°", "Flip horizontal", "Flip vertical",
+     "Reset orientation", then separators before Duplicate/Copy and Delete.
+   - Properties panel: an Orientation group with rotate, flip H/V, reset and
+     a live status line.
+   - Keyboard: R rotates, H flips horizontally, Shift+H flips vertically.
+   - Command palette: Rotate / Flip H / Flip V / Reset orientation.
+   - Help shortcuts, onboarding tour and canvas hint mention the flip keys.
+4. Persistence: sanitizeProject() keeps flipX / flipY across save, autosave,
+   undo/redo, share links and imports; duplicate/copy/paste clone the whole
+   part, so orientation travels with it.
+5. Display / graphics / appearance polish:
+   - Small symmetric badge marks flipped parts at a glance.
+   - Pin-name labels use mirrored coordinates and swapped anchors, so they
+     stay outside the part instead of landing on top of it.
+   - Hover/selected pins and selected wires get a soft teal glow.
+   - Context menu gets separators and a clear hover/focus outline.
+   - Garbled Windows-1252/UTF-8 UI strings were repaired to proper UTF-8
+     (dashes, degree signs, quotes, multiplication and middle dots).
+6. Regression tests: tests/flip-test.js covers pin geometry (including flip
+   combined with rotation), transforms, text counter-mirroring (including
+   schematic-style art), flip/reset actions and live-art refresh.
+
+Follow-up investigation: Projects tab and LED measurement
+==========================================================
+
+"Project does not respond after choosing the Projects tab"
+----------------------------------------------------------
+Reproduced for real this time by serving the ACTUAL project folder over HTTP
+and using real pointer clicks (scripted .click() had hidden the cause).
+
+ROOT CAUSE: the onboarding tour overlay swallowed every click.
+  - js/app.js maybeStartTour() starts the tour on a fresh origin/localStorage.
+  - css/app.css .tour-overlay was position:fixed; inset:0; z-index:80 with
+    default pointer-events, so it covered the whole app.
+  - A real pointer click on "Projects" while the tour was active hit
+    document.elementFromPoint() -> "tourOverlay", not the button. The dialog
+    never opened: the app looked completely unresponsive. Dismissing the tour
+    first made every control (including Projects) work again.
+  - This affects any context without the "circuitlab:tourDone" localStorage
+    key: a first visit, incognito, file://, or simply another origin/port.
+FIX (both copies):
+  - .tour-overlay now has pointer-events:none; .tour-card keeps auto. The tour
+    is a visual guide and no longer blocks the app; Next/Skip still work.
+  Verified on the real project: with the tour visible, elementFromPoint over
+  Projects now returns the button label and a real click opens the dialog.
+
+SECOND CAUSE: stale service-worker cache.
+  - sw.js used cache-first with a fixed cache name ("circuitlab-v1"), so
+    activate() never cleared it and old JS/CSS was served indefinitely. UI
+    fixes therefore looked like they were never applied until a manual cache
+    clear. FIX: bumped to circuitlab-v2 and switched to network-first with a
+    cache fallback, so updated files reach the user on the next load while
+    offline use still works.
+
+Also kept from the first pass (defensive, no hang found in these paths):
+  - openDb() now has a 4 s timeout and a one-shot settle guard in case an IDB
+    open request never settles in some file:// or private-window contexts.
+  - openProjects()/migrateProjectsOnce() add .catch() so a failed count/init
+    can never stall the UI.
+  - A failed project list shows "Could not load projects from this browser"
+    and a 0 projects count instead of the misleading "No saved projects yet".
+
+Note: opening index.html directly from disk is still not the supported path;
+the Content-Security-Policy uses 'self', which some browsers do not match for
+file:// origins. Serve the folder over HTTP (for example `npx serve` or VS
+Code Live Server) if the blank-dialog behaviour persists.
+
+"Is it realistic that the multimeter cannot measure the LED's internal
+ resistance?"
+-----------------------------------------------------------------------
+Yes - it is realistic and was left unchanged. The multimeter's resistance mode
+uses a ~1.2 mA current-limited test source. An LED (red 1.8 V, green 2.2 V,
+blue 3.2 V, purple 3.3 V) cannot be forward-biased by that low-compliance
+source, so both probe orientations correctly report OL, which is what a real
+bench meter shows across a diode in resistance mode. The LED's rd = 10 ohm in
+js/sim.js is a small-signal dynamic resistance at an operating point
+(V = vf + I x 10), not a fixed ohmic resistance an ohmmeter can read; a real
+diode-test mode measures the forward voltage at a set current instead. Adding
+a readable "10 ohm" to the ohmmeter would be physically wrong.
+
+Suggested follow-ups, in recommended order
+------------------------------------------
+1. Add DOM-level tests (jsdom/Playwright) checking a flipped battery's value
+   transform on first render and after a live-value update.
+2. Add visual-regression snapshots for flipped LED, LCD, multimeter and
+   7-segment parts; their multi-element artwork is most likely to need tuning.
+3. Support multi-part selection and "Flip all selected".
+4. Add "Reset all orientations" to the command palette.
+5. Make the flip badge theme-aware (lighter fill in the high-contrast theme).
+6. Consider a keyboard-shortcut editor instead of fixed H / Shift+H.

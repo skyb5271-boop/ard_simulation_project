@@ -1,0 +1,108 @@
+{
+  "name": "circuitlab",
+  "productName": "CircuitLab",
+  "version": "1.1.2",
+  "private": true,
+  "description": "Static Arduino circuit simulator",
+  "author": "CircuitLab",
+  "license": "MIT",
+  "main": "desktop/main.js",
+  "scripts": {
+    "desktop": "electron .",
+    "desktop:icon": "node tools/make-icon.js",
+    "desktop:pack": "electron-builder --win --x64 --dir",
+    "desktop:build": "electron-builder --win --x64",
+    "desktop:portable": "electron-builder --win portable --x64",
+    "test:desktop": "node tools/desktop-smoke.js",
+    "serve": "npx serve .",
+    "build": "node tools/build.js",
+    "serve:dist": "npx serve dist",
+    "test": "node tests/interp-test.js && node tests/circuit-test.js && node tests/components-test.js && node tests/settings-test.js && node tests/fixes-regression-test.js && node tests/fuzz-regression-test.js && node tests/audit-regression-test.js && node tests/scratch-test.js",
+    "test:interp": "node tests/interp-test.js",
+    "test:circuit": "node tests/circuit-test.js",
+    "test:components": "node tests/components-test.js",
+    "test:settings": "node tests/settings-test.js",
+    "test:e2e": "playwright test",
+    "test:share": "node tests/share-test.js",
+    "test:sw": "node tools/build.js && node tests/sw-test.js",
+    "test:audit": "node tools/schematic-audit.js",
+    "test:connect": "node tests/schematic-connect-test.js",
+    "test:fidelity": "node tests/fidelity-test.js",
+    "check": "npm run lint && npm run format:check && npm test && npm run test:fidelity && npm run test:share && npm run test:sw && npm run test:audit && npm run test:physics && npm run test:bench && npm run test:exhaustive && npm run test:open && npm run test:pairs && npm run test:triples && npm run test:connect && npm run perf && npm run test:e2e",
+    "lint": "eslint js tests tools",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:pairs": "node tests/pair-sweep-test.js",
+    "test:triples": "node tests/triple-sweep-test.js",
+    "test:physics": "node tests/physics-test.js",
+    "test:bench": "node tests/bench-test.js",
+    "test:exhaustive": "node tests/exhaustive-test.js",
+    "test:open": "node tests/open-test.js",
+    "test:regress": "node tests/audit-regression-test.js",
+    "test:fixes": "node tests/fixes-regression-test.js",
+    "test:fuzz": "node tests/fuzz-regression-test.js",
+    "perf": "node tools/perf-bench.js",
+    "test:scratch": "node tests/scratch-test.js",
+    "desktop:build-win7": "electron-builder --config desktop/electron-builder-win7.json --win --x64",
+    "build:arduino3d": "node tools/build-arduino3d.js"
+  },
+  "build": {
+    "appId": "com.circuitlab.desktop",
+    "productName": "CircuitLab",
+    "copyright": "Copyright © CircuitLab contributors",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "desktop"
+    },
+    "files": [
+      "index.html",
+      "manifest.webmanifest",
+      "sw.js",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "desktop/**/*"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CircuitLab",
+      "artifactName": "CircuitLab-${version}-${arch}-setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "CircuitLab-${version}-${arch}-portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.49.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0",
+    "three": "^0.160.0"
+  }
+}

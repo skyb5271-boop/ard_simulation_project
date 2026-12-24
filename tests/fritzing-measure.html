@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fritzing part measurements</title>
+<style>
+  html, body { background: #f4f4f4; font-family: system-ui, sans-serif; }
+  #stage { position: absolute; left: 0; top: 0; }
+  .row { display: block; }
+  #out { white-space: pre-wrap; font: 12px/1.4 monospace; }
+</style>
+</head>
+<body>
+<pre id="out">measuring…</pre>
+<div id="stage"></div>
+<script src="../js/parts-art.js"></script>
+<script>
+const FZ = AC.fritzing;
+const host = document.getElementById('stage');
+const results = {};
+const NS = 'http://www.w3.org/2000/svg';
+
+function addSvg(key, scale) {
+  const meta = FZ.meta[key];
+  const [vx, vy, vw, vh] = meta.vb;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('xmlns', NS);
+  svg.setAttribute('viewBox', meta.vb.join(' '));
+  svg.setAttribute('width', String(vw * scale));
+  svg.setAttribute('height', String(vh * scale));
+  svg.style.display = 'block';
+  svg.style.overflow = 'visible';
+  svg.innerHTML = FZ.raw[key];
+  host.appendChild(svg);
+  return svg;
+}
+
+function centerOf(el, root) {
+  const tag = el.tagName.toLowerCase();
+  const m = el.getCTM().multiply(root.getCTM().inverse());
+  let pts = [];
+  if (tag === 'circle' || tag === 'ellipse') {
+    pts.push([+el.getAttribute('cx'), +el.getAttribute('cy')]);
+  } else if (tag === 'rect' || tag === 'image') {
+    pts.push([+el.getAttribute('x') + +el.getAttribute('width') / 2, +el.getAttribute('y') + +el.getAttribute('height') / 2]);
+  } else if (tag === 'line') {
+    pts.push([+el.getAttribute('x1'), +el.getAttribute('y1')]);
+    pts.push([+el.getAttribute('x2'), +el.getAttribute('y2')]);
+  } else {
+    const b = el.getBBox();
+    pts.push([b.x + b.width / 2, b.y + b.height / 2]);
+  }
+  return pts.map(([x, y]) => {
+    const p = new DOMPoint(x, y).matrixTransform(m);
+    return { x: +p.x.toFixed(4), y: +p.y.toFixed(4) };
+  });
+}
+
+for (const key of Object.keys(FZ.meta)) {
+  const meta = FZ.meta[key];
+  // render at a moderate scale; only used to measure user-space geometry
+  const scale = Math.min(4, Math.max(0.2, 600 / Math.max(meta.vb[2], meta.vb[3])));
+  const svg = addSvg(key, scale);
+  const bb = svg.getBBox();
+  const info = {
+    viewBox: meta.vb,
+    bbox: { x: +bb.x.toFixed(3), y: +bb.y.toFixed(3), w: +bb.width.toFixed(3), h: +bb.height.toFixed(3) },
+    pins: {},
+    legs: {},
+  };
+  svg.querySelectorAll('[id]').forEach((el) => {
+    const id = el.getAttribute('id');
+    const m = /-connector(\d+)(pin|leg)$/.exec(id);
+    if (!m) return;
+    const rec = { n: +m[1], tag: el.tagName.toLowerCase() };
+    const pts = centerOf(el, svg);
+    rec.pts = pts;
+    if (pts.length === 1) { rec.x = pts[0].x; rec.y = pts[0].y; }
+    if (m[2] === 'pin') info.pins[id.split('-').pop()] = rec;
+    else info.legs[id.split('-').pop()] = rec;
+  });
+  results[key] = info;
+  svg.remove();
+}
+
+document.getElementById('out').textContent = JSON.stringify(results, null, 1);
+window.__measure = results;
+(async () => {
+  try {
+    const res = await fetch('http://127.0.0.1:8127/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: btoa(unescape(encodeURIComponent(JSON.stringify(results, null, 1)))),
+    });
+    window.__saved = res.ok ? await res.text() : 'http ' + res.status;
+  } catch (e) { window.__saved = String(e); }
+})();
+</script>
+</body>
+</html>

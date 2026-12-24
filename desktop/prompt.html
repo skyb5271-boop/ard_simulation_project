@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline';"
+    />
+    <title>CircuitLab</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        font-family: 'Segoe UI', Inter, system-ui, sans-serif;
+        background: #ffffff;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        overflow: hidden;
+        user-select: none;
+        -webkit-app-region: drag;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        height: 100%;
+        padding: 20px 22px 18px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      input {
+        -webkit-app-region: no-drag;
+        user-select: text;
+        width: 100%;
+        padding: 9px 11px;
+        font: inherit;
+        font-size: 14px;
+        color: #0f172a;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        outline: none;
+      }
+      input:focus {
+        border-color: #0f766e;
+        box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+        background: #fff;
+      }
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: auto;
+      }
+      button {
+        -webkit-app-region: no-drag;
+        padding: 8px 16px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 1px solid #cbd5e1;
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+      button:hover {
+        background: #e2e8f0;
+      }
+      button.primary {
+        border-color: #0f766e;
+        background: #0f766e;
+        color: #ffffff;
+      }
+      button.primary:hover {
+        background: #0d655f;
+      }
+      button:focus-visible {
+        outline: 2px solid #0f766e;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="form" autocomplete="off">
+      <label id="label" for="input">Circuit name</label>
+      <input id="input" type="text" maxlength="60" spellcheck="false" />
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary" id="ok">OK</button>
+      </div>
+    </form>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var label = document.getElementById('label');
+        var input = document.getElementById('input');
+        var form = document.getElementById('form');
+        var cancel = document.getElementById('cancel');
+        label.textContent = params.get('message') || 'Circuit name';
+        input.value = params.get('value') || '';
+        input.focus();
+        input.select();
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          window.promptBridge.submit(input.value);
+        });
+        cancel.addEventListener('click', function () {
+          window.promptBridge.cancel();
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            window.promptBridge.cancel();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

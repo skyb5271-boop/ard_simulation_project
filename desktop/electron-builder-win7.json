@@ -1,0 +1,51 @@
+{
+  "appId": "com.circuitlab.desktop",
+  "productName": "CircuitLab",
+  "copyright": "Copyright © CircuitLab contributors",
+  "asar": true,
+  "electronVersion": "22.3.27",
+  "directories": {
+    "output": "release-win7-8",
+    "buildResources": "desktop"
+  },
+  "files": [
+    "index.html",
+    "manifest.webmanifest",
+    "sw.js",
+    "css/**/*",
+    "js/**/*",
+    "assets/**/*",
+    "desktop/**/*"
+  ],
+  "win": {
+    "icon": "icon.ico",
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64",
+          "ia32"
+        ]
+      },
+      {
+        "target": "portable",
+        "arch": [
+          "x64",
+          "ia32"
+        ]
+      }
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "CircuitLab Win7-8",
+    "artifactName": "CircuitLab-${version}-win7-8-${arch}-setup.${ext}"
+  },
+  "portable": {
+    "artifactName": "CircuitLab-${version}-win7-8-${arch}-portable.${ext}"
+  }
+}

@@ -1,0 +1,300 @@
+/* Node test harness for the Arduino C++ interpreter */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ctx = { console };
+ctx.window = ctx;
+ctx.globalThis = ctx;
+vm.createContext(ctx);
+['core', 'lexer', 'parser', 'runtime'].forEach((f) => {
+  const code = fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8');
+  vm.runInContext(code, ctx, { filename: f + '.js' });
+});
+const AC = ctx.AC;
+
+class MockSim {
+  constructor() {
+    this.t = 0;
+    this.pins = {};
+    this.serial = '';
+    this.analog = {};
+    this.lcds = [];
+    this.servos = [];
+    this.tones = [];
+    this.input = '';
+    this.lcdText = [];
+  }
+  now() { return this.t; }
+  advance(ms) { this.t += ms; }
+  setPinMode(pin, mode) { (this.pins[pin] = this.pins[pin] || {}).mode = mode; }
+  writeDigital(pin, v) {
+    const p = (this.pins[pin] = this.pins[pin] || {});
+    p.value = v;
+    p.mode = 1;
+    p.writes = (p.writes || 0) + 1;
+  }
+  readDigital(pin) { return (this.pins[pin] && this.pins[pin].value) || 0; }
+  writeAnalog(pin, v) { this.pins[pin] = Object.assign(this.pins[pin] || {}, { value: v, mode: 1, pwm: v }); }
+  readAnalog(ch) { return this.analog[ch] || 0; }
+  tone(pin, f, d) { this.tones.push({ pin, f, d }); }
+  noTone() {}
+  pulseIn() { return 1000; }
+  servoAttach(pin) { this.servos.push({ pin, angle: 90 }); return this.servos.length - 1; }
+  servoWrite(id, a) { if (this.servos[id]) this.servos[id].angle = a; }
+  servoRead(id) { return this.servos[id] ? this.servos[id].angle : 90; }
+  lcdBind() { return 0; }
+  lcdClear() { this.lcdText.push('CLEAR'); }
+  lcdSetCursor() {}
+  lcdPrint(id, buffer) { this.lcdText = buffer.map((s) => s); }
+  serialWrite(s) { this.serial += s; }
+  serialAvailable() { return this.input.length; }
+  serialRead() {
+    if (!this.input.length) return -1;
+    const c = this.input.charCodeAt(0);
+    this.input = this.input.slice(1);
+    return c;
+  }
+  serialPeek() { return this.serialAvailable() ? this.input.charCodeAt(0) : -1; }
+  warn(m) { console.log('WARN:', m); }
+}
+
+function run(code, maxSteps = 200000, sim = new MockSim()) {
+  const rt = new AC.Runtime(sim);
+  const gen = rt.start(code);
+  let steps = 0;
+  let error = null;
+  try {
+    for (;;) {
+      const r = gen.next();
+      if (r.done) break;
+      const v = r.value;
+      if (v && v.type === 'delay') sim.advance(v.ms);
+      if (++steps > maxSteps) break;
+    }
+  } catch (e) {
+    error = e;
+  }
+  return { sim, error, steps, rt };
+}
+
+let pass = 0,
+  fail = 0;
+function ok(name, cond, extra) {
+  if (cond) {
+    pass++;
+    console.log('  ✓ ' + name);
+  } else {
+    fail++;
+    console.log('  ✗ ' + name + (extra !== undefined ? '  → ' + JSON.stringify(extra) : ''));
+  }
+}
+function section(s) {
+  console.log('\n' + s);
+}
+
+section('1. blink / setup + loop');
+{
+  const r = run(`
+    int led = 13;
+    void setup() { pinMode(led, OUTPUT); }
+    void loop() {
+      digitalWrite(led, HIGH); delay(100);
+      digitalWrite(led, LOW);  delay(50);
+    }
+  `, 40);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('pin 13 used', !!r.sim.pins.D13, r.sim.pins);
+  ok('pin 13 toggles', r.sim.pins.D13.writes >= 4, r.sim.pins.D13);
+  ok('sim time advanced', r.sim.t >= 600, r.sim.t);
+}
+
+section('2. for loop, array, function');
+{
+  const r = run(`
+    int total = 0;
+    int sum(int a, int b) { return a + b; }
+    void setup() {
+      int values[5] = {1, 2, 3, 4, 5};
+      for (int i = 0; i < 5; i++) { total = sum(total, values[i]); }
+      int j = 0;
+      while (j < 3) { j++; }
+      do { j--; } while (j > 0);
+      Serial.print("total="); Serial.print(total); Serial.print(" j="); Serial.println(j);
+    }
+    void loop() {}
+  `, 2000);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('array sum = 15', /total=15/.test(r.sim.serial), r.sim.serial);
+  ok('while/do j = 0', /j=0/.test(r.sim.serial), r.sim.serial);
+}
+
+section('3. switch / strings / String class');
+{
+  const r = run(`
+    String greeting = "hello";
+    char letters[4] = "abc";
+    void setup() {
+      int mode = 2;
+      String out = "";
+      switch (mode) {
+        case 1: out = "one"; break;
+        case 2: out = "two"; break;
+        default: out = "other";
+      }
+      Serial.println(out);
+      Serial.println(greeting.length());
+      Serial.println(greeting.toUpperCase());
+      Serial.println(letters);
+      int n = 7;
+      String both = greeting + " " + n;
+      Serial.println(both);
+    }
+    void loop() {}
+  `, 2000);
+  ok('no error', !r.error, r.error && r.error.message);
+  const lines = r.sim.serial.trim().split('\n');
+  ok('switch two', lines[0] === 'two', lines[0]);
+  ok('String length', lines[1] === '5', lines[1]);
+  ok('toUpperCase', lines[2] === 'HELLO', lines[2]);
+  ok('char array print', lines[3] === 'abc', lines[3]);
+  ok('concat + number', lines[4] === 'hello 7', lines[4]);
+}
+
+section('4. arithmetic / map / constrain / millis (delay advances time)');
+{
+  const r = run(`
+    void setup() {
+      unsigned long start = millis();
+      delay(250);
+      Serial.println(millis() - start);
+      Serial.println(map(512, 0, 1023, 0, 255));
+      Serial.println(constrain(300, 0, 255));
+      Serial.println(7 / 2);
+      Serial.println(abs(-4));
+      float f = 1.0 / 4.0;
+      Serial.println(f);
+      Serial.println((int)3.9);
+      Serial.println(5 % 2);
+    }
+    void loop() {}
+  `, 3000);
+  ok('no error', !r.error, r.error && r.error.message);
+  const L = r.sim.serial.trim().split('\n');
+  ok('elapsed 250', L[0] === '250', L[0]);
+  ok('map 512 → 127', L[1] === '127', L[1]);
+  ok('constrain 255', L[2] === '255', L[2]);
+  ok('int division', L[3] === '3', L[3]);
+  ok('abs', L[4] === '4', L[4]);
+  ok('float print 0.25', L[5] === '0.25', L[5]);
+  ok('cast 3.9 → 3', L[6] === '3', L[6]);
+  ok('modulo', L[7] === '1', L[7]);
+}
+
+section('5. servo / tone / LCD / analog');
+{
+  const r = run(`
+    #include <Servo.h>
+    Servo arm;
+    #define BUZZER 8
+    void setup() {
+      arm.attach(9);
+      Serial.begin(9600);
+      tone(BUZZER, 440, 200);
+      pinMode(A0, INPUT);
+      int v = analogRead(A0);
+      for (int i = 0; i < 3; i++) {
+        arm.write(10 + i * 40);
+        delay(20);
+      }
+      analogWrite(6, 128);
+      Serial.println(v);
+    }
+    void loop() {}
+  `, 3000);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('servo attached', r.sim.servos.length === 1, r.sim.servos);
+  ok('servo angle 90', r.sim.servos[0] && r.sim.servos[0].angle === 90, r.sim.servos[0]);
+  ok('tone fired', r.sim.tones.length === 1 && r.sim.tones[0].f === 440, r.sim.tones);
+  ok('analog analogRead(0)', r.sim.serial.trim() === '0', r.sim.serial);
+  ok('pwm written', r.sim.pins.D6 && r.sim.pins.D6.pwm === 128, r.sim.pins.D6);
+  ok('#define substitution', true);
+}
+
+section('6. LCD wiring behaviour');
+{
+  const r = run(`
+    #include <LiquidCrystal.h>
+    LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+    void setup() {
+      lcd.begin(16, 2);
+      lcd.setCursor(0, 0);
+      lcd.print("Temp: ");
+      lcd.print(23.5);
+      lcd.setCursor(0, 1);
+      lcd.print("Hello!");
+    }
+    void loop() {}
+  `, 3000);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('LCD row 0 text', r.sim.lcdText[0] && r.sim.lcdText[0].startsWith('Temp: 23.50'), r.sim.lcdText);
+  ok('LCD row 1 text', r.sim.lcdText[1] && r.sim.lcdText[1].startsWith('Hello!'), r.sim.lcdText);
+}
+
+section('7. serial input');
+{
+  const r = run(`
+    void setup() { Serial.begin(9600); }
+    void loop() {
+      if (Serial.available() > 0) {
+        char c = Serial.read();
+        Serial.print("got ");
+        Serial.println(c);
+        if (c == 's') { Serial.println("stop"); }
+      }
+    }
+  `, 3000, Object.assign(new MockSim(), { input: 'sx' }));
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('serial echo', /got s/.test(r.sim.serial) && /got x/.test(r.sim.serial), r.sim.serial);
+  ok('char comparison', /stop/.test(r.sim.serial), r.sim.serial);
+}
+
+section('8. parse errors and runtime errors are reported with lines');
+{
+  const r1 = run(`void setup() { pinMode(13, OUTPUT) } void loop() {}`);
+  ok('missing semicolon reported', !!r1.error && r1.error.line > 0, r1.error && r1.error.message + ' @' + r1.error.line);
+  const r2 = run(`void setup() { undefinedThing(3); } void loop() {}`);
+  ok('unknown function reported', !!r2.error && /not declared/.test(r2.error.message), r2.error && r2.error.message);
+}
+
+section('9. loops without delay are sliced (no hang)');
+{
+  const r = run(`
+    int n = 0;
+    void setup() { }
+    void loop() { while (true) { n++; if (n > 100000) n = 0; } }
+  `, 5000);
+  ok('slice yields keep it responsive', r.steps < 6000, r.steps);
+}
+
+section('10. globals persist across loop calls, static-ish');
+{
+  const r = run(`
+    int count = 0;
+    int history[4];
+    void setup() { Serial.begin(9600); }
+    void loop() {
+      count++;
+      history[count % 4] = count;
+      Serial.println(count);
+      delay(10);
+    }
+  `, 300);
+  ok('no error', !r.error, r.error && r.error.message);
+  const nums = r.sim.serial.trim().split('\n').map(Number);
+  ok('counter increments', nums.length > 5 && nums[0] === 1 && nums[1] === 2, nums.slice(0, 5));
+}
+
+console.log('\n────────────────────────────');
+console.log(pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

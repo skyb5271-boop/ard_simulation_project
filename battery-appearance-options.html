@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Battery appearance options</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px 32px 60px;
+        background: #eef2f6;
+        color: #1b2430;
+        font:
+          14px/1.5 'Segoe UI',
+          system-ui,
+          sans-serif;
+      }
+      h1 {
+        font-size: 19px;
+        margin: 0 0 4px;
+      }
+      p.lede {
+        margin: 0 0 26px;
+        max-width: 900px;
+        color: #47576a;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 26px;
+        align-items: flex-start;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #d3dce6;
+        border-radius: 12px;
+        padding: 16px 16px 14px;
+        width: 268px;
+        box-shadow: 0 1px 3px rgb(16 32 56 / 8%);
+      }
+      .card h2 {
+        font-size: 14px;
+        margin: 0 0 2px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        padding: 1px 8px;
+        margin-left: 6px;
+        vertical-align: 2px;
+      }
+      .tag.live {
+        background: #d8f5dd;
+        color: #1c6b34;
+      }
+      .tag.alt {
+        background: #e3ecf7;
+        color: #2a4f7c;
+      }
+      .note {
+        color: #5b6b7d;
+        font-size: 12px;
+        margin: 8px 0 0;
+        min-height: 54px;
+      }
+      .stage {
+        background: repeating-linear-gradient(45deg, #f7f9fc, #f7f9fc 6px, #eef2f7 6px, #eef2f7 12px);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+      }
+      .scale {
+        font-size: 11px;
+        color: #7b8b9d;
+        margin-top: 6px;
+      }
+      .pins {
+        font-size: 11px;
+        color: #7b8b9d;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>9V battery — appearance options</h1>
+    <p class="lede">
+      Every option below is the same electrical part: 146 × 218, with its two pins still at (140, 15) and
+      (140, 25), and still carrying the live voltage label and the charge gauge. Only the drawing differs. All
+      are shown at 1.5× so the detail is visible.
+    </p>
+
+    <div class="grid">
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>1. Polarity tabs<span class="tag live">in the app now</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o1-body" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#ffb055" />
+                <stop offset="0.3" stop-color="#f0912f" />
+                <stop offset="0.72" stop-color="#cf6f19" />
+                <stop offset="1" stop-color="#a2520c" />
+              </linearGradient>
+              <linearGradient id="o1-cap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6a737d" />
+                <stop offset="0.45" stop-color="#3f474f" />
+                <stop offset="1" stop-color="#22282e" />
+              </linearGradient>
+              <linearGradient id="o1-plate" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0" stop-color="#26323d" />
+                <stop offset="1" stop-color="#0f161c" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.18" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o1-body)"
+              stroke="#7d3d08"
+              stroke-width="1.2"
+            />
+            <rect x="24" y="44" width="13" height="156" rx="6.5" fill="#fff" opacity="0.14" />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="url(#o1-cap)" stroke="#151a1f" />
+            <path d="M26 14h108" stroke="#aab6c2" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+            <rect x="28" y="64" width="74" height="80" rx="7" fill="url(#o1-plate)" stroke="#0a0f14" />
+            <text x="65" y="114" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">9V</text>
+            <rect x="108" y="64" width="26" height="36" rx="6" fill="#c62828" stroke="#7c1212" />
+            <text x="121" y="89" text-anchor="middle" font-size="23" font-weight="800" fill="#fff">+</text>
+            <rect x="108" y="106" width="26" height="36" rx="6" fill="#1b2229" stroke="#000" />
+            <text x="121" y="131" text-anchor="middle" font-size="23" font-weight="800" fill="#fff">
+              &#8722;
+            </text>
+            <rect x="28" y="160" width="94" height="9" rx="4.5" fill="#000" opacity="0.28" />
+            <rect x="28" y="160" width="75" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          Colour-coded tabs stacked beside the voltage plate. Reads instantly, and the red/black convention
+          matches a real snap connector. Polarity sits away from the two studs, which are only 10px apart.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>2. Polarity strip<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o2-body" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#ffb055" />
+                <stop offset="0.3" stop-color="#f0912f" />
+                <stop offset="0.72" stop-color="#cf6f19" />
+                <stop offset="1" stop-color="#a2520c" />
+              </linearGradient>
+              <linearGradient id="o2-cap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6a737d" />
+                <stop offset="0.45" stop-color="#3f474f" />
+                <stop offset="1" stop-color="#22282e" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.18" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o2-body)"
+              stroke="#7d3d08"
+              stroke-width="1.2"
+            />
+            <rect x="24" y="44" width="13" height="156" rx="6.5" fill="#fff" opacity="0.14" />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="url(#o2-cap)" stroke="#151a1f" />
+            <path d="M26 14h108" stroke="#aab6c2" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+            <!-- full-width polarity band directly under the cap -->
+            <path d="M18 44h124v26H18z" fill="#c62828" stroke="#7c1212" />
+            <path d="M78 44h64v26H78z" fill="#1b2229" stroke="#000" />
+            <text x="52" y="64" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">+</text>
+            <text x="110" y="64" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">
+              &#8722;
+            </text>
+            <rect x="30" y="84" width="86" height="66" rx="6" fill="#0f161c" stroke="#0a0f14" />
+            <text x="73" y="127" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">9V</text>
+            <rect x="30" y="160" width="90" height="9" rx="4.5" fill="#000" opacity="0.28" />
+            <rect x="30" y="160" width="72" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          A single band across the top of the body, red on the left and black on the right. Puts polarity
+          highest up the battery, closest to the terminals, and frees the face for a larger voltage plate.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>3. Printed label wrap<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o3-body" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#ffc267" />
+                <stop offset="0.28" stop-color="#f39a35" />
+                <stop offset="0.7" stop-color="#d2741b" />
+                <stop offset="1" stop-color="#9c4e0b" />
+              </linearGradient>
+              <linearGradient id="o3-cap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6a737d" />
+                <stop offset="0.45" stop-color="#3f474f" />
+                <stop offset="1" stop-color="#22282e" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.18" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o3-body)"
+              stroke="#7d3d08"
+              stroke-width="1.2"
+            />
+            <rect x="24" y="44" width="13" height="156" rx="6.5" fill="#fff" opacity="0.14" />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="url(#o3-cap)" stroke="#151a1f" />
+            <path d="M26 14h108" stroke="#aab6c2" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+            <!-- printed wrap: brand-ish bands, no colour panels -->
+            <rect x="18" y="52" width="124" height="16" fill="#101820" opacity="0.82" />
+            <text
+              x="80"
+              y="64"
+              text-anchor="middle"
+              font-size="9"
+              font-weight="700"
+              letter-spacing="2.4"
+              fill="#ffd9a8"
+            >
+              ALKALINE
+            </text>
+            <text
+              x="80"
+              y="132"
+              text-anchor="middle"
+              font-size="46"
+              font-weight="800"
+              fill="#fff"
+              opacity="0.95"
+            >
+              9V
+            </text>
+            <rect x="18" y="146" width="124" height="3" fill="#101820" opacity="0.5" />
+            <text
+              x="80"
+              y="166"
+              text-anchor="middle"
+              font-size="7.5"
+              font-weight="700"
+              letter-spacing="1.6"
+              fill="#3d1f04"
+              opacity="0.75"
+            >
+              DO NOT RECHARGE
+            </text>
+            <!-- polarity printed straight on the wrap, near the terminals -->
+            <text x="100" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#7c1212">+</text>
+            <text x="126" y="92" text-anchor="middle" font-size="26" font-weight="800" fill="#101820">
+              &#8722;
+            </text>
+            <rect x="30" y="180" width="90" height="9" rx="4.5" fill="#000" opacity="0.28" />
+            <rect x="30" y="180" width="72" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          Looks most like a real supermarket battery: printed shrink wrap, brand band, recycling text. The +
+          and − are printed on the wrap in the battery's own colours rather than presented as interface
+          panels.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>4. Flat and minimal<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <rect
+              x="18"
+              y="12"
+              width="126"
+              height="196"
+              rx="12"
+              fill="#fdfefe"
+              stroke="#3a4a5c"
+              stroke-width="2"
+            />
+            <rect
+              x="18"
+              y="12"
+              width="126"
+              height="34"
+              rx="12"
+              fill="#e8edf3"
+              stroke="#3a4a5c"
+              stroke-width="2"
+            />
+            <circle cx="140" cy="15" r="4.2" fill="#fff" stroke="#c62828" stroke-width="1.8" />
+            <text x="140" y="17.2" text-anchor="middle" font-size="6" font-weight="800" fill="#c62828">
+              +
+            </text>
+            <circle cx="140" cy="25" r="3.4" fill="#fff" stroke="#1b2229" stroke-width="1.8" />
+            <text x="140" y="27.1" text-anchor="middle" font-size="5.4" font-weight="800" fill="#1b2229">
+              &#8722;
+            </text>
+            <text x="56" y="130" text-anchor="middle" font-size="44" font-weight="800" fill="#2b3a4b">
+              9V
+            </text>
+            <rect
+              x="30"
+              y="160"
+              width="100"
+              height="10"
+              rx="5"
+              fill="#e8edf3"
+              stroke="#3a4a5c"
+              stroke-width="1.4"
+            />
+            <rect x="30" y="160" width="80" height="10" rx="5" fill="#3a4a5c" />
+            <text
+              x="80"
+              y="192"
+              text-anchor="middle"
+              font-size="8"
+              font-weight="700"
+              letter-spacing="2"
+              fill="#7b8b9d"
+            >
+              BATTERY
+            </text>
+          </svg>
+        </div>
+        <p class="note">
+          Drops all shading. Matches the schematic/fritzing flat-vector look, stays legible when tiny, and
+          marks each terminal directly on its own stud with a coloured ring. Least realistic, cleanest at
+          small sizes.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>5. Metal terminal plate<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o5-body" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#ffb055" />
+                <stop offset="0.3" stop-color="#f0912f" />
+                <stop offset="0.72" stop-color="#cf6f19" />
+                <stop offset="1" stop-color="#a2520c" />
+              </linearGradient>
+              <linearGradient id="o5-metal" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0" stop-color="#eef3f8" />
+                <stop offset="0.45" stop-color="#a9b6c3" />
+                <stop offset="1" stop-color="#5c6873" />
+              </linearGradient>
+              <linearGradient id="o5-plate" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0" stop-color="#26323d" />
+                <stop offset="1" stop-color="#0f161c" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.18" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o5-body)"
+              stroke="#7d3d08"
+              stroke-width="1.2"
+            />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="#3f474f" stroke="#151a1f" />
+            <rect x="24" y="44" width="13" height="156" rx="6.5" fill="#fff" opacity="0.14" />
+            <!-- one large brushed plate carrying both studs -->
+            <rect
+              x="100"
+              y="13"
+              width="42"
+              height="27"
+              rx="4"
+              fill="url(#o5-metal)"
+              stroke="#48535e"
+              stroke-width="1"
+            />
+            <circle cx="140" cy="15" r="5" fill="#3a444e" stroke="#e9eff5" stroke-width="1.1" />
+            <circle cx="140" cy="25" r="4" fill="#3a444e" stroke="#e9eff5" stroke-width="1.1" />
+            <text x="112" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="#8c1d1d">+</text>
+            <text x="112" y="34" text-anchor="middle" font-size="9" font-weight="800" fill="#1b2229">
+              &#8722;
+            </text>
+            <rect x="28" y="56" width="64" height="82" rx="7" fill="url(#o5-plate)" stroke="#0a0f14" />
+            <text x="60" y="107" text-anchor="middle" font-size="30" font-weight="800" fill="#fff">9V</text>
+            <rect x="28" y="160" width="94" height="9" rx="4.5" fill="#000" opacity="0.28" />
+            <rect x="28" y="160" width="75" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          Polarity moved onto a single brushed-metal terminal plate on the shoulder, with the marks engraved
+          next to each stud. Most industrial of the set; least toy-like.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>6. Cutaway — six cells<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o6-case" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#4d5a68" />
+                <stop offset="0.5" stop-color="#333d48" />
+                <stop offset="1" stop-color="#1d242c" />
+              </linearGradient>
+              <linearGradient id="o6-cell" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#8e9aa7" />
+                <stop offset="0.35" stop-color="#dfe7ef" />
+                <stop offset="1" stop-color="#7b8794" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.18" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o6-case)"
+              stroke="#121820"
+              stroke-width="1.2"
+            />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="#3f474f" stroke="#151a1f" />
+            <rect x="108" y="16" width="24" height="22" rx="4" fill="#c62828" stroke="#7c1212" />
+            <text x="120" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">+</text>
+            <rect x="76" y="16" width="24" height="22" rx="4" fill="#1b2229" stroke="#000" />
+            <text x="88" y="32" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">
+              &#8722;
+            </text>
+            <!-- window into the pack -->
+            <rect
+              x="26"
+              y="58"
+              width="108"
+              height="96"
+              rx="4"
+              fill="#0d1319"
+              stroke="#05080b"
+              stroke-width="1.2"
+            />
+            <g>
+              <rect x="33" y="68" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <rect x="63" y="68" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <rect x="93" y="68" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <rect x="33" y="110" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <rect x="63" y="110" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <rect x="93" y="110" width="20" height="34" rx="10" fill="url(#o6-cell)" />
+              <circle cx="43" cy="66" r="2.4" fill="#c62828" />
+              <circle cx="73" cy="66" r="2.4" fill="#c62828" />
+              <circle cx="103" cy="66" r="2.4" fill="#c62828" />
+            </g>
+            <text
+              x="80"
+              y="172"
+              text-anchor="middle"
+              font-size="8"
+              font-weight="700"
+              letter-spacing="1.4"
+              fill="#9fb0c2"
+            >
+              6 &#215; 1.5 V CELLS
+            </text>
+            <rect x="28" y="184" width="94" height="9" rx="4.5" fill="#000" opacity="0.3" />
+            <rect x="28" y="184" width="75" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          Shows the six 1.5 V cells that actually make up a 9 V pack, which explains the voltage instead of
+          just stating it. Busiest option and the smallest readable at 50% zoom.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>7. Dark matte industrial<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o7-body" x1="0.05" y1="0" x2="1" y2="0.92">
+                <stop offset="0" stop-color="#4a545f" />
+                <stop offset="0.35" stop-color="#333c46" />
+                <stop offset="0.75" stop-color="#232a32" />
+                <stop offset="1" stop-color="#151a20" />
+              </linearGradient>
+              <linearGradient id="o7-cap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8b96a1" />
+                <stop offset="0.5" stop-color="#5b666f" />
+                <stop offset="1" stop-color="#2c343c" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="80" cy="211" rx="52" ry="4.6" fill="#0b1220" opacity="0.2" />
+            <rect
+              x="18"
+              y="36"
+              width="124"
+              height="172"
+              rx="11"
+              fill="url(#o7-body)"
+              stroke="#0a0e12"
+              stroke-width="1.2"
+            />
+            <rect x="24" y="44" width="13" height="156" rx="6.5" fill="#fff" opacity="0.08" />
+            <rect x="18" y="12" width="124" height="30" rx="7" fill="url(#o7-cap)" stroke="#0a0e12" />
+            <path d="M26 14h108" stroke="#cfd8e1" stroke-width="1.1" stroke-linecap="round" opacity="0.4" />
+            <text
+              x="70"
+              y="142"
+              text-anchor="middle"
+              font-size="46"
+              font-weight="800"
+              fill="#dfe7ef"
+              letter-spacing="-1"
+            >
+              9V
+            </text>
+            <rect x="18" y="146" width="124" height="1.4" fill="#cfd8e1" opacity="0.22" />
+            <text
+              x="80"
+              y="166"
+              text-anchor="middle"
+              font-size="7.5"
+              font-weight="700"
+              letter-spacing="2"
+              fill="#9aa8b6"
+            >
+              INDUSTRIAL
+            </text>
+            <circle cx="120" cy="64" r="8.5" fill="#c62828" stroke="#6d1010" stroke-width="1" />
+            <text x="120" y="68.2" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">+</text>
+            <circle cx="120" cy="90" r="8.5" fill="#0d1116" stroke="#39434e" stroke-width="1" />
+            <text x="120" y="94.2" text-anchor="middle" font-size="11" font-weight="800" fill="#dfe7ef">
+              &#8722;
+            </text>
+            <rect x="28" y="186" width="94" height="9" rx="4.5" fill="#000" opacity="0.35" />
+            <rect x="28" y="186" width="75" height="9" rx="4.5" fill="#7CFF6B" />
+          </svg>
+        </div>
+        <p class="note">
+          Same information layout as option 1, but in a dark industrial material, so the polarity badges stand
+          out against the body rather than sitting in panels. Pairs visually with the dark AC source.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+
+      <!-- ---------------------------------------------------------------- -->
+      <div class="card">
+        <h2>8. Schematic symbol hybrid<span class="tag alt">alternative</span></h2>
+        <div class="stage">
+          <svg width="219" height="327" viewBox="0 0 146 218">
+            <defs>
+              <linearGradient id="o8-body" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset="0.6" stop-color="#f2f6fa" />
+                <stop offset="1" stop-color="#dde5ee" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="18"
+              y="12"
+              width="124"
+              height="196"
+              rx="12"
+              fill="url(#o8-body)"
+              stroke="#3a4a5c"
+              stroke-width="1.8"
+            />
+            <rect
+              x="18"
+              y="12"
+              width="124"
+              height="32"
+              rx="12"
+              fill="#e8edf3"
+              stroke="#3a4a5c"
+              stroke-width="1.8"
+            />
+            <circle cx="140" cy="15" r="4.2" fill="#fff" stroke="#c62828" stroke-width="1.8" />
+            <text x="140" y="17.2" text-anchor="middle" font-size="6" font-weight="800" fill="#c62828">
+              +
+            </text>
+            <circle cx="140" cy="25" r="3.4" fill="#fff" stroke="#1b2229" stroke-width="1.8" />
+            <text x="140" y="27.1" text-anchor="middle" font-size="5.4" font-weight="800" fill="#1b2229">
+              &#8722;
+            </text>
+            <!-- the battery symbol every student already knows -->
+            <g stroke="#2b3a4b" stroke-linecap="round">
+              <line x1="34" y1="92" x2="34" y2="140" stroke-width="6" />
+              <line x1="52" y1="104" x2="52" y2="128" stroke-width="3.4" />
+              <line x1="70" y1="92" x2="70" y2="140" stroke-width="6" />
+              <line x1="88" y1="104" x2="88" y2="128" stroke-width="3.4" />
+            </g>
+            <text x="24" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="#c62828">+</text>
+            <text x="98" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="#1b2229">
+              &#8722;
+            </text>
+            <text x="80" y="168" text-anchor="middle" font-size="28" font-weight="800" fill="#2b3a4b">
+              9V
+            </text>
+            <rect
+              x="30"
+              y="182"
+              width="100"
+              height="10"
+              rx="5"
+              fill="#e8edf3"
+              stroke="#3a4a5c"
+              stroke-width="1.4"
+            />
+            <rect x="30" y="182" width="80" height="10" rx="5" fill="#3a4a5c" />
+          </svg>
+        </div>
+        <p class="note">
+          Puts the classic long/short plate symbol on the body, so the part teaches the schematic symbol it
+          stands for. Instantly unambiguous, but least like a physical object.
+        </p>
+        <div class="scale">Pins: <b>(140, 15)</b> and <b>(140, 25)</b></div>
+      </div>
+    </div>
+  </body>
+</html>

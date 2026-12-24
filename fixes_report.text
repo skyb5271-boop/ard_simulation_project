@@ -1,0 +1,450 @@
+CircuitLab full-combination audit — fixes applied
+================================================
+Date: 2026-12-19
+Source audited/fixed: js/sim.js (with supporting test updates in
+tests/components-test.js and tests/circuit-test.js).
+Source audit reports: all_combinations_errors.text and errors.text.
+
+All 14 reported defects were fixed. The existing regression, physics, bench,
+exhaustive, open, pair/triple, and custom multiplicity sweeps were rerun after
+the changes and pass with zero findings.
+
+SUMMARY OF FIXES
+================
+1. [HIGH] AC voltmeter is phase-dependent / not RMS
+   Fix: Added a complex steady-state AC phasor solver (acSolve) using the AC
+   source's RMS phasor (peak/sqrt(2)), complex nodal analysis, R = 1/G,
+   capacitor admittance j*w*C, batteries/rails as AC ground with internal
+   resistance retained, and source phasor summation. meterReading() in voltage
+   mode now reads the RMS magnitude of the solved probe-to-COM phasor, not
+   max(single-source acRms) * an instantaneous phase fraction.
+   Result: 5 V peak / 50 Hz through 1k/1k divider reads stable 1.7677 V at both
+   50 Hz and 1 kHz (was 0..1.7677 V and 0.0000 V respectively).
+
+2. [HIGH] Capacitors had no AC impedance / frequency model
+   Fix: acSolve() stamps every capacitor as admittance Y = j*omega*C. Pure
+   capacitive and RC series/parallel networks now solve at the AC frequency.
+   Result (5 V peak, R=1 kohm): C=1 uF/50 Hz -> 1.060 mA (was 3.54 mA);
+   C=10 uF/50 Hz -> 3.369 mA; C=100 uF/50 Hz -> 3.534 mA; C=10 uF/1 kHz ->
+   3.535 mA. Voltmeter across C reads steady 3.373 V / 1.072 V; pure 10 uF
+   capacitor on 50 Hz reads 11.1 mA instead of OL A.
+
+3. [HIGH] Ohmmeter misread LED circuits and depended on part/wire order
+   Fix: Added a voltage-clamped ohmmeter source: 1.2 mA current limit plus
+   opposite clamp diodes at 1.2 V (OHMETER_VCLAMP) with ohmmeter on-resistance
+   0.1 ohm. The meter now uses the actual external current
+   (sol.testSourceExternalCurrent = ISRC minus clamp-current) for R = V/I.
+   The clamp voltage is below a red LED's ~1.8 V threshold, so an off LED is
+   ordered-independently open. theveninResistance() uses the same actual
+   current.
+   Results: red LED alone = OL; 2k + LED in series = OL both orientations;
+   LED || 2k = 2.00 kohm; LED || 10k = 10.00 kohm; 1 Mohm = 1.00 Mohm
+   (terminal voltage now bounded near 1.2 V instead of 1200 V); 10 Mohm
+   reads 10.00 Mohm. Existing 1k + ammeter chain still reads ~1000 ohm and
+   1.20 mA, and parallel voltmeter still reads ~1.2 V (E4 regression holds).
+
+4. [HIGH] Arduino analogRead() disagreed with solved voltage
+   Fix: readAnalog() now solves the actual DC node voltage at the selected
+   analog pin relative to the board ground with dcSolve(), converts using the
+   Uno's default 5 V ADC reference (round(V/5*1023), clamped 0..1023). Removed
+   the hard-coded inverted pot mapping, special-case LDR first-resistor
+   lookup, and TMP36 special-case scaling; kept only a logic-level fallback if
+   no DC solve is possible.
+   Results: pot 0% = 1023 / pos 100% = 0 matching 5 V / 0 V wiper; 3V3 wiper
+   at 50% reads 338 for 1.650 V; 10k/10k divider reads 511; loaded pot 50%
+   with 1k to GND reads 146 for 0.7142 V; loaded LDR 1k reads 29 for
+   0.1398 V; LDR with 20k series fixed leg reads 396 for 1.9348 V; LDR with
+   only a voltmeter reads 1020 for 4.984 V.
+
+5. [HIGH] TMP36 VOUT invisible to the meter, no quiescent current
+   Fix: dcSolve() now stamps TMP36 as a ~50 uA supply load (100 kohm) plus a
+   VOUT voltage source of 0.5 V + 10 mV/C relative to GND when powered and not
+   burned. readAnalog() uses the same solved node voltage.
+   Results: 25 C VOUT = 0.750 V on the DC voltmeter and analogRead = 153
+   (was meter 0.000 V); multiple TMP36 sensors on A0..A5 all read correctly;
+   rail supply current = 50 uA instead of 0.
+
+6. [MEDIUM] AC ammeter sign flips and overread nonlinear LED load
+   Fix: AC current mode now reads a stable positive RMS magnitude from the
+   phasor solver for linear circuits, and for nonlinear LED/RGB/seven-segment
+   AC circuits samples one full cycle through dcSolve() at 120 phases
+   (acWaveformMeter) and takes the true RMS. Removed the instantaneous-sample
+   sign recovery for AC readings.
+   Results: AC 5 V peak, 50 Hz, 1 kohm reads +3.536 mA stable every sample
+   (no -3.54 mA half-cycle flip). AC 5 V peak -> R220 -> red LED now reads
+   6.17 mA RMS (was 9.84 mA; true half-wave RMS 6.173 mA) with positive
+   display/reversed=false.
+
+7. [MEDIUM] Voltmeter falsely flagged seriesMiswire across an ammeter
+   Fix: passiveReach() with excludeMeters now excludes only high-impedance
+   voltmeters/ohmmeters, not current-mode ammeters (1 mOhm shunt is a real
+   passive connection). The meter under test is still excluded by part id.
+   Results: voltmeter directly across series ammeter reads ~31 uV with
+   seriesMiswire=false; voltmeter across ammeter+R220 branch reads 4.765 V
+   with seriesMiswire=false. Existing E3 checks (true series voltmeter and two
+   series voltmeters) still flag correctly.
+
+8. [MEDIUM] Potentiometer/LDR LED limiter raised false warning
+   Fix: resistorInSeries() now treats resistor, potentiometer and
+   photoresistor parts as current-limit candidates, and
+   resistorTouchesLoop() checks all pins of a limiter (including
+   potentiometer pin 3), not just pins 1/2.
+   Results: 5 V -> pot 50% -> red LED (0.639 mA) and 5 V -> LDR light 50 ->
+   red LED both have no "No series resistor" warning.
+
+9. [MEDIUM] Module supply currents absent from meters / rail budget
+   Fix: dcSolve() now models:
+     - servo: 33.33 ohm across V-G (0.15 A at 5 V),
+     - LCD: 2500 ohm across VDD-VSS (2 mA),
+     - buzzer: 166.7 ohm across pins 1-2 (30 mA),
+     - TMP36: 100 kohm quiescent (50 uA) + VOUT source,
+     - seven-segment: segment diodes (red Vf 1.8 V, rd 10 ohm) between each
+       segment pin and common in the correct common-anode/common-cathode
+       direction.
+   ammeter and railCurrent now describe the same circuit.
+   Results: with Uno 5V -> ammeter -> module, servo/LCD/buzzer/TMP36/ultrasonic
+   all read the same current on ammeter and rail5 (150 mA, 2 mA, 30 mA,
+   50 uA, 15 mA respectively); seven-segment a-common through 220 ohm reads
+   13.9 mA and ~14 mA per lit segment; rail budget scales linearly with N.
+
+10. [LOW] Potentiometer endpoints clamped to 1 ohm
+   Fix: removed Math.max(1, ...) in the potentiometer stamping; endpoint
+   sides now use a numerical 1e-6 ohm connection instead of 1 ohm, so the
+   wiper really reaches the end terminal at 0%/100%.
+   Results: N=1..10 pots at 0% in series/parallel read <0.01 ohm (was N*1 ohm
+   in series); wiper at 0%/100% reaches the end-net voltage.
+
+11. [HIGH] Multi-capacitor DC banks solved independently
+   Fix: integrateCapacitors() now:
+     - groups capacitors in parallel on the same node pair and sums their
+       capacitances (so N parallel caps add C and tau = R*N*C),
+     - for a single capacitor group uses the exact exponential Thevenin
+       update with the equivalent group capacitance,
+     - for multiple independent capacitor groups builds the coupled linear
+       state-space system i_k = q_k + sum_j M_kj*v_j, dv_k/dt = i_k/C_k by
+       solving the network with capacitor voltage sources, then advances the
+       state exactly with a scaling-and-squaring matrix exponential.
+     dcSolve() stamps capacitors as voltage sources with a 1e-6 ohm series
+   resistance so parallel/series capacitor voltage-source loops are
+   non-singular and branch currents can be attributed to each capacitor.
+   Nonlinear diode/segment circuits retain the legacy per-capacitor fallback.
+   Results: 2..10 series 100 uF capacitors across 9 V + 1 kohm each charge to
+   9/N V (2:4.50/4.50, 3:3.00 each, 10:0.90 each); unequal 100+200 uF series
+   divide 6.00/3.00 V; 2x2 series-parallel bank charges all four to 4.50 V.
+   Parallel N x 100 uF at t=0.2 s reads 7.778 V (N=1), 5.684 V (N=2),
+   2.963 V (N=5), 1.629 V (N=10), matching R*N*C scaling.
+
+12. [HIGH] Series AC source stack voltage did not sum (KVL contradiction)
+   Fix: acSolve() stamps each AC source as an RMS voltage source phasor and
+   adds them through the nodal equations; meterReading() uses the solved
+   phasor RMS magnitude. This replaces max(single-source acRms)*instantaneous
+   fraction, which was the root cause. Parallel identical AC sources are
+   de-duplicated as before.
+   Results: N=1,2,3,5,10 series 5 V-peak 50 Hz sources into 1 kohm read
+   3.536, 7.071, 10.607, 17.678, 35.355 V RMS, with ammeter 3.536, 7.071,
+   10.607, 17.678, 35.355 mA RMS (KVL now exact on both meters).
+
+13. [MEDIUM] Board rail current/overload warning vanished behind ammeter
+   Fix: railCurrent(railPin, boardId) now asks dcSolve() for the actual
+   current delivered by that board's own 5V/3V3/rail source (sources carry
+   boardId/railPin metadata), instead of requiring a module's feed pin to be
+   on the exact same net as the board pin. Fallback topological counting
+   traverses low-ohm series parts (ammeter, closed switch, breadboard) via
+   reachableThroughPassives.
+   Results: Uno 5V -> ammeter -> 10 servos reads 1.4996 A on both ammeter and
+   rail5 and raises the 5 V rail overload warning; module counts 1..10 match
+   between direct rail5 and ammeter for servo/LCD/buzzer/TMP36/ultrasonic.
+
+14. [MEDIUM] Multiple Arduino boards: only first got board diagnostics
+   Fix: the board-level fault block in states() now loops over this.boards,
+   giving every Uno its own warning/error/rail5/pinTotal/damagedPins state;
+   pinLoadCurrent(), pinTotal, short-circuit checks, board rail source
+   metadata, and computeLevels damaged-pin checks are board-aware (second and
+   later boards use board.id:pinId damage keys while the first board keeps the
+   legacy pinId API).
+   Results: two-Uno test with board0 LED and board1 five servos now reports
+   board0 rail5 13.9 mA no warning and board1 rail5 0.75 A with the overload
+   warning/error; a shorted 5 V-GND on board1 now reports the short warning on
+   board1. All boards' LEDs remain electrically lit.
+
+TEST UPDATES REQUIRED BY FIXED PHYSICS
+======================================
+Three previously passing assertions encoded the old bugs and were updated to
+the corrected physical expectations (no production behaviour was disabled):
+- tests/components-test.js:
+  * pot 0%/100% wiper readings corrected to 1023/0 (pin 1 = 5 V, pin 3 = GND),
+    flipped ends 0/1023;
+  * 3V3 analog input expected conversion changed from logic-level 178/255
+    to 3.3/5 -> ~675;
+  * LDR with only 5V -> LDR -> A0 (no pull-down) now expected to be pulled
+    high (>1010) instead of returning 0.
+- tests/circuit-test.js:
+  * potentiometer example now checks 5% pot (wiper near + rail) = bright and
+    100% pot (wiper at GND) = dim, matching the physical wiper voltage and
+    corrected analogRead().
+
+REGRESSION TEST RESULTS AFTER FIXES
+===================================
+All commands were run on this copy after all changes:
+- npm test ................................ 747 passed, 0 failed
+  (40 + 112 + 234 + 215 + 146 across the five test files)
+- tests/physics-test.js ................... 26 passed, 0 failed
+- tests/bench-test.js ..................... 65 circuits, 0 inconsistent
+- tests/exhaustive-test.js ................ 759 topologies, 0 inconsistent
+- tests/open-test.js ...................... 313 topologies, 0 inconsistent
+- tests/fidelity-test.js .................. 30 passed, 0 failed
+- tests/share-test.js ..................... 49 passed, 0 failed
+- tests/audit-regression-test.js .......... 146 passed, 0 failed
+- tests/pair-sweep-test.js ................ 3 passed, 0 failed
+- tests/triple-sweep-test.js .............. 3 passed, 0 failed
+- tools/new-audit/run.js .................. 1,071 circuits, 0 findings
+- tools/mega-audit/run.js ................. 2,305 circuits, 0 findings
+- tools/deep-audit/run.js ................. 2,491 circuits, 0 findings
+- Custom load-pair multiplicity sweep ..... 45,500 circuits, 0 invariant
+  findings after fixes (KCL/KVL/finite/miswire)
+- Custom ohmmeter multiplicity sweep ...... 7,500 circuits, 0 findings;
+  worst relative error 1.4e-7 (vs 6e-5 before)
+
+Targeted verification of all 14 reported reproductions passed, including the
+exact numeric tables in the earlier audit reports (AC divider/RMS, RC
+capacitor currents, series AC source stack, capacitor bank charge sharing,
+LED ohmmeter cases, ADC voltages, TMP36 meter voltage, AC LED RMS, ammeter
+seriesMiswire cases, pot/LDR LED warnings, module ammeter/rail equality,
+multi-board warnings, endpoint zero ohms).
+
+NOTES / SCOPE
+=============
+- The AC phasor solver assumes all AC sources are in phase at the first AC
+  source's frequency, matching the catalogue's single-phase AC source model
+  and the audited series/parallel source combinations.
+- The coupled capacitor state-space integrator applies to linear R/C networks
+  (all reported capacitor-bank cases); circuits containing nonlinear
+  LED/RGB/seven-segment branches retain the legacy per-capacitor exponential
+  fallback.
+- The ohmmeter voltage clamp is 1.2 V (below a red LED's 1.8 V threshold);
+  this preserves the existing 1.2 V / 1.2 mA behaviour at 1 kohm while
+  eliminating the unbounded 1.2 mA * R voltage at high resistance.
+
+Only js/sim.js and the test expectations above were changed.
+Temporary verification scripts remain in .tmp/ for reproduction.
+
+FOLLOW-UP: PERMANENT REGRESSION TESTS AND FULL CHECK
+===================================================
+Added tests/fixes-regression-test.js with permanent regression assertions
+covering all 14 fixes and the follow-up boundaries (AC RMS/capacitor impedance/series AC sources/nonlinear AC RMS,
+coupled capacitor banks, ohmmeter clamp and LED order, solved analogRead and
+TMP36, module/rail currents, series-voltmeter around an ammeter, pot/LDR LED
+limiters, pot endpoints, rail-current behind an ammeter, and multi-Arduino
+diagnostics).
+
+Updated package.json:
+- added test:fixes -> node tests/fixes-regression-test.js
+- included fixes-regression-test in npm test
+
+Also ran Prettier on tests/flip-test.js (pre-existing formatting warning) so
+format:check is clean.
+
+Full project gate:
+  npm run check ............................ exit 0
+    lint ................................... passed
+    format:check ........................... passed
+    npm test ............................... 803 passed, 0 failed
+      (incl. fixes-regression-test: 56 passed, 0 failed)
+    fidelity ............................... 30 passed, 0 failed
+    share .................................. 49 passed, 0 failed
+    sw ..................................... passed
+    schematic audit ........................ passed
+    physics ................................ 26 passed, 0 failed
+    bench .................................. 65 circuits, 0 inconsistent
+    exhaustive ............................. 759 topologies, 0 inconsistent
+    open ................................... 313 topologies, 0 inconsistent
+    pairs .................................. 3 passed, 0 failed
+    triples ................................ 3 passed, 0 failed
+    schematic connect ...................... passed
+    Playwright e2e ......................... 104 passed
+
+FOLLOW-UP 2: PERFORMANCE PASS AND BOUNDARY COVERAGE
+==================================================
+Performance changes made after profiling:
+- dcSolve() now compacts its nodal matrix to nodes actually touched by stamped
+  elements/sources/diodes/meter probes/reference. Unconnected board pins (a
+  large fraction of each Uno's nets) no longer inflate the dense matrix; an
+  unused net reads 0 V through nodeVoltage() exactly as before.
+- railCurrent(railPin, boardId, solvedSolution) accepts the already-solved
+  circuit from _statesPass(), eliminating one full DC solve per board per
+  state pass while keeping the standalone two-argument API working.
+- AC nonlinear waveform RMS readings are cached in _acWaveCache, keyed by a
+  circuit signature (parts/properties/wires/modes/outputs/burned/time for AC)
+  plus meter part/mode/net ids, 64-entry cap, cleared on rebuild/reset.
+- Coupled capacitor integration caches its linear model: single-group vth/rth,
+  and multi-group M/q/farads per circuit signature plus the matrix-exponential
+  transition matrix per step size. Capacitor charge remains the live state.
+- Added per-frequency AC phasor solves for linear multi-frequency circuits
+  (inactive other-frequency ideal sources are AC shorts at that frequency) and
+  quadrature RMS summation across frequency groups. Nonlinear multi-frequency
+  waveform readings sample each source at its own frequency over 240 points.
+
+Measured simulation timing (warm steady-state, Node v26 on this machine):
+  Circuit                              before      after
+  simple LED blink states              1.746 ms    0.181 ms
+  AC R+LED ammeter+voltmeter states    8.783 ms    0.287 ms (0.232 ms warm;
+                                                              20.3 ms first call)
+  10 servos + ammeter on Uno states    2.971 ms    0.210 ms
+  10x series capacitor bank update     9.258 ms    0.055 ms (0.060 ms warm;
+                                                              17.1 ms first call)
+  2x2 capacitor bank update            1.167 ms    0.029 ms
+  4 Uno boards states                 84.846 ms    1.403 ms
+
+Boundary tests added to tests/fixes-regression-test.js (section G):
+- AC sources at different frequencies combine in RMS quadrature for voltage and
+  current: 50 Hz 5 V peak + 100 Hz 3 V peak series into 1 kohm reads 4.123 V /
+  4.123 mA.
+- Same-frequency AC sources wired in opposing phase cancel to ~0 V / ~0 A.
+- Nonlinear LED with two AC frequencies returns a finite, cached, stable RMS
+  current.
+- Mixed nonlinear + capacitor coverage: LED in parallel with a parallel
+  capacitor group charges both capacitors equally and lights the LED;
+  LED + series multi-group capacitor bank is explicitly tested; follow-up 3
+  below replaces the legacy fallback with a coupled nonlinear solver and
+  upgrades this test to equal-voltage-division correctness.
+
+Final full gate rerun after these changes:
+  npm run check ........................... exit 0
+  npm test ................................ 803 passed, 0 failed
+    (fixes-regression-test: 56 passed, 0 failed)
+  Playwright e2e .......................... 104 passed
+  All lint/format/physics/bench/exhaustive/open/pair/triple/audit/connect/
+  fidelity/share/sw checks passed.
+
+FOLLOW-UP 3: NONLINEAR MULTI-CAPACITOR SOLVER, WARMING AND PERF GUARD
+====================================================================
+Closed the last documented boundary and added regression protection:
+
+1. Nonlinear + multi-capacitor coupled solver.
+   _integrateCapacitorsNonlinear() now handles LED/RGB/seven-segment circuits
+   with multiple independent capacitor groups. It freezes the current diode
+   on/off pattern, builds the same linear state-space model (M/q/farads) using
+   dcSolve({freezeDiodes, diodeStates}), advances with the matrix exponential,
+   checks the endpoint diode state, and halves/retries the interval (up to 10
+   retries) around a switching event. Models are cached by circuit signature +
+   diode-state key. The legacy per-capacitor integrator is now only a rare
+   failure fallback.
+   Results: battery 5 V -> R1k -> red LED parallel with two series 100 uF caps
+   charges both capacitors equally to 0.9158285 V (sum 1.831657 V, matching the
+   conducting LED's 1.8 V + I*10 ohm = 1.831657 V); the same result holds for
+   ten 100 ms steps as for 100 x 10 ms steps. The regression test now checks
+   equal division and bank/LED voltage conservation instead of just finite
+   fallback behaviour.
+
+2. First-use latency reductions / cache warming.
+   - Single-frequency AC waveform sampling reduced from 120 to 48 samples
+     (half-wave LED RMS still 6.1726 mA vs analytic 6.1730 mA; tolerance
+     passes); multi-frequency uses 120 samples over 1 s.
+   - Acyclic capacitor networks stamp ideal capacitor voltage sources (no
+     extra ESR node per cap); the tiny ESR branch is used only when a cycle
+     check finds parallel ideal-source loops across cap groups, AC sources or
+     board rails.
+   - AC waveform cache key no longer includes simulation time (only the
+     capacitor Phase model includes time), so the cache is reused as the
+     simulation clock advances.
+   - Added Sim.warmCaches(): precomputes connected AC meter waveform caches
+     and capacitor models on a snapshot/restore of capState without changing
+     charge state or results. tests/fixes-regression-test.js verifies warmed
+     and unwarmed circuits evolve identically for both capacitor and AC LED
+     circuits.
+   - App integration: scheduleSimWarm() debounces an 80 ms idle warm after
+     non-drag circuit edits/loads, cancelling pending warmer during drags.
+   Measured cold/first-use improvements (after JIT warmup):
+     AC R+LED first states: ~20 ms -> ~5 ms (first process call ~13 ms)
+     10x cap bank first update: ~17 ms -> ~5.6 ms (first process call ~10 ms)
+     warmCaches() cost ~8.9 ms at idle; next cap update 0.176 ms.
+
+3. Permanent performance guard.
+   Added tools/perf-bench.js and `npm run perf`, included in `npm run check`.
+   It tracks the six representative workloads with warm-median limits and
+   exits non-zero on regression:
+     simple LED blink states()              0.058 ms (limit 1.0 ms)
+     AC R+LED ammeter+voltmeter states()    0.122 ms (limit 2.0 ms)
+     10 servos + ammeter on Uno states()    0.100 ms (limit 1.5 ms)
+     10x series capacitor bank update()     0.033 ms (limit 1.0 ms)
+     2x2 capacitor bank update()            0.015 ms (limit 0.6 ms)
+     4 Uno boards with LEDs states()        0.776 ms (limit 10.0 ms)
+   (Values above are the final check run; thresholds are generous enough for
+   slower machines while still failing the pre-optimization timings.)
+
+Final gate after Follow-up 3:
+  npm run check ........................... exit 0 (includes npm run perf)
+  npm test ................................ 803 passed, 0 failed
+    (fixes-regression-test: 56 passed, 0 failed)
+  Playwright e2e .......................... 104 passed
+  lint / format / fidelity / share / sw / audit / physics / bench /
+  exhaustive / open / pair / triple / connect / perf: all passed.
+
+FOLLOW-UP 4: EXTENDED FUZZ, INTERACTION AUDIT AND CACHE/BOUNDARY COVERAGE
+=========================================================================
+Added tests/fuzz-regression-test.js (45 assertions, wired into npm test as
+`npm run test:fuzz`) covering the remaining fuzz/interaction areas:
+
+1. Nonlinear capacitor-bank property sweep.
+   40 configurations of battery 5 V -> R -> red LED parallel with 1-2 series
+   capacitor branches of 2-5 capacitors, R=220/1000 ohm, C=10/100 uF, plus
+   unequal C (2x) checks: every case verifies finite non-burning LED current,
+   equal parallel branch totals, inverse-capacitance voltage division in each
+   series branch, and KVL between bank voltage and the conducting LED's
+   1.8 V + I*10 ohm drop. Step-size equivalence (100 x 10 ms vs 10 x 100 ms)
+   is checked for equal/unequal series chains. Result: all pass; external
+   144-case sweep also found 0 issues.
+
+2. Multi-frequency AC property checks.
+   The fuzz suite verifies linear 50/100 Hz, 50/60 Hz and 100/150 Hz source
+   pairs with R and optional C against independent quadrature phasor analysis
+   for ammeter RMS current, resistor RMS voltage and capacitor RMS voltage.
+   During this audit the initial 120-samples-over-1s nonlinear multi-frequency
+   sampler was found to alias at 50/60 Hz (6.152 mA vs true 7.247 mA, -15%).
+   Fixed by sampling over the common integer-frequency period (1/gcd) with
+   24 samples per highest-frequency cycle (up to 1024 samples; 48 samples for
+   single-frequency circuits). Nonlinear LED RMS now matches the dense oracle:
+   50/100 Hz -> 7.403 mA; 50/60 Hz -> 7.247 mA (both asserted in fixes tests).
+
+3. Cache warming / invalidation equivalence.
+   Tests verify warmed vs unwarmed AC LED readings agree at 50, 60 and 100 Hz
+   with different amplitudes, cache invalidates on frequency/voltage property
+   edits without rebuild, and capacitor model cache invalidates on resistor
+   value edits. Warm/cold cap and AC state preservation tests remain green.
+
+4. PWM + capacitor interaction audit (found and fixed a real bug).
+   The audit found that dcSolve() skipped Arduino board rail/pin sources
+   entirely during resistance/shortSources solves because the board source
+   loop only ran when includeSources !== false. This made the Thevenin
+   resistance seen by a capacitor on an Arduino output pin ~10 Mohm (the
+   voltmeter input) instead of ~1 kohm, so a PWM low-pass capacitor charged
+   ~40,000x too slowly. Fixed: board rail/pin sources are now stamped as 0 V
+   shorts in shortSources mode (matching batteries). Verified results:
+     PWM 50% D9 -> R1k -> 100 uF: capacitor settles to 2.50955 V (average
+     rail) and voltmeter agrees; PWM LED + parallel 100 uF: capacitor settles
+     to 1.831 V with voltmeter matching and LED safe.
+
+5. AC sources on Arduino analog/digital pins.
+   AC 5 V peak 50 Hz -> R1k/R1k divider into A0 with ground reference: meter
+   reads 1.7677 V RMS, ammeter 1.768 mA RMS; instantaneous analogRead is ~511
+   at the positive peak (t=5 ms) and 0 at the zero crossing (t=10 ms).
+   Same divider into D2 reads HIGH at the peak and LOW at zero, with no
+   crashes or non-finite states.
+
+6. Multi-board shared-ground circuits.
+   Two Unos with tied GND pins and independent 5 V rails powering red and
+   blue LEDs report independent rail currents (13.9 mA and 7.8 mA), a
+   voltmeter from board0 5 V to shared ground reads 5 V, and neither board
+   raises a false fault/warning.
+
+Final verification after Follow-up 4:
+  npm run check ........................... exit 0
+  npm test ................................ 849 passed, 0 failed
+    (fixes-regression-test: 57 passed, 0 failed)
+    (fuzz-regression-test: 45 passed, 0 failed)
+  Playwright e2e .......................... 104 passed
+  perf guard .............................. all 6 benchmarks within limits
+    simple LED 0.059 ms, AC R+LED 0.119 ms, 10 servos 0.110 ms,
+    10x caps 0.028 ms, 2x2 caps 0.015 ms, 4 Uno boards 0.821 ms
+  lint / format / fidelity / share / sw / audit / physics / bench /
+  exhaustive / open / pair / triple / connect: all passed.

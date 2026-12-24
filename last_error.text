@@ -1,0 +1,306 @@
+CircuitLab electrical/measurement audit — four-part (quad) realistic combinations
+================================================================================
+Date: 2026-12-19
+Scope: js/sim.js simulation and multimeter readings, measured in voltage, current
+and resistance modes across four-part circuits built from the project catalogue.
+
+Baseline checks rerun:
+- npm test: 146 passed, 0 failed
+- pair-sweep-test: 5,078 two-part circuits, 0 electrical errors
+- triple-sweep-test: 54,984 three-part circuits, 0 electrical errors
+- new-audit: 1,071 circuits, 0 findings
+- mega-audit: 2,305 circuits, 0 findings
+- Additional four-part measurement families: ~150 parameterised cases across
+  battery/AC source, resistor, LED, potentiometer, photoresistor, button,
+  capacitor, RGB LED, seven-segment, TMP36, servo, LCD, Arduino Uno and
+  multimeter (V/A/ohm).
+
+The existing audits miss the issues below because they either do not test
+AC reactance/phase, keep the meter in a particular mode/topology, or do not
+compare an analogRead() value with a multimeter voltage.
+
+SUMMARY OF DEFECTS
+==================
+1. [HIGH] AC voltmeter not RMS: reading depends on simulation phase (0..RMS)
+2. [HIGH] Capacitors have no AC impedance; AC RC current ignores capacitance
+3. [HIGH] Ohmmeter wrong with LEDs and part-order dependent (0.00 ohm / OL)
+4. [HIGH] Potentiometer analogRead() is inverted relative to its divider voltage
+5. [HIGH] TMP36 VOUT reads 0.0 mV on a voltmeter while analogRead() is correct
+6. [MEDIUM] AC ammeter overreads RMS with a nonlinear LED load (9.84 vs 6.17 mA)
+7. [MEDIUM] Potentiometer/LDR LED limiter raises false "No series resistor"
+8. [MEDIUM] Servo/LCD/seven-segment currents absent from meter readings
+9. [LOW] Potentiometer 0%/100% endpoints use 1 ohm instead of 0 ohm
+
+DETAILED FINDINGS
+=================
+
+1. AC voltmeter is phase-dependent, not a stable RMS measurement
+---------------------------------------------------------------
+Repro (4 components):
+  AC source 5 V peak, 50 Hz -> R1 1 kohm -> R2 1 kohm -> back to AC source.
+  Voltmeter PROBE across R2.1, COM across R2.2.
+
+Expected:
+  R1/R2 equal divider, source RMS = 5/sqrt(2) = 3.5355 V.
+  V(R2) = 3.5355 / 2 = 1.7678 V RMS, constant in time.
+
+Actual (states() read every 1 ms of simulated time):
+  t=0 ms:  0.0 mV
+  t=1 ms:  546.2 mV
+  t=2 ms:  1.04 V
+  t=3 ms:  1.43 V
+  t=4 ms:  1.68 V
+  t=5 ms:  1.77 V
+  ... falls back to 0.0 mV at 10 ms.
+
+Same inconsistency in one circuit with two meters:
+  AC source -> 1 kohm resistor, ammeter in series, voltmeter across resistor.
+  Ammeter is steady 3.54 mA; voltmeter reads 0.0 mV -> 3.54 V -> 0.0 mV
+  over one 50 Hz cycle. Implied resistance V/I therefore swings 0..1000 ohm
+  in a 1000 ohm resistor.
+
+Cause:
+  js/sim.js around lines 2262-2278 computes the AC voltage reading as
+    fraction = abs(instantaneous DC-solve sample) / peak
+    volts = fraction * acRms
+  For any meter not directly across the source, fraction = |sin(phase)|, so
+  the displayed RMS follows the instantaneous phase and is zero at every
+  zero crossing. The ammeter path already has a crest solve; the voltmeter
+  path does not.
+
+2. AC capacitor has no capacitive reactance; current is independent of C
+------------------------------------------------------------------------
+Repro (4 components):
+  AC source 5 V peak, 50 Hz + capacitor C + resistor 1 kohm + ammeter in
+  series (source 1 -> ammeter -> resistor -> capacitor -> source 2).
+
+Expected RMS current I = (5/sqrt(2)) / sqrt(1000^2 + Xc^2),
+  Xc = 1/(2*pi*50*C):
+    C = 1 uF   : Xc = 3183 ohm, expected 1.060 mA
+    C = 10 uF  : Xc = 318 ohm,  expected 3.369 mA
+    C = 100 uF : Xc = 31.8 ohm, expected 3.534 mA
+
+Actual:
+    C = 1 uF   : 3.54 mA   (+234 % error)
+    C = 10 uF  : 3.54 mA   (+5 %)
+    C = 100 uF : 3.54 mA   (only matches because Xc is small)
+
+Also a voltmeter across C in the AC RC circuit gives unstable readings that
+track the AC phase instead of steady RMS (for C=10 uF after settling, reads
+0.155 V..1.066 V over the cycle vs expected 1.072 V RMS; for C=1 uF reads
+0.476..3.352 V vs expected 3.373 V RMS).
+
+Cause:
+  js/sim.js dcSolve() (lines ~1490-1500) stamps a capacitor as a DC voltage
+  source equal to its stored voltage (0 V initially = short circuit). There is
+  no AC impedance 1/(j*w*C) and no frequency-dependent capacitor model.
+  integrateCapacitors() updates that DC voltage from a DC solve, so the
+  capacitor behaves as a short in every AC solve regardless of C or frequency.
+  DC charging itself is fine: 9 V + 1 kohm + 100 uF settles to 9.00 V with
+  correct initial current (~8.99 mA) and ~0 uA after 4 s.
+
+3. Ohmmeter fails with LEDs and depends on part ordering
+--------------------------------------------------------
+3a. Series resistor + LED reads 0.00 ohm instead of OL, and depends on
+    component order in the project:
+    Circuit: resistor 220 ohm in series with red LED; ohmmeter across the
+    whole series chain. No battery.
+
+      Project part order resistor, LED, meter -> OL  (overload, display OL)
+      Project part order LED, resistor, meter -> 0.00 ohm (value 0, not overload)
+
+    The same physical wiring therefore gives "open circuit" or "dead short"
+    depending on which part was placed first. With 220 + 330 ohm in series
+    with the LED the meter reports OL. With a 1V test source below the red
+    LED Vf (1.8 V), the expected result in both orientations is OL (or at
+    least not a 0.00 ohm short), consistent with the project's own documented
+    behavior that an LED alone reads OL in resistance mode.
+
+    Cause:
+      The ohmmeter stamps a constant 1.2 mA current source behind 1 mOhm
+      (js/sim.js addTestSource ~1337-1369, meterReading ~2132-2165). With the
+      diode off, the matrix solves the diode junction leakage path to ~0 V
+      and the threshold terminalVolts > 1e-6 V can classify that as a finite
+      0 ohm reading. The diode-off iteration/pivot order depends on net/part
+      order, producing OL in one order and 0.00 ohm in another.
+
+3b. Parallel resistor || LED forward reading is too low because the meter
+    exceeds its documented 1 V compliance:
+      Red LED in parallel with resistor R, ohmmeter PROBE on LED anode,
+      COM on cathode (forward orientation), no battery:
+
+        R = 1 kohm  : reads 1.00 kohm  (expected ~1 kohm; 1V test < Vf)
+        R = 2 kohm  : reads 1.50 kohm  (expected ~2.00 kohm; reverse orientation
+                                        correctly reads 2.00 kohm)
+        R = 10 kohm : reads 1.51 kohm  (expected ~10.0 kohm; reverse orientation
+                                        correctly reads 10.00 kohm)
+
+    Why 1.50 kohm: the constant 1.2 mA test current through 2 kohm develops
+    2.4 V, which forward-biases the LED (Vf ~1.8 V + I*10 ohm), clamping the
+    terminal at ~1.8 V; the meter then reports 1.8 V / 1.2 mA ~ 1.50 kohm.
+    A 1 V-limited ohmmeter cannot turn on the LED, so it should report R in
+    both orientations. A 1 Mohm resistor also reads 1.00 Mohm even though
+    1.2 mA would require 1200 V across it, confirming the test source has no
+    1 V voltage compliance clamp despite the comment.
+
+4. Potentiometer wiper analogRead() is inverted relative to its voltage
+-----------------------------------------------------------------------
+Repro (Arduino Uno + potentiometer + voltmeter):
+  Uno 5V -> pot pin 1, pot pin 3 -> Uno GND, wiper pin 2 -> Uno A0 and
+  voltmeter PROBE; voltmeter COM -> Uno GND. Position = props.value 0..100.
+
+Electrical model in dcSolve (lines 1453-1459):
+  pin1-wiper = 10000 * pos, wiper-pin3 = 10000 * (1-pos)
+  => V(wiper) = 5 V * (1 - pos/100)
+  Voltmeter readings confirm this: pos=25 -> 3.749 V; pos=75 -> 1.250 V.
+
+analogRead(0) returns the OPPOSITE scale (js/sim.js lines ~690-698):
+  pos=0   : meter 4.999 V, analogRead 0    (0.000 V equivalent)
+  pos=10  : meter 4.500 V, analogRead 102  (0.499 V)
+  pos=25  : meter 3.749 V, analogRead 256  (1.251 V)
+  pos=50  : meter 2.500 V, analogRead 512  (2.502 V)  (only 50% agrees)
+  pos=75  : meter 1.250 V, analogRead 767  (3.749 V)
+  pos=90  : meter 0.500 V, analogRead 921  (4.501 V)
+  pos=100 : meter 0.000 V, analogRead 1023 (5.000 V)
+
+The same inversion occurs with the pot ends swapped (5V on pin3, pin1 to
+GND): at pos=25 meter reads 1.250 V while analogRead returns 767 (3.749 V
+equivalent). The code returns pos/100 when end1 is high, but the resistor
+model makes the wiper voltage (1-pos/100); the other branch has the same
+inversion. (LDR wirings were checked and analogRead matched the voltmeter
+in both orientations.)
+
+5. TMP36 output is invisible to the multimeter/nodal solver
+------------------------------------------------------------
+Repro:
+  Arduino Uno 5V -> TMP36 VCC, GND -> TMP36 GND, A0 -> TMP36 VOUT.
+  Voltmeter PROBE -> TMP36 VOUT, COM -> GND. Temp = 22 C.
+
+Expected: TMP36 Vout = 0.5 V + 10 mV/C * 22 = 0.720 V.
+Actual:
+  Voltmeter: 0.0 mV (0 V), no warning.
+  analogRead(0): 147 counts = 147/1023 * 5 V = 0.718 V (matches datasheet).
+
+At other temperatures the same discrepancy holds:
+  -10 C: meter 0.000 V, analogRead 82, expected 0.400 V
+    0 C: meter 0.000 V, analogRead 102, expected 0.500 V
+   22 C: meter 0.000 V, analogRead 147, expected 0.720 V
+   50 C: meter 0.000 V, analogRead 205, expected 1.000 V
+   80 C: meter 0.000 V, analogRead 266, expected 1.300 V
+
+Cause: readAnalog() has a special-case TMP36 branch (lines ~744-755) that
+computes Vout from temperature, but dcSolve() has no TMP36 model at all.
+Therefore no meter can observe VOUT, and an ammeter in VCC reads only ~0.5 uA
+leakage instead of the sensor's quiescent current.
+
+6. AC ammeter overstates RMS current through a nonlinear LED
+-------------------------------------------------------------
+Repro (4 components):
+  AC source 5 V peak, 50 Hz -> ammeter in series -> 220 ohm resistor ->
+  red LED -> AC source return.
+
+Expected: true RMS of the half-wave clipped diode current
+  I(theta) = max(0, (5*sin(theta) - 1.8) / 230) (plus 10 ohm LED rd)
+  => RMS ~ 6.17 mA.
+
+Actual ammeter: 9.84 mA (constant). That is simply peak current
+(5 - 1.8) / 230 = 13.91 mA divided by sqrt(2), as if the LED/resistor branch
+were linear. The diode conducts only over about 138 degrees of each cycle,
+so crest/sqrt(2) overestimates RMS by ~59%.
+
+Cause: js/sim.js current-mode AC path (~2216-2228) does one peak solve and
+divides by sqrt(2). That is valid for linear resistors, not for a clipping
+diode/LED (or any nonlinear load). Also, at t=0 the LED reports 0 current
+while the ammeter immediately displays the constant 9.84 mA.
+
+7. Potentiometer or photoresistor as LED limiter triggers false warning
+-----------------------------------------------------------------------
+Repro (4 components):
+  Battery 9 V -> potentiometer pin1; wiper pin2 -> ammeter -> red LED ->
+  battery negative. Pot position 50% (rheostat 5 kohm).
+  Actual current: 1.437 mA (matches calculated (9-1.8)/(5000+10+rint) =
+  1.437 mA), LED is safe and not burned.
+  Warning on LED: "No series resistor — add one to protect the LED."
+
+  Same with a photoresistor at light=50 (31.6 kohm):
+  Actual current: 0.228 mA (matches 227.6 uA expected); LED safe.
+  Warning: "No series resistor — add one to protect the LED."
+
+Cause: protectedLeg in the LED status path (line ~2574) only counts
+resistors (viaResistor / resistorInSeries). Potentiometer and photoresistor
+are electrically modeled in dcSolve and do limit the current, but are not
+recognized as series protection, producing a misleading warning on a safe
+circuit.
+
+8. Servo / LCD / seven-segment current is missing from meter readings
+--------------------------------------------------------------------
+8a. Servo:
+  Arduino Uno 5V -> ammeter -> servo V; servo G -> Uno GND.
+  Ammeter: 0.0 uA (no warning).
+  Yet with the servo connected directly to Uno 5V (no ammeter), the same
+  simulator's board state reports rail5 = 0.15 A (150 mA) via railCurrent(),
+  and the source comment says an idle servo draws ~10 mA / moving hundreds
+  of mA. A real moving/idle servo cannot read 0.0 uA.
+
+8b. LCD:
+  Arduino Uno 5V -> ammeter -> LCD VDD; LCD VSS -> Uno GND.
+  Ammeter: 0.0 uA.
+  Direct connection board state reports rail5 = 0.002 A (2 mA) via
+  railCurrent(). Thus the board budget and the meter disagree.
+
+8c. Seven-segment (4 components):
+  Battery 5 V -> ammeter -> 220 ohm resistor -> segment a; common -> battery -.
+  State reports segments[0] = true (segment a apparently lit), but the
+  ammeter reads 0.0 uA. A real lit LED segment through 220 ohm should carry
+  roughly (5 - Vf)/220 ~ 14 mA. The seven-segment part is not in dcSolve,
+  so it draws no current and cannot be measured.
+
+9. Potentiometer endpoint resistance is 1 ohm instead of 0 ohm (low severity)
+-----------------------------------------------------------------------------
+Cause: js/sim.js lines 1458-1459 use Math.max(1, 10000*pos) and
+Math.max(1, 10000*(1-pos)). At the ends one side is forced to 1 ohm.
+
+Measured in resistance mode:
+  Position 0%  : wiper-to-pin3 10.00 kohm (ok), pin1-to-pin3 10000.999 ohm
+                 (expected 10000 ohm; +1 ohm)
+  Position 100%: wiper-to-pin3 1.00 ohm (expected 0 ohm),
+                 pin1-to-pin3 10000.999 ohm (expected 10000 ohm; +1 ohm)
+  With 5 V across the pot, wiper voltage at 100% is 0.5 mV instead of 0 V.
+
+CHECKED / NO DEFECT FOUND IN THESE AREAS
+========================================
+- DC battery + resistor + LED series/parallel current and diode-law voltage
+  (within DC model), including meter in series and voltage across LED/resistor.
+- Resistor, potentiometer (resistive part), photoresistor, pressed/open button
+  series and parallel networks measured with an ohmmeter when no LED/AC was
+  involved (56 passive combinations matched exact series/parallel values).
+- Button internal pin pairing (1-2, 3-4; pressed all connected), pressed/open
+  measurements and LED switching.
+- LDR divider voltage and analogRead in both orientations (matches).
+- DC capacitor charging/discharging and steady-state open-circuit behavior;
+  series ammeter correctly starts at charging current and falls to ~0 uA.
+- RGB LED individual channel currents and common-cathode resistor operation.
+- Ultrasonic sensor supply current (~15 mA).
+- Existing built-in regression tests all pass (146/146).
+
+RECOMMENDED FIX PRIORITIES
+==========================
+1. Compute AC voltmeter readings from a peak-source solve and scale each
+   component voltage by the AC RMS/peak ratio, instead of using one sampled
+   phase. (Also fixes phase-dependent readings across R/LED/divider.)
+2. Add AC capacitor admittance/stamp (or complex/frequency-domain solve for
+   capacitors) and include its reactance in AC meter current/voltage.
+3. Fix the ohmmeter test source to be a real 1 V compliance-limited source
+   and make the resistance reading independent of part ordering; ensure
+   diode-off paths resolve as OL rather than 0 ohm.
+4. Fix potentiometer analogRead() orientation so it matches the dcSolve
+   wiper voltage (pos vs 1-pos).
+5. Add TMP36 VOUT to the nodal model (and supply load) so meters agree with
+   analogRead().
+6. For AC current on nonlinear branches, integrate/RMS the waveform or
+   clearly document that the AC meter assumes linear loads.
+7. Recognize potentiometer and photoresistor in LED series-protection checks.
+8. Model servo/LCD/seven-segment supply currents in dcSolve so ammeters and
+   railCurrent() agree.
+9. Use a true 0 ohm connection at potentiometer endpoints (handle 0 outside
+   addResistor instead of clamping to 1 ohm).

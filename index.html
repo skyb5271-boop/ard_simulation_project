@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en" data-density="comfortable" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';">
+<title>CircuitLab — Arduino Circuit Simulator</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/icons/icon-192.svg">
+<meta name="description" content="Build Arduino circuits on a breadboard, wire the parts and run real Arduino C++ code in your browser.">
+<script>
+(function () {
+  try {
+    var raw = localStorage.getItem('circuitlab:v2') || localStorage.getItem('circuitlab:v1');
+    var data = raw ? JSON.parse(raw) : {};
+    var theme = (data.settings && data.settings.theme) || 'system';
+    if (theme === 'contrast') {
+      document.documentElement.dataset.theme = 'contrast';
+    } else {
+      var dark = theme === 'dark' ||
+        (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    }
+  } catch (e) {}
+})();
+</script>
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M9 20h4l2-8 2 8h4' fill='none' stroke='%23eafffb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 17h3.5L10 7l3 10 2.5-7H20"/>
+          <circle cx="4" cy="17" r="1.4" fill="currentColor"/>
+          <circle cx="20" cy="10" r="1.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>CircuitLab</strong>
+        <span>Arduino simulator</span>
+      </div>
+    </div>
+
+    <div class="project-title">
+      <input id="projectName" class="project-name" value="Untitled circuit" spellcheck="false" aria-label="Project name" data-i18n-aria="Project name" maxlength="60">
+      <span class="save-state" id="saveState" aria-live="polite">Saved</span>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="btn-group">
+        <button class="icon-btn" id="undoBtn" title="Undo (Ctrl+Z)" data-i18n-title="Undo (Ctrl+Z)" aria-label="Undo" data-i18n-aria="Undo" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg>
+        </button>
+        <button class="icon-btn" id="redoBtn" title="Redo (Ctrl+Y)" data-i18n-title="Redo (Ctrl+Y)" aria-label="Redo" data-i18n-aria="Redo" disabled>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a6 6 0 0 0 0 12"/></svg>
+        </button>
+      </div>
+      <button class="btn ghost" id="projectsBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z"/></svg>
+        <span class="btn-label" data-i18n="app.projects">Projects</span>
+      </button>
+      <button class="btn ghost" id="examplesBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5Z"/><path d="M4 17h15"/></svg>
+        <span class="btn-label" data-i18n="app.examples">Examples</span>
+      </button>
+      <button class="btn ghost" id="saveBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5V3Z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg>
+        <span data-i18n="app.save">Save</span>
+      </button>
+      <div class="theme-wrap">
+        <button class="icon-btn theme-btn" id="themeBtn" data-mode="system" title="Theme: System" data-i18n-title="Theme: System" aria-label="Theme: System" data-i18n-aria="Theme: System" aria-haspopup="true" aria-expanded="false">
+          <svg class="icon theme-icon" data-theme-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <svg class="icon theme-icon" data-theme-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="icon theme-icon" data-theme-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          <svg class="icon theme-icon" data-theme-icon="contrast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div class="menu theme-menu" id="themeMenu" role="menu" aria-label="Theme" data-i18n-aria="Theme">
+          <div class="menu-note">Theme</div>
+          <button class="theme-option" id="themeOptionSystem" role="menuitemradio" aria-checked="true" data-theme-value="system">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            System
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="theme-option" id="themeOptionLight" role="menuitemradio" aria-checked="false" data-theme-value="light">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            Light
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="theme-option" id="themeOptionDark" role="menuitemradio" aria-checked="false" data-theme-value="dark">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            Dark
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="theme-option" id="themeOptionContrast" role="menuitemradio" aria-checked="false" data-theme-value="contrast">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>
+            Contrast
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" title="Settings" data-i18n-title="Settings" aria-label="Settings" data-i18n-aria="Settings" aria-haspopup="dialog">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+      </button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="menuBtn" title="More" data-i18n-title="More" aria-label="More options" data-i18n-aria="More options" aria-haspopup="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </button>
+        <div class="menu" id="menu" role="menu">
+          <button id="menuExamples" class="menu-only-narrow" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5Z"/><path d="M4 17h15"/></svg>
+            Examples
+          </button>
+          <button id="menuSave" class="menu-only-narrow" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5V3Z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg>
+            Save project
+          </button>
+          <div class="sep menu-only-narrow"></div>
+          <button id="menuUndo" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a6 6 0 0 1 0 12"/></svg>
+            Undo
+          </button>
+          <button id="menuRedo" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m15 7 5 5-5 5"/><path d="M20 12h-9a6 6 0 0 0 0 12"/></svg>
+            Redo
+          </button>
+          <div class="menu-note">Circuit</div>
+          <button id="newBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            New circuit
+          </button>
+          <button id="clearBoardMenuBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14h12l1-14"/><path d="M10 11v5M14 11v5"/></svg>
+            Clear board
+          </button>
+          <button id="renameBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
+            Rename circuit…
+          </button>
+          <button id="downloadBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+            Download project (.json)
+          </button>
+          <button id="tidyBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            Tidy parts onto the board
+          </button>
+          <button id="exportSvgBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V6a2 2 0 0 1 2-2h9l5 5v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v5h5"/></svg>
+            Export image (SVG)
+          </button>
+          <button id="exportPngBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 18 5-5 3 3 3-2 3 4"/></svg>
+            Export image (PNG)
+          </button>
+          <button id="shareBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4M8.6 13.4l6.8 4"/></svg>
+            Copy share link
+          </button>
+          <button id="uploadBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5M7 10l5-5 5 5M4 20h16"/></svg>
+            Open project file…
+          </button>
+          <div class="sep"></div>
+          <div class="menu-note">Simulation</div>
+          <button id="muteBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path id="muteWave" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>
+            <span id="muteLabel">Mute buzzer</span>
+          </button>
+          <button id="clearSerialMenu" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>
+            Clear serial monitor
+          </button>
+          <div class="sep"></div>
+          <div class="menu-note">Layout</div>
+          <button class="layout-option" id="layoutBuild" role="menuitemradio" aria-checked="true" data-layout="build">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
+            Build
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="layout-option" id="layoutCode" role="menuitemradio" aria-checked="false" data-layout="code">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>
+            Code
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="layout-option" id="layoutDebug" role="menuitemradio" aria-checked="false" data-layout="debug">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 3 3-3 3M12 15h6"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+            Debug
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <button class="layout-option" id="layoutFocus" role="menuitemradio" aria-checked="false" data-layout="focus">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+            Focus
+            <span class="menu-check" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg></span>
+          </button>
+          <div class="sep"></div>
+          <button id="shortcutsBtn" role="menuitem">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M6 11h.01M10 11h.01M14 11h.01M18 11h.01M8 14h8"/></svg>
+            Keyboard shortcuts
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="run-cluster">
+      <label class="speed-control" for="speedSelect" title="Simulation speed" data-i18n-title="Simulation speed">
+        Speed
+        <select id="speedSelect">
+          <option value="0.001">0.001×</option>
+          <option value="0.01">0.01×</option>
+          <option value="0.1">0.1×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select>
+      </label>
+      <button class="btn run" id="runBtn" aria-pressed="false">
+        <span class="run-pulse" aria-hidden="true"></span>
+        <span id="runLabel">Run</span>
+      </button>
+      <input type="file" id="fileInput" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="palette" id="palettePanel" aria-label="Parts library" data-i18n-aria="Parts library">
+      <div class="palette-head">
+        <div class="search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="partsSearch" type="search" placeholder="Search parts…" data-i18n-placeholder="Search parts…" aria-label="Search parts" data-i18n-aria="Search parts" autocomplete="off">
+        </div>
+        <button class="icon-btn small panel-hide" id="paletteHide" title="Hide parts panel" data-i18n-title="Hide parts panel" aria-label="Hide parts panel" data-i18n-aria="Hide parts panel">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 9 12l6 6"/></svg>
+        </button>
+      </div>
+      <div class="palette-scroll" id="paletteList"></div>
+      <div class="palette-foot">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Drag a part onto the board
+      </div>
+    </aside>
+
+    <section class="stage" id="stage" aria-label="Circuit canvas" data-i18n-aria="Circuit canvas" aria-busy="false">
+      <svg id="scene" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="dotPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="1.2" cy="1.2" r="1.1" fill="var(--grid-dot)"></circle>
+          </pattern>
+          <pattern id="schGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="var(--grid-line)" stroke-width="1"></path>
+          </pattern>
+          <linearGradient id="lcdSheen" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"></stop>
+            <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.2"></stop>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+          </linearGradient>
+          <filter id="glowSoft" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="6" result="b"></feGaussianBlur>
+            <feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>
+          </filter>
+
+          <!-- Contact shadow under a part, so it sits on the board instead of
+               floating on it. Small parts: offset down and blurred, then
+               softened. Kept light enough that a resistor does not look like a
+               raised block, but strong enough to read as resting on the surface. -->
+          <filter id="partShadow" x="-30%" y="-30%" width="160%" height="175%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#0b1a2b" flood-opacity="0.40"></feDropShadow>
+            <feDropShadow dx="0.6" dy="1.2" stdDeviation="1" flood-color="#0b1a2b" flood-opacity="0.26"></feDropShadow>
+          </filter>
+
+          <!-- Shadow for medium modules: LCDs, the multimeter, buzzer, servo,
+               ultrasonic sensor, 9 V battery.
+
+               Shadows have to scale with the object. The 2.6/2.2 offsets tuned for
+               a 44 px LED are a hairline on a 190 px multimeter, while the board's
+               70/64 falloff would swamp something a third of that size. This tier
+               sits between the two. The region leaves room below for the largest
+               blur here, which is why y/height are generous. -->
+          <filter id="moduleShadow" x="-22%" y="-22%" width="144%" height="210%">
+            <feDropShadow dx="1" dy="5" stdDeviation="4" flood-color="#05131f" flood-opacity="0.52"></feDropShadow>
+            <feDropShadow dx="2" dy="12" stdDeviation="12" flood-color="#05131f" flood-opacity="0.38"></feDropShadow>
+            <feDropShadow dx="3" dy="26" stdDeviation="24" flood-color="#05131f" flood-opacity="0.22"></feDropShadow>
+          </filter>
+
+          <!-- Deeper shadow for the large boards.
+
+               The board cannot share the part filter: a blurred offset that looks
+               right on a 44px LED is invisible on a 590px board.
+
+               The region has to be generous in *user units*, not percentages. A
+               46-unit blur offset by 44 units needs well over 100 units of room
+               below the artwork, and percentages of a 420-unit-tall box clipped
+               the shadow away to a thin band at the edge. The y/height here are
+               sized for the largest blur below. -->
+          <filter id="boardShadow" x="-25%" y="-25%" width="150%" height="260%">
+            <feDropShadow dx="2" dy="14" stdDeviation="10" flood-color="#04101f" flood-opacity="0.72"></feDropShadow>
+            <feDropShadow dx="4" dy="34" stdDeviation="30" flood-color="#04101f" flood-opacity="0.52"></feDropShadow>
+            <feDropShadow dx="6" dy="70" stdDeviation="64" flood-color="#04101f" flood-opacity="0.30"></feDropShadow>
+          </filter>
+
+          <!-- A light from the upper left, laid over the artwork so the part reads as
+               a solid object with a lit top edge instead of flat colour.
+
+               Only light stops are used, never black: this overlay is blended with
+               `soft-light`, and in a standalone exported SVG there is no part
+               artwork behind it to blend against, so a dark stop would darken the
+               page rather than shade the part. Keeping it to a soft white highlight
+               means the same file reads correctly inside the app and after export. -->
+          <linearGradient id="formLight" x1="0.15" y1="0" x2="0.55" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"></stop>
+            <stop offset="0.40" stop-color="#ffffff" stop-opacity="0.08"></stop>
+            <stop offset="0.70" stop-color="#ffffff" stop-opacity="0.015"></stop>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+          </linearGradient>
+
+          <!-- Same light applied along a wire: a highlight stripe up its length. -->
+          <linearGradient id="wireLight" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.62"></stop>
+            <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.10"></stop>
+            <stop offset="1" stop-color="#000000" stop-opacity="0.16"></stop>
+          </linearGradient>
+        </defs>
+        <rect class="grid-dots" x="0" y="0" width="100%" height="100%"></rect>
+        <g id="world">
+          <g id="layerParts"></g>
+          <g id="layerWires"></g>
+          <g id="layerSch"></g>
+          <g id="layerOverlay"></g>
+        </g>
+      </svg>
+
+      <div class="stage-tools">
+        <div class="stage-chip" id="netChip">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/><circle cx="4" cy="17" r="1.4"/><circle cx="20" cy="17" r="1.4"/></svg>
+          <span id="netChipText">No connections</span>
+        </div>
+        <button class="stage-chip action" id="schematicBtn" title="Toggle schematic view" data-i18n-title="Toggle schematic view" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h3l1.5-4 3 8 1.5-4H17"/><circle cx="7" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/></svg>
+          <span id="schematicLabel">Schematic</span>
+        </button>
+        <button class="stage-chip action" id="board3dBtn" title="3D board view" data-i18n-title="3D board view" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+          <span>3D board</span>
+        </button>
+        <button class="stage-chip action" id="showPaletteBtn" title="Show parts panel" data-i18n-title="Show parts panel" style="display:none">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+          <span>Parts</span>
+        </button>
+        <button class="stage-chip action" id="showSideBtn" title="Show code panel" data-i18n-title="Show code panel" style="display:none">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/></svg>
+          <span>Code</span>
+        </button>
+        <div class="stage-chip warn" id="warnChip" style="display:none">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/></svg>
+          <span id="warnChipText">Wiring tip</span>
+        </div>
+      </div>
+
+      <div class="stage-hint" id="stageHint">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c4 0 4-10 8-10s4 10 8 10"/></svg>
+        <span id="hintText">Drag from a pin, or click one pin then another, to wire them. Drag parts to move them.</span>
+      </div>
+
+      <div class="zoom-controls">
+        <button class="icon-btn" id="zoomOut" title="Zoom out" data-i18n-title="Zoom out" aria-label="Zoom out" data-i18n-aria="Zoom out">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="zoom-value" id="zoomReset" title="Fit to screen" data-i18n-title="Fit to screen" style="border:0;background:none">100%</button>
+        <button class="icon-btn" id="zoomIn" title="Zoom in" data-i18n-title="Zoom in" aria-label="Zoom in" data-i18n-aria="Zoom in">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="icon-btn" id="fitBtn" title="Fit circuit to screen" data-i18n-title="Fit circuit to screen" aria-label="Fit circuit" data-i18n-aria="Fit circuit">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+        <button class="icon-btn" id="clearBoardBtn" title="Remove all parts and wires from the board" data-i18n-title="Remove all parts and wires from the board" aria-label="Clear board" data-i18n-aria="Clear board">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M5 6l1 14h12l1-14"/><path d="M10 11v5M14 11v5"/></svg>
+        </button>
+      </div>
+
+      <div class="board3d" id="board3d" hidden>
+        <div class="board3d-stage" id="board3dCanvas"></div>
+        <div class="board3d-hint" id="board3dHint">Drag to orbit · wheel to zoom · right-drag to pan</div>
+        <div class="board3d-meta" id="board3dMeta"></div>
+        <div class="board3d-controls" role="toolbar" aria-label="3D view controls" data-i18n-aria="3D view controls">
+          <button type="button" class="board3d-btn" id="b3dMarkers" aria-pressed="true">Pin markers</button>
+          <button type="button" class="board3d-btn" id="b3dSpin" aria-pressed="false">Auto-rotate</button>
+          <button type="button" class="board3d-btn" id="b3dTop">Top view</button>
+          <button type="button" class="board3d-btn" id="b3dPorts">Ports view</button>
+          <button type="button" class="board3d-btn" id="b3dReset">Reset view</button>
+        </div>
+        <div class="board3d-fatal" id="board3dFatal" hidden>
+          <strong>The 3D view could not start</strong>
+          <span id="board3dFatalMsg"></span>
+        </div>
+        <div class="board3d-tip" id="board3dTip"></div>
+      </div>
+    </section>
+
+    <aside class="side" id="sidePanel" aria-label="Code and properties" data-i18n-aria="Code and properties">
+      <div class="tabs-row">
+        <div class="tabs" role="tablist" aria-label="Side panel views" data-i18n-aria="Side panel views">
+          <button class="tab active" id="tab-code" data-tab="code" role="tab" aria-selected="true" aria-controls="panel-code" tabindex="0">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/></svg>
+          <span data-i18n="app.code">Code</span>
+        </button>
+        <button class="tab" id="tab-serial" data-tab="serial" role="tab" aria-selected="false" aria-controls="panel-serial" tabindex="-1">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+          <span data-i18n="app.serial">Serial</span>
+          <span id="serialBadge" class="badge" style="display:none;padding:1px 5px;font-size:9px">0</span>
+        </button>
+        <button class="tab" id="tab-props" data-tab="props" role="tab" aria-selected="false" aria-controls="panel-props" tabindex="-1">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+          <span data-i18n="app.props">Properties</span>
+        </button>
+        </div>
+        <div class="tab-fill"></div>
+        <div class="tabs-actions" role="toolbar" aria-label="Panel actions" data-i18n-aria="Panel actions">
+        <button class="icon-btn small" id="restartBtn" title="Restart sketch" data-i18n-title="Restart sketch" aria-label="Restart sketch" data-i18n-aria="Restart sketch">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+        <button class="icon-btn small" id="sideHide" title="Hide code panel" data-i18n-title="Hide code panel" aria-label="Hide code panel" data-i18n-aria="Hide code panel">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+        <button class="icon-btn small side-close" id="sideClose" title="Close panel" data-i18n-title="Close panel" aria-label="Close panel" data-i18n-aria="Close panel">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        </div>
+      </div>
+
+      <div class="panel active" id="panel-code" role="tabpanel" aria-labelledby="tab-code">
+        <div class="editor-wrap">
+          <div class="editor-head">
+            <div class="file-name" id="fileName">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/></svg>
+              <span id="fileNameText">sketch.ino</span>
+              <span class="dot" title="Unsaved changes" data-i18n-title="Unsaved changes"></span>
+            </div>
+            <label class="code-lang-wrap">
+              <span class="sr-only" data-i18n="app.programmingLanguage">Programming language</span>
+              <select id="codeLang" class="code-lang-select" aria-label="Programming language" data-i18n-aria="Programming language" title="Switching converts your program" data-i18n-title="Switching converts your program">
+                <option value="cpp">C++</option>
+                <option value="scratch">Scratch</option>
+              </select>
+            </label>
+            <div class="editor-actions">
+              <button class="icon-btn small" id="codeCopyBtn" title="Copy code" data-i18n-title="Copy code" aria-label="Copy code" data-i18n-aria="Copy code">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>
+              </button>
+              <button class="icon-btn small" id="codeResetBtn" title="Restore starter code" data-i18n-title="Restore starter code" aria-label="Restore starter code" data-i18n-aria="Restore starter code">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="editor" id="editor">
+            <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+            <div class="editor-main">
+              <pre class="editor-highlight" id="highlight" aria-hidden="true"></pre>
+              <textarea id="codeInput" class="editor-input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Arduino sketch code" data-i18n-aria="Arduino sketch code"></textarea>
+            </div>
+          </div>
+          <div class="scratch-editor" id="scratchEditor" hidden>
+            <aside class="scratch-side" aria-label="Blocks" data-i18n-aria="Blocks">
+              <div class="scratch-side-head">
+                <span class="scratch-side-title">Blocks</span>
+              </div>
+              <div class="scratch-tabs" id="scratchTabs" role="tablist" aria-label="Block categories" data-i18n-aria="Block categories"></div>
+              <div class="scratch-palette" id="scratchPalette"></div>
+            </aside>
+            <section class="scratch-workspace" aria-label="Scripts" data-i18n-aria="Scripts">
+              <div class="scratch-hint" id="scratchHint">
+                Click a block to add it to the highlighted spot. White fields take numbers, text, variables and calls like analogRead(A0) or digitalRead(2).
+              </div>
+              <div class="scratch-scripts" id="scratchScripts"></div>
+            </section>
+          </div>
+          <div class="code-foot">
+            <span id="codeStatus">Ready</span>
+            <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-serial" role="tabpanel" aria-labelledby="tab-serial">
+        <div class="serial-toolbar">
+          <span class="status-dot" id="serialDot"></span>
+          <span id="serialRate">9600 baud</span>
+          <span class="spacer"></span>
+          <div class="serial-view-toggle" role="tablist" aria-label="Serial view" data-i18n-aria="Serial view" id="serialViewToggle">
+            <button class="serial-view-btn active" type="button" role="tab" aria-selected="true" data-serial-view="monitor" id="serialViewMonitor">Monitor</button>
+            <button class="serial-view-btn" type="button" role="tab" aria-selected="false" data-serial-view="plotter" id="serialViewPlotter">Plotter</button>
+          </div>
+        </div>
+        <div class="serial-monitor-view" id="serialMonitorView">
+          <div class="serial-toolbar serial-toolbar-sub">
+            <span class="spacer"></span>
+            <label><input type="checkbox" id="autoScroll" checked> Autoscroll</label>
+            <button class="ghost-dark" id="clearSerialBtn">Clear</button>
+          </div>
+          <pre class="serial-out" id="serialOut"></pre>
+          <div id="serialLive" class="sr-only" aria-live="off" aria-atomic="true"></div>
+        </div>
+        <div class="serial-plotter-view" id="serialPlotterView" hidden>
+          <div class="serial-toolbar serial-toolbar-sub">
+            <button class="ghost-dark" id="plotPauseBtn" aria-pressed="false">Pause</button>
+            <button class="ghost-dark" id="plotClearBtn">Clear plot</button>
+            <span class="spacer"></span>
+            <button class="ghost-dark" id="plotExportBtn">CSV</button>
+          </div>
+          <div class="plotter-wrap">
+            <canvas id="plotterCanvas" aria-label="Serial plotter" data-i18n-aria="Serial plotter" role="img"></canvas>
+            <div class="plotter-legend" id="plotterLegend"></div>
+          </div>
+        </div>
+        <form class="serial-input" id="serialForm">
+          <input id="serialInput" type="text" placeholder="Send data to the board…" data-i18n-placeholder="Send data to the board…" aria-label="Send serial data" data-i18n-aria="Send serial data" autocomplete="off">
+          <select id="lineEnding" aria-label="Line ending" data-i18n-aria="Line ending">
+            <option value="\n" selected>NL</option>
+            <option value="\r">CR</option>
+            <option value="\r\n">CRLF</option>
+            <option value="">None</option>
+          </select>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <div class="panel" id="panel-props" role="tabpanel" aria-labelledby="tab-props">
+        <div class="props-scroll" id="propsBody"></div>
+      </div>
+    </aside>
+
+    <div
+      class="splitter"
+      data-splitter="palette"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize parts panel" data-i18n-aria="Resize parts panel"
+      aria-controls="palettePanel"
+      aria-valuemin="280"
+      aria-valuemax="720"
+      aria-valuenow="432"
+      tabindex="0"
+    ></div>
+    <div
+      class="splitter"
+      data-splitter="side"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize side panel" data-i18n-aria="Resize side panel"
+      aria-controls="sidePanel"
+      aria-valuemin="280"
+      aria-valuemax="720"
+      aria-valuenow="432"
+      tabindex="0"
+    ></div>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+  </main>
+
+  <div class="mobile-tools" id="mobileTools">
+    <button class="mobile-btn" id="paletteToggle" aria-controls="palettePanel" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+      Parts
+    </button>
+    <button class="mobile-btn solid" id="sideToggle" aria-controls="sidePanel" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/></svg>
+      Code
+    </button>
+  </div>
+
+  <footer class="statusbar">
+    <div class="status-left">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="status-text" id="statusText" aria-live="polite">Ready</span>
+    </div>
+    <div class="status-right">
+      <span class="status-chip" id="boardLabel">Arduino Uno R3</span>
+      <span class="sep"></span>
+      <span class="status-chip" id="baudLabel">9600 baud</span>
+      <span class="sep"></span>
+      <button class="status-link" id="partsCount">0 parts</button>
+      <span class="sep"></span>
+      <span id="clockText">00:00.0</span>
+      <span class="sep"></span>
+      <span id="zoomLabel">100%</span>
+      <button class="status-link" id="helpLink">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        Help
+      </button>
+    </div>
+  </footer>
+</div>
+
+<dialog class="modal" id="examplesModal" aria-labelledby="examplesTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="examplesTitle">Example circuits</h2>
+      <p>Fully wired projects — open one, press Run, then change the code.</p>
+    </div>
+    <button class="icon-btn" id="examplesClose" aria-label="Close" data-i18n-aria="Close">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="example-grid" id="exampleGrid"></div>
+  </div>
+  <div class="modal-foot">
+    <span>Loading an example replaces the current circuit.</span>
+    <span class="spacer"></span>
+    <span class="badge">Arduino Uno R3</span>
+  </div>
+</dialog>
+
+<dialog class="modal projects-modal" id="projectsModal" aria-labelledby="projectsTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="projectsTitle">Projects</h2>
+      <p>Saved in this browser. Everything stays on your device.</p>
+    </div>
+    <button class="icon-btn" id="projectsClose" aria-label="Close" data-i18n-aria="Close">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="projects-toolbar">
+      <button class="btn primary" id="projectsNewBtn">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New project
+      </button>
+      <span class="projects-count" id="projectsCount"></span>
+    </div>
+    <div class="projects-grid" id="projectsGrid"></div>
+    <p class="projects-empty" id="projectsEmpty" hidden>No saved projects yet. Create one or save the current circuit.</p>
+  </div>
+  <div class="modal-foot">
+    <span class="spacer"></span>
+    <button class="btn ghost" id="projectsCloseBtn">Close</button>
+  </div>
+</dialog>
+
+<dialog class="modal inspect-modal" id="inspectModal" aria-labelledby="inspectTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="inspectTitle">Circuit inspector</h2>
+      <p>Bill of materials, nets, and a quick pre-flight check.</p>
+    </div>
+    <button class="icon-btn" id="inspectClose" aria-label="Close" data-i18n-aria="Close">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="inspect-toolbar">
+      <button class="btn ghost" id="inspectExportBom">Export BOM (CSV)</button>
+      <button class="btn ghost" id="inspectExportNetlist">Export netlist (JSON)</button>
+    </div>
+    <section class="inspect-section">
+      <h3>Checks</h3>
+      <ul class="inspect-warnings" id="inspectWarnings"></ul>
+    </section>
+    <section class="inspect-section" id="inspectPowerSection">
+      <h3>Power budget</h3>
+      <div class="inspect-power" id="inspectPower"></div>
+    </section>
+    <section class="inspect-section">
+      <h3>Bill of materials</h3>
+      <table class="inspect-table" id="inspectBom"></table>
+    </section>
+    <section class="inspect-section">
+      <h3>Nets</h3>
+      <div class="inspect-nets" id="inspectNets"></div>
+    </section>
+  </div>
+  <div class="modal-foot">
+    <span class="spacer"></span>
+    <button class="btn ghost" id="inspectCloseBtn">Close</button>
+  </div>
+</dialog>
+
+<dialog class="modal" id="helpModal" aria-labelledby="helpTitle" style="width:min(560px, calc(100vw - 48px))">
+  <div class="modal-head">
+    <div>
+      <h2 id="helpTitle">How to use CircuitLab</h2>
+      <p>Everything runs locally in your browser — no board required.</p>
+    </div>
+    <button class="icon-btn" id="helpClose" aria-label="Close" data-i18n-aria="Close">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="helpBody"></div>
+</dialog>
+
+<dialog class="modal settings-modal" id="settingsModal" aria-labelledby="settingsTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="settingsTitle">Settings</h2>
+      <p>Preferences are saved in this browser.</p>
+    </div>
+    <button class="icon-btn" id="settingsClose" aria-label="Close settings" data-i18n-aria="Close settings">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="settings-body">
+    <nav class="settings-nav" role="tablist" aria-orientation="vertical" aria-label="Settings sections" data-i18n-aria="Settings sections">
+      <button class="settings-tab active" id="settingsTab-appearance" data-section="appearance" role="tab" aria-selected="true" aria-controls="settingsSection-appearance" tabindex="0">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        Appearance
+      </button>
+      <button class="settings-tab" id="settingsTab-project" data-section="project" role="tab" aria-selected="false" aria-controls="settingsSection-project" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5Z"/><path d="M14 3v6h6"/></svg>
+        Project
+      </button>
+      <button class="settings-tab" id="settingsTab-editor" data-section="editor" role="tab" aria-selected="false" aria-controls="settingsSection-editor" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/></svg>
+        Editor
+      </button>
+      <button class="settings-tab" id="settingsTab-simulation" data-section="simulation" role="tab" aria-selected="false" aria-controls="settingsSection-simulation" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+        Simulation
+      </button>
+      <button class="settings-tab" id="settingsTab-canvas" data-section="canvas" role="tab" aria-selected="false" aria-controls="settingsSection-canvas" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+        Canvas
+      </button>
+      <button class="settings-tab" id="settingsTab-panels" data-section="panels" role="tab" aria-selected="false" aria-controls="settingsSection-panels" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></svg>
+        Panels
+      </button>
+      <button class="settings-tab" id="settingsTab-storage" data-section="storage" role="tab" aria-selected="false" aria-controls="settingsSection-storage" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Storage
+      </button>
+      <button class="settings-tab" id="settingsTab-about" data-section="about" role="tab" aria-selected="false" aria-controls="settingsSection-about" tabindex="-1">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        About
+      </button>
+    </nav>
+    <div class="settings-content">
+      <section class="settings-section active" id="settingsSection-appearance" data-section="appearance" role="tabpanel" aria-labelledby="settingsTab-appearance" tabindex="0">
+        <h3>Appearance</h3>
+        <p class="settings-hint">Theme, density, motion, and the canvas backdrop.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <label class="settings-label" for="setTheme">Theme</label>
+            <select class="settings-select" id="setTheme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="contrast">High contrast</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setDensity">Density</label>
+            <select class="settings-select" id="setDensity">
+              <option value="comfortable">Comfortable</option>
+              <option value="compact">Compact</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setReduceMotion">Reduce motion</label>
+              <span class="settings-sub">Minimise animations across the app.</span>
+            </div>
+            <input type="checkbox" id="setReduceMotion">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setGrid">Canvas grid</label>
+              <span class="settings-sub">Show the dot and grid backdrop behind parts.</span>
+            </div>
+            <input type="checkbox" id="setGrid">
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setLanguage">Language</label>
+            <select class="settings-select" id="setLanguage">
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setMat">Canvas mat</label>
+            <select class="settings-select" id="setMat">
+              <option value="light">Light</option>
+              <option value="dim">Dim</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-project" data-section="project" role="tabpanel" aria-labelledby="settingsTab-project" tabindex="0">
+        <h3>Project</h3>
+        <p class="settings-hint">Name, description, and board details for this circuit.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <label class="settings-label" for="setProjectName">Name</label>
+            <input type="text" class="settings-input" id="setProjectName" maxlength="60" spellcheck="false">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setProjectDescription">Description</label>
+              <span class="settings-sub">A short note about what this circuit does.</span>
+            </div>
+            <textarea class="settings-input settings-textarea" id="setProjectDescription" maxlength="500" rows="2" spellcheck="false"></textarea>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setProjectBoard">Board</label>
+            <select class="settings-select" id="setProjectBoard">
+              <option value="arduino-uno">Arduino Uno R3</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setProjectBaud">Default serial baud</label>
+            <select class="settings-select" id="setProjectBaud">
+              <option value="9600">9600</option>
+              <option value="19200">19200</option>
+              <option value="38400">38400</option>
+              <option value="57600">57600</option>
+              <option value="115200">115200</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setProjectTags">Tags</label>
+            <input type="text" class="settings-input" id="setProjectTags" placeholder="comma, separated" data-i18n-placeholder="comma, separated" spellcheck="false">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <span class="settings-label">CPU clock</span>
+              <span class="settings-sub">16 MHz (display only)</span>
+            </div>
+            <span class="settings-out" id="setProjectClock">16 MHz</span>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-editor" data-section="editor" role="tabpanel" aria-labelledby="settingsTab-editor" tabindex="0">
+        <h3>Editor</h3>
+        <p class="settings-hint">Font size, indentation, wrapping, and theme.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <label class="settings-label" for="setEditorFont">Font size</label>
+            <span class="settings-control">
+              <input type="range" id="setEditorFont" min="11" max="18" step="0.5">
+              <output class="settings-out" id="setEditorFontOut" for="setEditorFont">12.5 px</output>
+            </span>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setTabSize">Tab size</label>
+            <select class="settings-select" id="setTabSize">
+              <option value="2">2 spaces</option>
+              <option value="4">4 spaces</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setWordWrap">Word wrap</label>
+              <span class="settings-sub">Wrap long lines instead of scrolling sideways.</span>
+            </div>
+            <input type="checkbox" id="setWordWrap">
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setEditorTheme">Editor theme</label>
+            <select class="settings-select" id="setEditorTheme">
+              <option value="auto">Auto</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setLineNumbers">Show line numbers</label>
+              <span class="settings-sub">Display the gutter on the left of the editor.</span>
+            </div>
+            <input type="checkbox" id="setLineNumbers">
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-simulation" data-section="simulation" role="tabpanel" aria-labelledby="settingsTab-simulation" tabindex="0">
+        <h3>Simulation</h3>
+        <p class="settings-hint">Speed, sound, and behaviour on runtime errors.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <label class="settings-label" for="setSpeed">Default speed</label>
+            <select class="settings-select" id="setSpeed">
+              <option value="0.001">0.001×</option>
+              <option value="0.01">0.01×</option>
+              <option value="0.1">0.1×</option>
+              <option value="0.5">0.5×</option>
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+              <option value="8">8×</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setVolume">Buzzer volume</label>
+            <span class="settings-control">
+              <input type="range" id="setVolume" min="0" max="100" step="1">
+              <output class="settings-out" id="setVolumeOut" for="setVolume">60%</output>
+            </span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setPauseOnError">Pause on error</label>
+              <span class="settings-sub">Keep the state on screen when a sketch fails.</span>
+            </div>
+            <input type="checkbox" id="setPauseOnError">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setShowClock">Show clock</label>
+              <span class="settings-sub">Display simulation time in the status bar.</span>
+            </div>
+            <input type="checkbox" id="setShowClock">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setShowPinStates">Show pin states</label>
+              <span class="settings-sub">Highlight powered pins while running.</span>
+            </div>
+            <input type="checkbox" id="setShowPinStates">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setPerformanceMode">Performance mode</label>
+              <span class="settings-sub">Trim smoke, glows, and shadows on slower devices.</span>
+            </div>
+            <input type="checkbox" id="setPerformanceMode">
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-canvas" data-section="canvas" role="tabpanel" aria-labelledby="settingsTab-canvas" tabindex="0">
+        <h3>Canvas</h3>
+        <p class="settings-hint">Grid, snapping, wire colours, and pin labels.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setSnap">Snap to grid</label>
+              <span class="settings-sub">Align parts to breadboard holes when dragged.</span>
+            </div>
+            <input type="checkbox" id="setSnap">
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setWireStyle">Wire style</label>
+            <select class="settings-select" id="setWireStyle">
+              <option value="jumper">Jumper</option>
+              <option value="schematic">Schematic</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setAutoColorWires">Auto-color wires</label>
+              <span class="settings-sub">Give each net a distinct colour.</span>
+            </div>
+            <input type="checkbox" id="setAutoColorWires">
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setShowPinLabels">Show pin labels</label>
+              <span class="settings-sub">Print pin names next to each pin.</span>
+            </div>
+            <input type="checkbox" id="setShowPinLabels">
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-panels" data-section="panels" role="tabpanel" aria-labelledby="settingsTab-panels" tabindex="0">
+        <h3>Panels</h3>
+        <p class="settings-hint">Panel widths and the starting layout.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <label class="settings-label" for="setPaletteWidth">Palette width</label>
+            <span class="settings-control">
+              <input type="range" id="setPaletteWidth" min="180" max="360" step="1">
+              <output class="settings-out" id="setPaletteWidthOut" for="setPaletteWidth">238 px</output>
+            </span>
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setSideWidth">Code panel width</label>
+            <span class="settings-control">
+              <input type="range" id="setSideWidth" min="300" max="640" step="1">
+              <output class="settings-out" id="setSideWidthOut" for="setSideWidth">432 px</output>
+            </span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <span class="settings-label">Layout</span>
+              <span class="settings-sub">Restore the default panel sizes and visibility.</span>
+            </div>
+            <button class="btn ghost" id="setResetLayout">Reset layout</button>
+          </div>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-storage" data-section="storage" role="tabpanel" aria-labelledby="settingsTab-storage" tabindex="0">
+        <h3>Storage</h3>
+        <p class="settings-hint">Autosave and browser storage.</p>
+        <div class="settings-group">
+          <div class="settings-row">
+            <div class="settings-field">
+              <label class="settings-label" for="setAutosave">Autosave</label>
+              <span class="settings-sub">Save this project to the browser as you work.</span>
+            </div>
+            <input type="checkbox" id="setAutosave">
+          </div>
+          <div class="settings-row">
+            <label class="settings-label" for="setAutosaveDelay">Autosave delay</label>
+            <span class="settings-control">
+              <input type="range" id="setAutosaveDelay" min="300" max="3000" step="100">
+              <output class="settings-out" id="setAutosaveDelayOut" for="setAutosaveDelay">700 ms</output>
+            </span>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <span class="settings-label">Saved project</span>
+              <span class="settings-sub">Remove the autosaved copy from this browser.</span>
+            </div>
+            <button class="btn danger" id="setClearProject">Clear autosaved project</button>
+          </div>
+          <div class="settings-row">
+            <div class="settings-field">
+              <span class="settings-label">Settings backup</span>
+              <span class="settings-sub">Export or import your preferences as JSON.</span>
+            </div>
+            <span class="settings-control">
+              <button class="btn ghost" id="setExportSettings">Export</button>
+              <button class="btn ghost" id="setImportSettings">Import</button>
+            </span>
+          </div>
+          <input type="file" id="setImportFile" accept="application/json,.json" hidden>
+        </div>
+      </section>
+      <section class="settings-section" id="settingsSection-about" data-section="about" role="tabpanel" aria-labelledby="settingsTab-about" tabindex="0">
+        <h3>About</h3>
+        <p class="settings-hint">CircuitLab — an Arduino simulator that runs entirely in your browser.</p>
+        <p class="settings-hint">Preferences are stored locally; nothing is uploaded.</p>
+      </section>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button class="btn ghost" id="settingsResetBtn">Reset to defaults</button>
+    <span class="spacer"></span>
+    <button class="btn primary" id="settingsDoneBtn">Done</button>
+  </div>
+</dialog>
+
+<dialog class="modal command-modal" id="commandModal" aria-labelledby="commandTitle">
+  <h2 id="commandTitle" class="sr-only">Command palette</h2>
+  <div class="command-search">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="text" id="commandInput" class="command-input" placeholder="Type a command or part…" data-i18n-placeholder="Type a command or part…" autocomplete="off" spellcheck="false" aria-controls="commandList" aria-autocomplete="list">
+  </div>
+  <div class="command-list" id="commandList" role="listbox" aria-label="Commands" data-i18n-aria="Commands"></div>
+  <div class="command-foot">
+    <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+    <span><kbd>↵</kbd> run</span>
+    <span><kbd>Esc</kbd> close</span>
+  </div>
+</dialog>
+
+<div class="pin-tip" id="pinTip"></div>
+<div class="context-menu" id="contextMenu" role="menu" hidden></div>
+<div class="tour-overlay" id="tourOverlay" hidden>
+  <div class="tour-spot" id="tourSpot"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
+    <h3 id="tourTitle">Welcome to CircuitLab</h3>
+    <p id="tourBody">A quick tour of the basics.</p>
+    <div class="tour-foot">
+      <span class="tour-step" id="tourStep"></span>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="tourSkip">Skip</button>
+      <button class="btn primary" id="tourNext">Next</button>
+    </div>
+  </div>
+</div>
+<div class="toast-stack" id="toasts" role="status" aria-live="polite" aria-relevant="additions"></div>
+
+<script src="js/core.js" defer></script>
+<script src="js/lexer.js" defer></script>
+<script src="js/parser.js" defer></script>
+<script src="js/runtime.js" defer></script>
+<script src="js/parts-art.js" defer></script>
+<script src="js/catalog.js" defer></script>
+<script src="js/netlist.js" defer></script>
+<script src="js/sim.js" defer></script>
+<script src="js/runner.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/examples.js" defer></script>
+<script src="js/schematic.js" defer></script>
+<script src="js/schematic-layout.js" defer></script>
+<script src="js/editor.js" defer></script>
+<script src="js/canvas.js" defer></script>
+<script src="js/projects.js" defer></script>
+     <script src="js/share.js" defer></script>
+<script src="js/plotter.js" defer></script>
+<script src="js/scratch.js" defer></script>
+<script src="js/scratch-ui.js" defer></script>
+<script src="js/arduino3d.bundle.js" defer></script>
+<script src="js/i18n.js" defer></script>
+<script src="js/i18n-fr.js" defer></script>
+<script src="js/i18n-fr-ui.js" defer></script>
+<script src="js/i18n-ar.js" defer></script>
+<script src="js/i18n-ar-ui.js" defer></script>
+<script src="js/app.js" defer></script>
+
+<!-- Quick-edit popover: opened by double-clicking a part, so a resistor value
+     or an LED colour can be changed without going through the Properties tab. -->
+<div class="quickedit" id="quickEdit" hidden></div>
+</body>
+</html>

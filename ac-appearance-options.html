@@ -1,0 +1,257 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AC source appearance options</title>
+    <style>
+      body {
+        font-family:
+          Inter,
+          Segoe UI,
+          sans-serif;
+        background: #f4f7fb;
+        margin: 0;
+        padding: 24px;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 4px;
+      }
+      p.sub {
+        margin: 0 0 20px;
+        color: #5b6b7d;
+        font-size: 12.5px;
+      }
+      .row {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #dbe3ec;
+        border-radius: 12px;
+        padding: 14px 16px 16px;
+        width: 250px;
+      }
+      .card h2 {
+        font-size: 12.5px;
+        margin: 0 0 2px;
+      }
+      .card .why {
+        font-size: 11px;
+        color: #64748b;
+        margin: 0 0 10px;
+        min-height: 44px;
+      }
+      .stage {
+        background: #eef3f9;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        height: 170px;
+      }
+      svg.ac {
+        width: 200px;
+        height: 150px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>AC voltage source — three appearance options</h1>
+    <p class="sub">Same electrical part, three different looks. Pick the one you prefer.</p>
+    <div class="row">
+      <!-- A: metal can bench instrument (current) -->
+      <div class="card">
+        <h2>A · Metal can instrument</h2>
+        <p class="why">What you have now. Brushed metal body, IEC sine-in-a-circle, screw terminals.</p>
+        <div class="stage">
+          <svg class="ac" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="a-body" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fbfdff" />
+                <stop offset="0.55" stop-color="#e7edf4" />
+                <stop offset="1" stop-color="#c9d4e0" />
+              </linearGradient>
+              <linearGradient id="a-shine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.85" />
+                <stop offset="0.6" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+              <radialGradient id="a-face" cx="0.38" cy="0.32" r="0.78">
+                <stop offset="0" stop-color="#fff" />
+                <stop offset="1" stop-color="#dbe4ee" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="40" cy="73" rx="25" ry="3.6" fill="#0f172a" opacity="0.16" />
+            <rect
+              x="11"
+              y="8"
+              width="58"
+              height="60"
+              rx="8"
+              fill="url(#a-body)"
+              stroke="#5b6b7d"
+              stroke-width="1.5"
+            />
+            <rect x="13" y="10" width="54" height="26" rx="7" fill="url(#a-shine)" />
+            <rect x="4" y="35" width="9" height="10" rx="2" fill="#9aa7b6" stroke="#5b6b7d" />
+            <rect x="67" y="35" width="9" height="10" rx="2" fill="#9aa7b6" stroke="#5b6b7d" />
+            <circle cx="40" cy="33" r="17" fill="url(#a-face)" stroke="#7c8b9c" stroke-width="1.3" />
+            <path
+              d="M30 33c2.5-7 5-7 7.5 0s5 7 7.5 0 2.5-7 5 0"
+              fill="none"
+              stroke="#0f766e"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+            <circle cx="8" cy="40" r="3.4" fill="#d64541" stroke="#8e1515" stroke-width="0.9" />
+            <circle cx="72" cy="40" r="3.4" fill="#3c4a57" stroke="#11161c" stroke-width="0.9" />
+            <text x="40" y="63" text-anchor="middle" font-size="7.5" font-weight="700" fill="#475569">
+              5 V · 50 Hz
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- B: clean bench power-supply unit -->
+      <div class="card">
+        <h2>B · Bench power supply</h2>
+        <p class="why">
+          A lab PSU front panel: dark charcoal case, amber digital readout, two binding posts on the front.
+        </p>
+        <div class="stage">
+          <svg class="ac" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="b-case" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0" stop-color="#4a5563" />
+                <stop offset="0.5" stop-color="#333d49" />
+                <stop offset="1" stop-color="#232b34" />
+              </linearGradient>
+              <linearGradient id="b-led" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#3a2a06" />
+                <stop offset="1" stop-color="#1a1302" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="40" cy="72" rx="26" ry="3.4" fill="#0f172a" opacity="0.18" />
+            <rect
+              x="8"
+              y="12"
+              width="64"
+              height="54"
+              rx="6"
+              fill="url(#b-case)"
+              stroke="#161c23"
+              stroke-width="1.4"
+            />
+            <path d="M10 14h60" stroke="#6b7684" stroke-width="1" opacity="0.7" />
+            <rect x="15" y="19" width="50" height="20" rx="3" fill="url(#b-led)" stroke="#0a0d10" />
+            <text
+              x="40"
+              y="34"
+              text-anchor="middle"
+              font-size="12"
+              font-weight="700"
+              fill="#ffb300"
+              font-family="ui-monospace,Consolas,monospace"
+            >
+              5.00
+            </text>
+            <text
+              x="58"
+              y="30"
+              text-anchor="end"
+              font-size="5.5"
+              fill="#7a5a10"
+              font-family="Inter,sans-serif"
+            >
+              V
+            </text>
+            <text
+              x="40"
+              y="50"
+              text-anchor="middle"
+              font-size="6.5"
+              font-weight="700"
+              fill="#9fb0c2"
+              font-family="Inter,sans-serif"
+            >
+              ~ 50 Hz
+            </text>
+            <circle cx="22" cy="58" r="4.6" fill="#c62828" stroke="#7a1010" stroke-width="1" />
+            <circle cx="22" cy="58" r="2" fill="#3a0505" />
+            <circle cx="58" cy="58" r="4.6" fill="#11161b" stroke="#000" stroke-width="1" />
+            <circle cx="58" cy="58" r="2" fill="#4a545f" />
+            <path d="M22 62.6v9M58 62.6v9" stroke="#2a333d" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- C: wave/generator with scope face -->
+      <div class="card">
+        <h2>C · Signal generator</h2>
+        <p class="why">
+          A generator with a scope-style face: green sine trace on a dark screen, knob and terminals.
+        </p>
+        <div class="stage">
+          <svg class="ac" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="c-body" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0" stop-color="#2e3a46" />
+                <stop offset="1" stop-color="#1a222b" />
+              </linearGradient>
+              <radialGradient id="c-screen" cx="0.4" cy="0.35" r="0.85">
+                <stop offset="0" stop-color="#123a22" />
+                <stop offset="1" stop-color="#06180e" />
+              </radialGradient>
+              <linearGradient id="c-knob" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0" stop-color="#6b7684" />
+                <stop offset="0.5" stop-color="#3a444f" />
+                <stop offset="1" stop-color="#202832" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="40" cy="72" rx="26" ry="3.4" fill="#0f172a" opacity="0.2" />
+            <rect
+              x="7"
+              y="11"
+              width="66"
+              height="55"
+              rx="7"
+              fill="url(#c-body)"
+              stroke="#111820"
+              stroke-width="1.4"
+            />
+            <rect x="12" y="16" width="56" height="30" rx="3" fill="url(#c-screen)" stroke="#0a0f0a" />
+            <g stroke="#2a6b3f" stroke-width="0.4" opacity="0.55">
+              <path d="M12 24h56M12 31h56M12 38h56" />
+              <path d="M21 16v30M31 16v30M41 16v30M51 16v30M61 16v30" />
+            </g>
+            <path
+              d="M14 31c3.5-11 7-11 10.5 0s7 11 10.5 0 7-11 10.5 0 7 11 10.5 0 7-11 10.5 0"
+              fill="none"
+              stroke="#4ade80"
+              stroke-width="1.7"
+              stroke-linecap="round"
+            />
+            <text
+              x="40"
+              y="53"
+              text-anchor="middle"
+              font-size="6"
+              font-weight="700"
+              fill="#7fd6a0"
+              font-family="ui-monospace,Consolas,monospace"
+            >
+              5 V ~ 50 Hz
+            </text>
+            <circle cx="60" cy="58" r="6" fill="url(#c-knob)" stroke="#0d1319" stroke-width="1" />
+            <path d="M60 58V53" stroke="#c9d4e0" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="18" cy="58" r="4.4" fill="#c62828" stroke="#7a1010" stroke-width="1" />
+            <circle cx="18" cy="58" r="1.9" fill="#3a0505" />
+            <path d="M18 62.4v9" stroke="#2a333d" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M40 57.5v13" stroke="#2a333d" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

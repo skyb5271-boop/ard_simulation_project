@@ -1,0 +1,166 @@
+import js from '@eslint/js';
+
+const browserGlobals = {
+  window: 'readonly',
+  /* The app publishes its namespace as window.AC. The e2e specs run assertions
+     inside page.evaluate(), where that global really exists, so it is declared
+     here rather than left as an undefined identifier. */
+  AC: 'readonly',
+  document: 'readonly',
+  console: 'readonly',
+  localStorage: 'readonly',
+  sessionStorage: 'readonly',
+  navigator: 'readonly',
+  location: 'readonly',
+  history: 'readonly',
+  setTimeout: 'readonly',
+  clearTimeout: 'readonly',
+  setInterval: 'readonly',
+  clearInterval: 'readonly',
+  requestAnimationFrame: 'readonly',
+  cancelAnimationFrame: 'readonly',
+  AudioContext: 'readonly',
+  webkitAudioContext: 'readonly',
+  URL: 'readonly',
+  URLSearchParams: 'readonly',
+  Blob: 'readonly',
+  FileReader: 'readonly',
+  Event: 'readonly',
+  CustomEvent: 'readonly',
+  KeyboardEvent: 'readonly',
+  MouseEvent: 'readonly',
+  PointerEvent: 'readonly',
+  WheelEvent: 'readonly',
+  HTMLElement: 'readonly',
+  HTMLAnchorElement: 'readonly',
+  SVGElement: 'readonly',
+  Node: 'readonly',
+  getComputedStyle: 'readonly',
+  matchMedia: 'readonly',
+  fetch: 'readonly',
+  alert: 'readonly',
+  confirm: 'readonly',
+  prompt: 'readonly',
+  Image: 'readonly',
+  ResizeObserver: 'readonly',
+  MutationObserver: 'readonly',
+  IntersectionObserver: 'readonly',
+  performance: 'readonly',
+  crypto: 'readonly',
+  atob: 'readonly',
+  btoa: 'readonly',
+  structuredClone: 'readonly',
+  queueMicrotask: 'readonly',
+  AbortController: 'readonly',
+  DOMParser: 'readonly',
+  XMLSerializer: 'readonly',
+  FormData: 'readonly',
+  TextDecoder: 'readonly',
+  TextEncoder: 'readonly',
+  CompressionStream: 'readonly',
+  DecompressionStream: 'readonly',
+  Response: 'readonly',
+  requestIdleCallback: 'readonly',
+  cancelIdleCallback: 'readonly',
+};
+
+const nodeGlobals = {
+  window: 'readonly',
+  console: 'readonly',
+  process: 'readonly',
+  Buffer: 'readonly',
+  __dirname: 'readonly',
+  __filename: 'readonly',
+  TextDecoder: 'readonly',
+  TextEncoder: 'readonly',
+  Blob: 'readonly',
+  Response: 'readonly',
+  CompressionStream: 'readonly',
+  DecompressionStream: 'readonly',
+  module: 'readonly',
+  require: 'readonly',
+  exports: 'writable',
+  global: 'readonly',
+  setTimeout: 'readonly',
+  clearTimeout: 'readonly',
+  setInterval: 'readonly',
+  clearInterval: 'readonly',
+  URL: 'readonly',
+};
+
+const relaxedRules = {
+  'no-unused-vars': 'off',
+  'no-constant-condition': 'off',
+  'no-useless-catch': 'off',
+};
+
+export default [
+  {
+    ignores: [
+      'js/parts-art.js',
+      'js/arduino3d.bundle.js',
+      'node_modules/**',
+      'assets/**',
+      'tests/**/*.html',
+      'dist/**',
+    ],
+  },
+  js.configs.recommended,
+  {
+    files: ['js/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: browserGlobals,
+    },
+    rules: relaxedRules,
+  },
+  {
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: Object.assign({ indexedDB: 'readonly' }, nodeGlobals, browserGlobals),
+    },
+    rules: relaxedRules,
+  },
+  {
+    files: ['tests/**/*.js', 'tools/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: nodeGlobals,
+    },
+    rules: relaxedRules,
+  },
+  {
+    /* The desktop smoke test runs assertions inside Electron page.evaluate(),
+       where DOM globals exist, while the file itself runs in Node. */
+    files: ['tools/desktop-smoke.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: Object.assign({}, nodeGlobals, browserGlobals),
+    },
+    rules: relaxedRules,
+  },
+  {
+    files: ['desktop/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'commonjs',
+      globals: nodeGlobals,
+    },
+    rules: relaxedRules,
+  },
+  {
+    /* 3D viewer sources are ES modules bundled by tools/build-arduino3d.js. */
+    files: ['tools/arduino3d/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: Object.assign({}, nodeGlobals, browserGlobals),
+    },
+    rules: relaxedRules,
+  },
+];
