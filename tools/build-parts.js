@@ -45,7 +45,10 @@ function stripSvg(text) {
   const end = t.lastIndexOf('</svg>');
   let inner = t.slice(start, end);
   // collapse whitespace between tags, trim line noise
-  inner = inner.replace(/>\s+</g, '><').replace(/\r?\n\s*/g, ' ').trim();
+  inner = inner
+    .replace(/>\s+</g, '><')
+    .replace(/\r?\n\s*/g, ' ')
+    .trim();
   return inner;
 }
 
@@ -86,7 +89,10 @@ const POST = {
 
   resistor(t) {
     /* Tan body (Tinkercad look) and five colour-band slots. */
-    t = t.replace(/(<path id="body"[^>]*?)fill="#7BC6B8"/, '$1fill="#DCC8A2" stroke="#a98a5f" stroke-width=".12"');
+    t = t.replace(
+      /(<path id="body"[^>]*?)fill="#7BC6B8"/,
+      '$1fill="#DCC8A2" stroke="#a98a5f" stroke-width=".12"'
+    );
     const bands = {
       band_1_st: '__B1__',
       band_2_nd: '__B2__',
@@ -123,14 +129,25 @@ const POST = {
         return r ? r[1] : '';
       };
       return (
-        '<g data-role="cap"><circle fill="' + attr('fill') + '" cx="' + attr('cx') + '" cy="' + attr('cy') + '" r="' + attr('r') + '"/></g>'
+        '<g data-role="cap"><circle fill="' +
+        attr('fill') +
+        '" cx="' +
+        attr('cx') +
+        '" cy="' +
+        attr('cy') +
+        '" r="' +
+        attr('r') +
+        '"/></g>'
       );
     });
   },
 
   potentiometer(t) {
     /* Wrap the knob disc so it can rotate with the wiper value. */
-    return t.replace(/(<path\s+id="path27"[\s\S]*?\/>)/, '<g data-role="knob" transform="rotate(0 123.56896 163.419)">$1</g>');
+    return t.replace(
+      /(<path\s+id="path27"[\s\S]*?\/>)/,
+      '<g data-role="knob" transform="rotate(0 123.56896 163.419)">$1</g>'
+    );
   },
 };
 
@@ -181,11 +198,17 @@ lines.push('  const AC = (global.AC = global.AC || {});');
 lines.push('  const raw = (AC.fritzing = AC.fritzing || {}).raw = {};');
 lines.push('  const meta = (AC.fritzing.meta = {});');
 for (const [key, value] of Object.entries(raw)) {
-  lines.push('  raw[' + JSON.stringify(key) + '] = `' + value.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') + '`;');
+  lines.push(
+    '  raw[' +
+      JSON.stringify(key) +
+      '] = `' +
+      value.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') +
+      '`;'
+  );
 }
 for (const [key, value] of Object.entries(meta)) {
   lines.push('  meta[' + JSON.stringify(key) + '] = ' + JSON.stringify(value) + ';');
 }
-lines.push('})(typeof window !== \'undefined\' ? window : globalThis);');
+lines.push("})(typeof window !== 'undefined' ? window : globalThis);");
 fs.writeFileSync(outFile, lines.join('\n'));
 console.log('\nwrote', outFile, (fs.statSync(outFile).size / 1024).toFixed(1) + 'KB');

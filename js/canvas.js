@@ -110,7 +110,8 @@
     fit() {
       this._userView = false;
       if (this.schematicMode) {
-        const model = this.schModel || (this.project && AC.layoutSchematic ? AC.layoutSchematic(this.project) : null);
+        const model =
+          this.schModel || (this.project && AC.layoutSchematic ? AC.layoutSchematic(this.project) : null);
         const b = model && model.bounds;
         if (!b || !b.w || !b.h) {
           this.view = { x: 60, y: 40, scale: FIT_SCALE_MAX };
@@ -150,7 +151,10 @@
       const r = this.stage.getBoundingClientRect();
       const pad = 54;
       const scale = AC.clamp(
-        Math.min((r.width - pad * 2) / Math.max(1, maxX - minX), (r.height - pad * 2) / Math.max(1, maxY - minY)),
+        Math.min(
+          (r.width - pad * 2) / Math.max(1, maxX - minX),
+          (r.height - pad * 2) / Math.max(1, maxY - minY)
+        ),
         MIN_SCALE,
         FIT_SCALE_MAX
       );
@@ -238,7 +242,8 @@
       /* Remember the view for the mode we are leaving so switching back restores
          it instead of re-framing the circuit behind the user's back. */
       if (changed && this.view) {
-        if (this.schematicMode) this._viewSchematic = { x: this.view.x, y: this.view.y, scale: this.view.scale };
+        if (this.schematicMode)
+          this._viewSchematic = { x: this.view.x, y: this.view.y, scale: this.view.scale };
         else this._viewBreadboard = { x: this.view.x, y: this.view.y, scale: this.view.scale };
       }
       this.schematicMode = next;
@@ -356,7 +361,8 @@
          chevron, with the rail name printed beside it (never on the wire) */
       model.labels.forEach((l) => {
         const up = l.dir < 0;
-        const flag = AC.el('g', { class: 'sch-flag sch-flag-' + l.kind }, wireLayer);        const mark = l.kind === 'ground' ? S.groundMark(l.x, l.y, 13) : S.vccMark(l.x, l.y, 12);
+        const flag = AC.el('g', { class: 'sch-flag sch-flag-' + l.kind }, wireLayer);
+        const mark = l.kind === 'ground' ? S.groundMark(l.x, l.y, 13) : S.vccMark(l.x, l.y, 12);
         flag.innerHTML = mark;
         const ty = l.kind === 'ground' ? l.y + 22 : l.y - 16;
         AC.el(
@@ -395,7 +401,11 @@
         const art = AC.el('g', { class: 'sch-art' }, g);
         art.innerHTML = mp.sym.draw(projectPart(this.project, mp.id));
         /* transparent hit rect for selection */
-        AC.el('rect', { class: 'sch-hit', x: -4, y: -4, width: mp.w + 8, height: mp.h + 8, fill: 'transparent' }, g);
+        AC.el(
+          'rect',
+          { class: 'sch-hit', x: -4, y: -4, width: mp.w + 8, height: mp.h + 8, fill: 'transparent' },
+          g
+        );
         if (this.selection && this.selection.kind === 'part' && this.selection.id === mp.id) {
           g.classList.add('selected');
         }
@@ -440,7 +450,8 @@
       let t = 'translate(' + part.x + ' ' + part.y + ')';
       if (rot) t += ' rotate(' + rot + ' ' + cx + ' ' + cy + ')';
       if (sx !== 1 || sy !== 1) {
-        t += ' translate(' + cx + ' ' + cy + ') scale(' + sx + ' ' + sy + ') translate(' + (-cx) + ' ' + (-cy) + ')';
+        t +=
+          ' translate(' + cx + ' ' + cy + ') scale(' + sx + ' ' + sy + ') translate(' + -cx + ' ' + -cy + ')';
       }
       return t;
     }
@@ -456,8 +467,9 @@
         const x = parseFloat(t.getAttribute('x') || '0');
         const y = parseFloat(t.getAttribute('y') || '0');
         const prev = t.getAttribute('transform');
-        const fix = 'translate(' + x + ' ' + y + ') scale(' + sx + ' ' + sy + ') translate(' + (-x) + ' ' + (-y) + ')';
-        t.setAttribute('transform', prev ? (prev + ' ' + fix) : fix);
+        const fix =
+          'translate(' + x + ' ' + y + ') scale(' + sx + ' ' + sy + ') translate(' + -x + ' ' + -y + ')';
+        t.setAttribute('transform', prev ? prev + ' ' + fix : fix);
       });
     }
 
@@ -565,9 +577,25 @@
       this.unmirrorTextForFlip(pinLayer, part, def);
 
       /* Hidden flame overlay; shown by update() when a part burns out. */
-      const flameY = { led: 6, 'rgb-led': 6, buzzer: 28, capacitor: 8, 'seven-segment': 16, lcd: 28, servo: 16 }[part.type];
+      const flameY = {
+        led: 6,
+        'rgb-led': 6,
+        buzzer: 28,
+        capacitor: 8,
+        'seven-segment': 16,
+        lcd: 28,
+        servo: 16,
+      }[part.type];
       const flameScale =
-        { lcd: 2.2, servo: 1.9, 'seven-segment': 1.7, led: 1.5, 'rgb-led': 1.5, buzzer: 1.35, capacitor: 1.25 }[part.type] || 1.15;
+        {
+          lcd: 2.2,
+          servo: 1.9,
+          'seven-segment': 1.7,
+          led: 1.5,
+          'rgb-led': 1.5,
+          buzzer: 1.35,
+          capacitor: 1.25,
+        }[part.type] || 1.15;
       g.insertAdjacentHTML('beforeend', AC.flameMarkup(def.w / 2, flameY == null ? 10 : flameY, flameScale));
       /* Hidden fault marker; shown when a component is malfunctioning. */
       if (AC.faultMarkup) g.insertAdjacentHTML('beforeend', AC.faultMarkup(def.w, def.h));
@@ -671,8 +699,7 @@
       const pins = this.pinsOnNet(key);
       (this.wireEls || []).forEach((we) => {
         if (!we.w || !we.g) return;
-        const on =
-          pins.has(we.w.a.part + '.' + we.w.a.pin) || pins.has(we.w.b.part + '.' + we.w.b.pin);
+        const on = pins.has(we.w.a.part + '.' + we.w.a.pin) || pins.has(we.w.b.part + '.' + we.w.b.pin);
         we.g.classList.toggle('net-on', on);
       });
       /* A part is lit when any of its pins touches the net. */
@@ -723,9 +750,20 @@
         const line = AC.el('path', { class: 'wire' + (halo ? ' selected' : ''), d: d, stroke: color }, g);
         const shine = AC.el('path', { class: 'wire-shine', d: d, transform: 'translate(-0.45 -1.05)' }, g);
         const plugs = [];
-        [['a', ends.a], ['b', ends.b]].forEach(([slot, pt]) => {
-          const plug = AC.el('circle', { class: 'wire-plug', cx: pt.x, cy: pt.y, r: 3.1, fill: darker, stroke: AC.shade(color, -0.72) }, g);
-          const cap = AC.el('circle', { class: 'wire-plug-shine', cx: pt.x - 0.7, cy: pt.y - 0.9, r: 1.25, fill: AC.shade(color, 0.5) }, g);
+        [
+          ['a', ends.a],
+          ['b', ends.b],
+        ].forEach(([slot, pt]) => {
+          const plug = AC.el(
+            'circle',
+            { class: 'wire-plug', cx: pt.x, cy: pt.y, r: 3.1, fill: darker, stroke: AC.shade(color, -0.72) },
+            g
+          );
+          const cap = AC.el(
+            'circle',
+            { class: 'wire-plug-shine', cx: pt.x - 0.7, cy: pt.y - 0.9, r: 1.25, fill: AC.shade(color, 0.5) },
+            g
+          );
           /* The plugs grow with the wire so a thick wire does not end in a
              small cap that looks like a different part. */
           plug.setAttribute('r', String(3.1 * Math.sqrt(width)));
@@ -734,7 +772,17 @@
         });
         const hit = AC.el('path', { class: 'wire-hit', d: d, 'data-wire': w.id }, g);
         this.wireEls.push({
-          w: w, g: g, d: d, shadow: shadow, glow: glow, edge: edge, line: line, shine: shine, hit: hit, halo: halo, plugs: plugs,
+          w: w,
+          g: g,
+          d: d,
+          shadow: shadow,
+          glow: glow,
+          edge: edge,
+          line: line,
+          shine: shine,
+          hit: hit,
+          halo: halo,
+          plugs: plugs,
         });
       });
       this.renderJunctions();
@@ -813,23 +861,49 @@
         const part = this.project.parts.find((p) => p.id === this.pending.part);
         if (part) {
           const w = AC.pinWorld(part, this.pending.pin);
-          AC.el('circle', { cx: w.x, cy: w.y, r: 8, fill: 'rgba(15,118,110,.10)', stroke: '#0f766e', 'stroke-width': 2 }, this.layerOverlay);
+          AC.el(
+            'circle',
+            { cx: w.x, cy: w.y, r: 8, fill: 'rgba(15,118,110,.10)', stroke: '#0f766e', 'stroke-width': 2 },
+            this.layerOverlay
+          );
           AC.el('circle', { cx: w.x, cy: w.y, r: 3.2, fill: '#0f766e' }, this.layerOverlay);
         }
         (this.waypoints || []).forEach((pt) => {
-          AC.el('circle', { cx: pt.x, cy: pt.y, r: 3.4, fill: '#0f766e', stroke: '#ffffff', 'stroke-width': 1.2 }, this.layerOverlay);
+          AC.el(
+            'circle',
+            { cx: pt.x, cy: pt.y, r: 3.4, fill: '#0f766e', stroke: '#ffffff', 'stroke-width': 1.2 },
+            this.layerOverlay
+          );
         });
-        if (this.hoverPin && !(this.hoverPin.part === this.pending.part && this.hoverPin.pin === this.pending.pin)) {
+        if (
+          this.hoverPin &&
+          !(this.hoverPin.part === this.pending.part && this.hoverPin.pin === this.pending.pin)
+        ) {
           const hp = this.project.parts.find((p) => p.id === this.hoverPin.part);
           if (hp) {
             const hw = AC.pinWorld(hp, this.hoverPin.pin);
-            AC.el('circle', { cx: hw.x, cy: hw.y, r: 9, fill: 'rgba(14,165,233,.14)', stroke: '#0284c7', 'stroke-width': 2 }, this.layerOverlay);
+            AC.el(
+              'circle',
+              {
+                cx: hw.x,
+                cy: hw.y,
+                r: 9,
+                fill: 'rgba(14,165,233,.14)',
+                stroke: '#0284c7',
+                'stroke-width': 2,
+              },
+              this.layerOverlay
+            );
             AC.el('circle', { cx: hw.x, cy: hw.y, r: 3.2, fill: '#0284c7' }, this.layerOverlay);
           }
         }
       }
       if (this.tempPath) {
-        AC.el('path', { class: 'temp-wire-shadow', d: this.tempPath, transform: 'translate(1.6 2.2)' }, this.layerOverlay);
+        AC.el(
+          'path',
+          { class: 'temp-wire-shadow', d: this.tempPath, transform: 'translate(1.6 2.2)' },
+          this.layerOverlay
+        );
         AC.el('path', { class: 'temp-wire', d: this.tempPath }, this.layerOverlay);
       }
     }
@@ -837,17 +911,16 @@
     /* ------------------------------------------------------- selection */
 
     select(sel) {
-      if (
-        sel &&
-        this.selection &&
-        sel.kind === this.selection.kind &&
-        sel.id === this.selection.id
-      ) {
+      if (sel && this.selection && sel.kind === this.selection.kind && sel.id === this.selection.id) {
         return;
       }
       this.selection = sel || null;
-      this.partEls.forEach((el, id) => el.classList.toggle('selected', !!sel && sel.kind === 'part' && sel.id === id));
-      this.schPartEls.forEach((el, id) => el.classList.toggle('selected', !!sel && sel.kind === 'part' && sel.id === id));
+      this.partEls.forEach((el, id) =>
+        el.classList.toggle('selected', !!sel && sel.kind === 'part' && sel.id === id)
+      );
+      this.schPartEls.forEach((el, id) =>
+        el.classList.toggle('selected', !!sel && sel.kind === 'part' && sel.id === id)
+      );
       /* Selecting a wire dims everything not on that net (press Esc to clear). */
       if (this.opts.netHighlight !== false) {
         if (sel && sel.kind === 'wire' && this.nets) {
@@ -1029,7 +1102,10 @@
       }
       const exists = this.project.wires.some(
         (w) =>
-          (w.a.part === pending.part && w.a.pin === pending.pin && w.b.part === partId && w.b.pin === pinId) ||
+          (w.a.part === pending.part &&
+            w.a.pin === pending.pin &&
+            w.b.part === partId &&
+            w.b.pin === pinId) ||
           (w.b.part === pending.part && w.b.pin === pending.pin && w.a.part === partId && w.a.pin === pinId)
       );
       if (exists) {
@@ -1070,7 +1146,12 @@
           const pin = dot.getAttribute('data-pin');
           const kind = dot.getAttribute('data-kind');
           const isStart = !!(this.pending && this.pending.part === part && this.pending.pin === pin);
-          const isTarget = !!(this.hoverPin && this.hoverPin.part === part && this.hoverPin.pin === pin && !isStart);
+          const isTarget = !!(
+            this.hoverPin &&
+            this.hoverPin.part === part &&
+            this.hoverPin.pin === pin &&
+            !isStart
+          );
           dot.classList.toggle('wire-start', isStart);
           dot.classList.toggle('pin-target', isTarget);
           const base = kind === 'hole' ? 2.2 : this.schematicMode ? 2.4 : 4;
@@ -1339,7 +1420,10 @@
         return;
       }
       const overPart = e.target.closest ? e.target.closest('.part, [data-wire]') : null;
-      const near = exact || overPart ? null : this.nearestPin(e.clientX, e.clientY, 6 / Math.max(0.001, this.view.scale));
+      const near =
+        exact || overPart
+          ? null
+          : this.nearestPin(e.clientX, e.clientY, 6 / Math.max(0.001, this.view.scale));
       const arm = exact || (near ? { part: near.part, pin: near.pin } : null);
       const pin = this.pending ? exact || this.pinAt(e.clientX, e.clientY) : arm;
 
@@ -1409,7 +1493,9 @@
           this.update();
           return;
         }
-        const isDial = part.type === 'multimeter' && e.target.closest('[data-role="meter-dial-hit"], [data-role="meter-dial"]');
+        const isDial =
+          part.type === 'multimeter' &&
+          e.target.closest('[data-role="meter-dial-hit"], [data-role="meter-dial"]');
         if (isDial) {
           const order = ['voltage', 'current', 'resistance'];
           const cur = (part.props && part.props.mode) || 'voltage';
@@ -1419,7 +1505,11 @@
           if (this.sim) this.sim.rebuild();
           this.update();
           if (this.opts.onChange) this.opts.onChange('prop');
-          this.setHint('Meter set to ' + (next === 'current' ? 'current' : next === 'resistance' ? 'resistance' : 'voltage') + '. Click the dial to cycle V / A / Ω.');
+          this.setHint(
+            'Meter set to ' +
+              (next === 'current' ? 'current' : next === 'resistance' ? 'resistance' : 'voltage') +
+              '. Click the dial to cycle V / A / Ω.'
+          );
           return;
         }
         this.beginDrag(part, e);
@@ -1456,7 +1546,8 @@
       }
       if (this.pending) {
         const near = this.nearestPin(e.clientX, e.clientY);
-        const target = near && !(near.part === this.pending.part && near.pin === this.pending.pin) ? near : null;
+        const target =
+          near && !(near.part === this.pending.part && near.pin === this.pending.pin) ? near : null;
         if (this.setHoverPin(target ? { part: target.part, pin: target.pin } : null)) {
           /* classes updated */
         }
@@ -1484,7 +1575,10 @@
       if (this.pressPin) {
         const press = this.pressPin;
         this.pressPin = null;
-        const moved = Math.hypot((e.clientX || press.clientX) - press.clientX, (e.clientY || press.clientY) - press.clientY);
+        const moved = Math.hypot(
+          (e.clientX || press.clientX) - press.clientX,
+          (e.clientY || press.clientY) - press.clientY
+        );
         if (moved <= 6) {
           this.select({ kind: 'part', id: press.part });
           this.startWire(press.part, press.pin);
@@ -1496,9 +1590,13 @@
       /* Drag-to-connect completes when the release lands on a target pin.
          Releasing in empty space places a 90° corner and keeps the wire live. */
       if (this.pending && this.dragStartPin) {
-        const moved = Math.hypot(e.clientX - this.dragStartPin.clientX, e.clientY - this.dragStartPin.clientY);
+        const moved = Math.hypot(
+          e.clientX - this.dragStartPin.clientX,
+          e.clientY - this.dragStartPin.clientY
+        );
         if (moved > 6) {
-          const target = this.pinAt(e.clientX, e.clientY, { noSnap: true }) || this.pinAt(e.clientX, e.clientY);
+          const target =
+            this.pinAt(e.clientX, e.clientY, { noSnap: true }) || this.pinAt(e.clientX, e.clientY);
           if (target && (target.part !== this.pending.part || target.pin !== this.pending.pin)) {
             this.completeWire(target.part, target.pin);
             return;
@@ -1597,9 +1695,7 @@
       const bodyEl = e.target.closest('.part[data-id], .sch-part[data-id]');
       const pinEl = e.target.closest('[data-part]');
       const partId =
-        (bodyEl && bodyEl.getAttribute('data-id')) ||
-        (pinEl && pinEl.getAttribute('data-part')) ||
-        null;
+        (bodyEl && bodyEl.getAttribute('data-id')) || (pinEl && pinEl.getAttribute('data-part')) || null;
       if (!partId) return;
       const part = this.project.parts.find((p) => p.id === partId);
       if (!part) return;
@@ -1674,7 +1770,6 @@
     }
 
     /* ------------------------------------------------------ mutations */
-
 
     addPart(type, point) {
       if (!this.canEdit()) return null;
@@ -1953,11 +2048,12 @@
         text = wireText + ' · ' + netText;
       }
       if (this.pending) {
-        text = this.waypoints && this.waypoints.length
-          ? t('Click empty space for a 90° turn, or a pin to finish')
-          : this.dragStartPin
-            ? t('Drag to a pin, or click empty space for a 90° turn')
-            : t('Click a pin to finish, or empty space for a 90° turn');
+        text =
+          this.waypoints && this.waypoints.length
+            ? t('Click empty space for a 90° turn, or a pin to finish')
+            : this.dragStartPin
+              ? t('Drag to a pin, or click empty space for a 90° turn')
+              : t('Click a pin to finish, or empty space for a 90° turn');
       }
       return text;
     }
@@ -1993,7 +2089,9 @@
                 setTimeout(() => el.classList.remove('just-burned'), 1500);
               }
               const burnMsg = AC.t
-                ? AC.t('{name} burned out!', { name: AC.t(name) }) + ' ' + (st.warning || AC.t('Check the wiring.'))
+                ? AC.t('{name} burned out!', { name: AC.t(name) }) +
+                  ' ' +
+                  (st.warning || AC.t('Check the wiring.'))
                 : name + ' burned out! ' + (st.warning || 'Check the wiring.');
               this.toast(burnMsg, 'err');
             }
@@ -2031,13 +2129,17 @@
       if (!this.hintEl) return;
       if (!text) {
         if (this.pending) {
-          text = this.waypoints && this.waypoints.length
-            ? 'Click empty space for another 90° turn, or a pin to finish. Esc cancels.'
-            : this.dragStartPin
-              ? 'Release on a pin to finish, or click empty space for a 90° turn. Esc cancels.'
-              : 'Click a pin to finish, or empty space for a 90° turn. Esc cancels.';
-        } else if (this.selection) text = 'Drag to move · R rotates · H flips · Del deletes · Ctrl+D duplicates';
-        else text = 'Drag from a pin, or click one pin then another, to wire them. Click empty space for a 90° turn.';
+          text =
+            this.waypoints && this.waypoints.length
+              ? 'Click empty space for another 90° turn, or a pin to finish. Esc cancels.'
+              : this.dragStartPin
+                ? 'Release on a pin to finish, or click empty space for a 90° turn. Esc cancels.'
+                : 'Click a pin to finish, or empty space for a 90° turn. Esc cancels.';
+        } else if (this.selection)
+          text = 'Drag to move · R rotates · H flips · Del deletes · Ctrl+D duplicates';
+        else
+          text =
+            'Drag from a pin, or click one pin then another, to wire them. Click empty space for a 90° turn.';
       }
       this.hintEl.textContent = text;
     }

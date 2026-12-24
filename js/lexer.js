@@ -4,24 +4,93 @@
   const AC = (global.AC = global.AC || {});
 
   const TYPES = new Set([
-    'void', 'int', 'float', 'double', 'char', 'bool', 'boolean', 'byte', 'word',
-    'long', 'short', 'unsigned', 'signed', 'const', 'static', 'volatile', 'String',
-    'size_t', 'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'int8_t', 'int16_t',
-    'int32_t', 'int64_t', 'auto', 'register', 'PROGMEM',
+    'void',
+    'int',
+    'float',
+    'double',
+    'char',
+    'bool',
+    'boolean',
+    'byte',
+    'word',
+    'long',
+    'short',
+    'unsigned',
+    'signed',
+    'const',
+    'static',
+    'volatile',
+    'String',
+    'size_t',
+    'uint8_t',
+    'uint16_t',
+    'uint32_t',
+    'uint64_t',
+    'int8_t',
+    'int16_t',
+    'int32_t',
+    'int64_t',
+    'auto',
+    'register',
+    'PROGMEM',
   ]);
   AC.CPP_TYPES = TYPES;
 
   const KEYWORDS = new Set([
-    'if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break',
-    'continue', 'return', 'struct', 'class', 'typedef', 'enum', 'sizeof', 'new',
-    'delete', 'private', 'public', 'protected', 'using', 'namespace', 'template',
-    'operator', 'this', 'inline',
+    'if',
+    'else',
+    'for',
+    'while',
+    'do',
+    'switch',
+    'case',
+    'default',
+    'break',
+    'continue',
+    'return',
+    'struct',
+    'class',
+    'typedef',
+    'enum',
+    'sizeof',
+    'new',
+    'delete',
+    'private',
+    'public',
+    'protected',
+    'using',
+    'namespace',
+    'template',
+    'operator',
+    'this',
+    'inline',
   ]);
   AC.CPP_KEYWORDS = KEYWORDS;
 
   const OPS = [
-    '>>=', '<<=', '...', '->', '++', '--', '+=', '-=', '*=', '/=', '%=', '&=',
-    '|=', '^=', '==', '!=', '<=', '>=', '&&', '||', '<<', '>>', '::',
+    '>>=',
+    '<<=',
+    '...',
+    '->',
+    '++',
+    '--',
+    '+=',
+    '-=',
+    '*=',
+    '/=',
+    '%=',
+    '&=',
+    '|=',
+    '^=',
+    '==',
+    '!=',
+    '<=',
+    '>=',
+    '&&',
+    '||',
+    '<<',
+    '>>',
+    '::',
   ];
 
   function isIdStart(c) {
@@ -135,7 +204,7 @@
         if (c === '*' || c === '/' || c === '%') {
           i++;
           const r = primary();
-          v = c === '*' ? v * r : c === '/' ? (r ? Math.trunc(v / r) : 0) : (r ? v % r : 0);
+          v = c === '*' ? v * r : c === '/' ? (r ? Math.trunc(v / r) : 0) : r ? v % r : 0;
         } else return v;
       }
     }
@@ -159,7 +228,22 @@
         if (op === '==' || op === '!=' || op === '<=' || op === '>=') {
           i += 2;
           const r = add();
-          v = op === '==' ? (v === r ? 1 : 0) : op === '!=' ? (v !== r ? 1 : 0) : op === '<=' ? (v <= r ? 1 : 0) : v >= r ? 1 : 0;
+          v =
+            op === '=='
+              ? v === r
+                ? 1
+                : 0
+              : op === '!='
+                ? v !== r
+                  ? 1
+                  : 0
+                : op === '<='
+                  ? v <= r
+                    ? 1
+                    : 0
+                  : v >= r
+                    ? 1
+                    : 0;
         } else if (s[i] === '<' || s[i] === '>') {
           const c = s[i++];
           const r = add();
@@ -274,7 +358,12 @@
         if (dir === 'define') {
           const m = /^([A-Za-z_]\w*)(\(([^)]*)\))?\s*(.*)$/.exec(rest);
           if (m) {
-            const params = m[2] ? m[3].split(',').map((x) => x.trim()).filter(Boolean) : null;
+            const params = m[2]
+              ? m[3]
+                  .split(',')
+                  .map((x) => x.trim())
+                  .filter(Boolean)
+              : null;
             macros.set(m[1], { params, body: m[4].replace(/\/\/.*$/, '').trim() });
           }
           out.push('');
@@ -415,9 +504,17 @@
               if (ch === '(') depth++;
               if (ch === ')') {
                 depth--;
-                if (depth === 0) { j++; break; }
+                if (depth === 0) {
+                  j++;
+                  break;
+                }
               }
-              if (ch === ',' && depth === 1) { args.push(cur); cur = ''; j++; continue; }
+              if (ch === ',' && depth === 1) {
+                args.push(cur);
+                cur = '';
+                j++;
+                continue;
+              }
               cur += ch;
               j++;
             }
@@ -425,7 +522,7 @@
             i = j;
             let body = mac.body;
             mac.params.forEach((pn, idx) => {
-              const re = new RegExp(String.fromCharCode(92) + "b" + pn + String.fromCharCode(92) + "b", "g");
+              const re = new RegExp(String.fromCharCode(92) + 'b' + pn + String.fromCharCode(92) + 'b', 'g');
               body = body.replace(re, (args[idx] || '').trim());
             });
             expanding.add(word);

@@ -70,7 +70,16 @@
   };
 
   /* Settings dialog sections, in display order (T5.1). */
-  const SETTINGS_SECTIONS = ['appearance', 'project', 'editor', 'simulation', 'canvas', 'panels', 'storage', 'about'];
+  const SETTINGS_SECTIONS = [
+    'appearance',
+    'project',
+    'editor',
+    'simulation',
+    'canvas',
+    'panels',
+    'storage',
+    'about',
+  ];
 
   /* Resizable panel limits (T4.2). The stage keeps at least STAGE_MIN px. */
   const PANEL_LIMITS = {
@@ -161,7 +170,9 @@
      query characters do not appear in order; higher is a better match.
      Matches at word starts or the beginning score higher. */
   function fuzzyScore(needle, haystack) {
-    const q = String(needle == null ? '' : needle).toLowerCase().trim();
+    const q = String(needle == null ? '' : needle)
+      .toLowerCase()
+      .trim();
     const h = String(haystack == null ? '' : haystack).toLowerCase();
     if (!q) return 0;
     if (!h) return -1;
@@ -268,7 +279,9 @@
     if (!err) return false;
     const name = err.name || '';
     const code = err.code;
-    return name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || code === 22 || code === 1014;
+    return (
+      name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || code === 22 || code === 1014
+    );
   }
 
   function readSettingsStore(store) {
@@ -528,30 +541,30 @@ void loop() {
         partsSearch: $('partsSearch'),
         paletteList: $('paletteList'),
         palettePanel: $('palettePanel'),
-         paletteToggle: $('paletteToggle'),
-         paletteHide: $('paletteHide'),
-         stage: $('stage'),
-         sidePanel: $('sidePanel'),
-         sideToggle: $('sideToggle'),
-         sideClose: $('sideClose'),
-         sideHide: $('sideHide'),
-         schematicBtn: $('schematicBtn'),
-         schematicLabel: $('schematicLabel'),
-         board3dBtn: $('board3dBtn'),
-         board3d: $('board3d'),
-         board3dCanvas: $('board3dCanvas'),
-         board3dHint: $('board3dHint'),
-         board3dMeta: $('board3dMeta'),
-         board3dFatal: $('board3dFatal'),
-         board3dFatalMsg: $('board3dFatalMsg'),
-         board3dTip: $('board3dTip'),
-         b3dMarkers: $('b3dMarkers'),
-         b3dSpin: $('b3dSpin'),
-         b3dTop: $('b3dTop'),
-         b3dPorts: $('b3dPorts'),
-         b3dReset: $('b3dReset'),
-         showPaletteBtn: $('showPaletteBtn'),
-         showSideBtn: $('showSideBtn'),
+        paletteToggle: $('paletteToggle'),
+        paletteHide: $('paletteHide'),
+        stage: $('stage'),
+        sidePanel: $('sidePanel'),
+        sideToggle: $('sideToggle'),
+        sideClose: $('sideClose'),
+        sideHide: $('sideHide'),
+        schematicBtn: $('schematicBtn'),
+        schematicLabel: $('schematicLabel'),
+        board3dBtn: $('board3dBtn'),
+        board3d: $('board3d'),
+        board3dCanvas: $('board3dCanvas'),
+        board3dHint: $('board3dHint'),
+        board3dMeta: $('board3dMeta'),
+        board3dFatal: $('board3dFatal'),
+        board3dFatalMsg: $('board3dFatalMsg'),
+        board3dTip: $('board3dTip'),
+        b3dMarkers: $('b3dMarkers'),
+        b3dSpin: $('b3dSpin'),
+        b3dTop: $('b3dTop'),
+        b3dPorts: $('b3dPorts'),
+        b3dReset: $('b3dReset'),
+        showPaletteBtn: $('showPaletteBtn'),
+        showSideBtn: $('showSideBtn'),
         restartBtn: $('restartBtn'),
         codeCopyBtn: $('codeCopyBtn'),
         codeResetBtn: $('codeResetBtn'),
@@ -634,7 +647,9 @@ void loop() {
         settingsResetBtn: $('settingsResetBtn'),
         settingsDoneBtn: $('settingsDoneBtn'),
         settingsTabs: Array.prototype.slice.call(document.querySelectorAll('.settings-tab[data-section]')),
-        settingsSections: Array.prototype.slice.call(document.querySelectorAll('.settings-section[data-section]')),
+        settingsSections: Array.prototype.slice.call(
+          document.querySelectorAll('.settings-section[data-section]')
+        ),
         setTheme: $('setTheme'),
         setProjectName: $('setProjectName'),
         setProjectDescription: $('setProjectDescription'),
@@ -810,7 +825,8 @@ void loop() {
          added, moved or wired and the sketch cannot be edited. */
       if (this.embed) {
         this.canvas.readOnly = true;
-      }      this.applySnap(settings.snap);
+      }
+      this.applySnap(settings.snap);
       this.applyAutoColorWires(settings.autoColorWires);
       this.applyShowPinStates(settings.showPinStates);
       this.applyShowPinLabels(settings.showPinLabels);
@@ -938,8 +954,12 @@ void loop() {
           type: pt.type,
           x: Number(pt.x) || 0,
           y: Number(pt.y) || 0,
-          rot: ((Number(pt.rot) || 0) % 360 + 360) % 360,
-          props: Object.assign({}, def.defaults || {}, pt.props && typeof pt.props === 'object' ? pt.props : {}),
+          rot: (((Number(pt.rot) || 0) % 360) + 360) % 360,
+          props: Object.assign(
+            {},
+            def.defaults || {},
+            pt.props && typeof pt.props === 'object' ? pt.props : {}
+          ),
         };
         if (pt.flipX) next.flipX = true;
         if (pt.flipY) next.flipY = true;
@@ -965,22 +985,26 @@ void loop() {
           a: { part: pa.id, pin: String(w.a.pin) },
           b: { part: pb.id, pin: String(w.b.pin) },
         };
-         if (typeof w.color === 'string' && /^#[0-9a-f]{6}$/i.test(w.color)) wire.color = w.color;
-         /* Routing style. Wires saved before this existed have no field and load
+        if (typeof w.color === 'string' && /^#[0-9a-f]{6}$/i.test(w.color)) wire.color = w.color;
+        /* Routing style. Wires saved before this existed have no field and load
             as direct lines, which is the shape a new wire is drawn with. */
-         if (w.style === 'elbow') wire.style = 'elbow';
-         if (w.route != null) wire.route = Number(w.route) ? 1 : 0;
-         if (Array.isArray(w.waypoints)) {
-           const pts = w.waypoints
-             .filter((pt) => pt && isFinite(pt.x) && isFinite(pt.y))
-             .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }));
-           if (pts.length) wire.waypoints = pts;
-         }
-         wires.push(wire);
+        if (w.style === 'elbow') wire.style = 'elbow';
+        if (w.route != null) wire.route = Number(w.route) ? 1 : 0;
+        if (Array.isArray(w.waypoints)) {
+          const pts = w.waypoints
+            .filter((pt) => pt && isFinite(pt.x) && isFinite(pt.y))
+            .map((pt) => ({ x: Number(pt.x), y: Number(pt.y) }));
+          if (pts.length) wire.waypoints = pts;
+        }
+        wires.push(wire);
       });
       /* Project-level metadata (T5.4). All optional so older files open. */
       const tags = (Array.isArray(p.tags) ? p.tags : [])
-        .map((t) => String(t == null ? '' : t).trim().slice(0, 24))
+        .map((t) =>
+          String(t == null ? '' : t)
+            .trim()
+            .slice(0, 24)
+        )
         .filter(Boolean)
         .slice(0, 12);
       return {
@@ -1305,7 +1329,8 @@ void loop() {
       if (els.scratchEditor) els.scratchEditor.hidden = lang !== 'scratch';
       if (els.editorEl) els.editorEl.hidden = lang === 'scratch';
       if (els.codeLang) els.codeLang.value = lang;
-      if (els.fileNameText) els.fileNameText.textContent = lang === 'scratch' ? 'sketch.blocks' : 'sketch.ino';
+      if (els.fileNameText)
+        els.fileNameText.textContent = lang === 'scratch' ? 'sketch.blocks' : 'sketch.ino';
       if (lang === 'scratch' && this.scratchUI && renderScratch !== false) {
         this.scratchUI.load((this.project && this.project.scratch) || AC.Scratch.empty());
       }
@@ -1683,8 +1708,7 @@ void loop() {
       this._statusLine = line || 0;
       const label = T(text) + (line ? ' · ' + T('line {n}', { n: line }) : '');
       const name = this.project ? this.project.name || T('Untitled circuit') : '';
-      this.els.statusText.textContent =
-        text === 'Running' && this.project ? label + ' · ' + name : label;
+      this.els.statusText.textContent = text === 'Running' && this.project ? label + ' · ' + name : label;
     },
 
     updateClock() {
@@ -1698,7 +1722,8 @@ void loop() {
     },
 
     updateFileState() {
-      const modified = this.project && this.baseCode != null && this.editor && this.editor.getValue() !== this.baseCode;
+      const modified =
+        this.project && this.baseCode != null && this.editor && this.editor.getValue() !== this.baseCode;
       this.els.fileName.classList.toggle('modified', !!modified);
     },
 
@@ -1793,7 +1818,9 @@ void loop() {
       if (!live) return;
       const snippet = delta.replace(/\s+/g, ' ').trim();
       if (!snippet) return;
-      this._pendingSerialAnnounce = ((this._pendingSerialAnnounce || '') + ' ' + snippet).replace(/\s+/g, ' ').trim();
+      this._pendingSerialAnnounce = ((this._pendingSerialAnnounce || '') + ' ' + snippet)
+        .replace(/\s+/g, ' ')
+        .trim();
       if (this._pendingSerialAnnounce.length > 240) {
         this._pendingSerialAnnounce = this._pendingSerialAnnounce.slice(-240);
       }
@@ -1937,9 +1964,7 @@ void loop() {
               AC.escapeHtml(AC.fmtValue(v, prop.unit)) +
               '</option>'
           );
-          opts.push(
-            '<option value="custom"' + (known ? '' : ' selected') + '>Custom…</option>'
-          );
+          opts.push('<option value="custom"' + (known ? '' : ' selected') + '>Custom…</option>');
           selectHtml =
             '<div class="quickedit-row"><span class="quickedit-field">' +
             '<select data-qe-select="' +
@@ -1990,7 +2015,9 @@ void loop() {
           );
         });
         groups.push(
-          '<div class="quickedit-row"><span class="quickedit-label">Colour</span>' + swatches.join('') + '</div>'
+          '<div class="quickedit-row"><span class="quickedit-label">Colour</span>' +
+            swatches.join('') +
+            '</div>'
         );
       }
 
@@ -2049,7 +2076,6 @@ void loop() {
       el.setAttribute('aria-label', def.name || part.type);
       el.dataset.part = part.id;
 
-
       /* Place it beside the click, kept fully on screen. */
       this.placeQuickEdit(el, at);
 
@@ -2095,18 +2121,29 @@ void loop() {
         '" title="' +
         AC.escapeAttr(label) +
         '">' +
-        (swatch ? '<span class="quickedit-wire-dot" style="background:' + AC.escapeAttr(swatch) + '"></span>' : '') +
+        (swatch
+          ? '<span class="quickedit-wire-dot" style="background:' + AC.escapeAttr(swatch) + '"></span>'
+          : '') +
         AC.escapeHtml(label) +
         '</button>';
 
       const colorChips = [chip('', 'Auto', autoColor || null, !current)]
         .concat(
-          presets.map((p) => chip(p.color || p.value, p.name || p.label || 'Colour', p.color || p.value, current && (p.color || p.value) === current))
+          presets.map((p) =>
+            chip(
+              p.color || p.value,
+              p.name || p.label || 'Colour',
+              p.color || p.value,
+              current && (p.color || p.value) === current
+            )
+          )
         )
         .join('');
 
       const width = AC.wireWidth(wire);
-      const widthPct = Math.round(((width - AC.WIRE_THICKNESS_MIN) / (AC.WIRE_THICKNESS_MAX - AC.WIRE_THICKNESS_MIN)) * 100);
+      const widthPct = Math.round(
+        ((width - AC.WIRE_THICKNESS_MIN) / (AC.WIRE_THICKNESS_MAX - AC.WIRE_THICKNESS_MIN)) * 100
+      );
 
       el.innerHTML =
         '<div class="quickedit-head">' +
@@ -2174,7 +2211,9 @@ void loop() {
       if (!el || el.hidden) return;
       const sel = el.querySelector('[data-qe-select="' + key + '"]');
       if (!sel) return;
-      const match = Array.from(sel.options).find((o) => o.value !== 'custom' && Number(o.value) === Number(value));
+      const match = Array.from(sel.options).find(
+        (o) => o.value !== 'custom' && Number(o.value) === Number(value)
+      );
       sel.value = match ? match.value : 'custom';
     },
 
@@ -2190,7 +2229,12 @@ void loop() {
           text = st.meter.display + (st.meter.unit ? ' ' + st.meter.unit : '');
         } else if (typeof st.current === 'number' && part.type !== 'battery-9v') {
           const a = Math.abs(st.current);
-          text = a >= 1 ? a.toFixed(2) + ' A' : a >= 1e-3 ? (a * 1000).toFixed(1) + ' mA' : (a * 1e6).toFixed(0) + ' µA';
+          text =
+            a >= 1
+              ? a.toFixed(2) + ' A'
+              : a >= 1e-3
+                ? (a * 1000).toFixed(1) + ' mA'
+                : (a * 1e6).toFixed(0) + ' µA';
         } else if (typeof st.volts === 'number' && part.type === 'capacitor') {
           text = st.volts.toFixed(2) + ' V';
         } else if (typeof st.current === 'number') {
@@ -2274,19 +2318,28 @@ void loop() {
       const color = t.getAttribute('data-qe-color');
       if (color) {
         this.setPartProp(part, 'color', color);
-        this.openQuickEdit(part, { clientX: t.getBoundingClientRect().left, clientY: t.getBoundingClientRect().top });
+        this.openQuickEdit(part, {
+          clientX: t.getBoundingClientRect().left,
+          clientY: t.getBoundingClientRect().top,
+        });
         return;
       }
       const cell = t.getAttribute('data-qe-cell');
       if (cell) {
         this.setPartProp(part, 'cellType', cell);
-        this.openQuickEdit(part, { clientX: t.getBoundingClientRect().left, clientY: t.getBoundingClientRect().top });
+        this.openQuickEdit(part, {
+          clientX: t.getBoundingClientRect().left,
+          clientY: t.getBoundingClientRect().top,
+        });
         return;
       }
       const key = t.getAttribute('data-qe-set');
       if (key) {
         this.setPartProp(part, key, Number(t.getAttribute('data-qe-value')));
-        this.openQuickEdit(part, { clientX: t.getBoundingClientRect().left, clientY: t.getBoundingClientRect().top });
+        this.openQuickEdit(part, {
+          clientX: t.getBoundingClientRect().left,
+          clientY: t.getBoundingClientRect().top,
+        });
       }
     },
 
@@ -2460,12 +2513,16 @@ void loop() {
             <button class="btn ${AC.wireStyle(wire) === 'straight' ? '' : 'soft'}" data-action="wire-style" data-style="straight">Direct lines</button>
             <button class="btn ${AC.wireStyle(wire) === 'elbow' ? '' : 'soft'}" data-action="wire-style" data-style="elbow">Right angles</button>
           </div>
-          <div class="prop-note">${AC.wireStyle(wire) === 'straight'
+          <div class="prop-note">${
+            AC.wireStyle(wire) === 'straight'
               ? 'Direct lines: the wire runs straight between the pins and the points you clicked, so a leg can be diagonal.'
-              : 'Right angles: one 90° bend per pair of points, with a minimum gap between turns.'}</div>
-          ${AC.wireStyle(wire) === 'elbow'
-            ? `<div class="prop-actions"><button class="btn wide soft" data-action="rotate">${AC.icon('rotate')} Rotate bend 90°</button></div>`
-            : ''}
+              : 'Right angles: one 90° bend per pair of points, with a minimum gap between turns.'
+          }</div>
+          ${
+            AC.wireStyle(wire) === 'elbow'
+              ? `<div class="prop-actions"><button class="btn wide soft" data-action="rotate">${AC.icon('rotate')} Rotate bend 90°</button></div>`
+              : ''
+          }
         </div>
         <div class="prop-actions">
           <button class="btn wide danger" data-action="delete-wire">${AC.icon('trash')} Delete wire</button>
@@ -2488,7 +2545,8 @@ void loop() {
 
       let propHtml = '';
       (def.props || []).forEach((prop) => {
-        const value = part.props && part.props[prop.key] != null ? part.props[prop.key] : def.defaults[prop.key];
+        const value =
+          part.props && part.props[prop.key] != null ? part.props[prop.key] : def.defaults[prop.key];
         if (prop.type === 'range') {
           propHtml += `
             <div class="prop-group">
@@ -2554,7 +2612,11 @@ void loop() {
             );
             opts.push('<option value="custom"' + (known ? '' : ' selected') + '>Custom…</option>');
             standardSelect =
-              '<div class="prop-row"><select data-standard="' + prop.key + '">' + opts.join('') + '</select></div>';
+              '<div class="prop-row"><select data-standard="' +
+              prop.key +
+              '">' +
+              opts.join('') +
+              '</select></div>';
           }
           propHtml += `
             <div class="prop-group">
@@ -2625,7 +2687,8 @@ void loop() {
           }.</div>`;
         }
       } else {
-        pinsHtml = '<div class="prop-note">No pins connected yet. Drag from a pin, or click it, to start a wire.</div>';
+        pinsHtml =
+          '<div class="prop-note">No pins connected yet. Drag from a pin, or click it, to start a wire.</div>';
       }
 
       const isBoard = part.type === 'breadboard' || part.type === 'arduino-uno';
@@ -2674,7 +2737,7 @@ void loop() {
           <div class="prop-title">
             <h3>${AC.escapeHtml(T(def.name))}</h3>
             <p>${AC.escapeHtml(categoryLabel)} - ${AC.escapeHtml(pinCount)}
-              ${(part.rot || part.flipX || part.flipY) ? ` · R ${part.rot || 0}°${part.flipX ? " · flip X" : ""}${part.flipY ? " · flip Y" : ""}` : ""}</p>
+              ${part.rot || part.flipX || part.flipY ? ` · R ${part.rot || 0}°${part.flipX ? ' · flip X' : ''}${part.flipY ? ' · flip Y' : ''}` : ''}</p>
           </div>
           <button class="prop-close" data-action="deselect" aria-label="Deselect">${AC.icon('close')}</button>
         </div>
@@ -2719,7 +2782,13 @@ void loop() {
       const rows = [];
       const add = (label, value, cls) => {
         rows.push(
-          '<div class="live-row' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + value + '</b></div>'
+          '<div class="live-row' +
+            (cls ? ' ' + cls : '') +
+            '"><span>' +
+            label +
+            '</span><b>' +
+            value +
+            '</b></div>'
         );
       };
 
@@ -2741,13 +2810,13 @@ void loop() {
       /* Board: show the two current budgets so the panel is useful when the Uno
          itself is selected. */
       if (part.type === 'arduino-uno' && st.warning) {
-        rows.push('<div class="live-row live-bad"><span>Board</span><b>' + AC.escapeHtml(st.warning) + '</b></div>');
+        rows.push(
+          '<div class="live-row live-bad"><span>Board</span><b>' + AC.escapeHtml(st.warning) + '</b></div>'
+        );
       }
       if (!rows.length) return '';
       return (
-        '<div class="prop-group live-group"><div class="prop-label">Live</div>' +
-        rows.join('') +
-        '</div>'
+        '<div class="prop-group live-group"><div class="prop-label">Live</div>' + rows.join('') + '</div>'
       );
     },
 
@@ -2883,7 +2952,8 @@ void loop() {
         custom.classList.toggle('active', !!spec.custom);
       }
       const picker = body.querySelector('.led-colors input[type="color"]');
-      if (picker && spec.hex && picker.value.toLowerCase() !== spec.hex.toLowerCase()) picker.value = spec.hex;
+      if (picker && spec.hex && picker.value.toLowerCase() !== spec.hex.toLowerCase())
+        picker.value = spec.hex;
       const hexField = body.querySelector('[data-led-hex]');
       if (hexField && document.activeElement !== hexField) hexField.value = spec.hex;
       const hue = body.querySelector('[data-led-hue]');
@@ -2892,7 +2962,10 @@ void loop() {
         hue.style.setProperty('--led-hue', spec.hex || '#ff2d2d');
       }
       body.querySelectorAll('.led-colors .led-swatch').forEach((dot) => {
-        dot.classList.toggle('active', !spec.custom && dot.getAttribute('data-color') === (part.props && part.props.color));
+        dot.classList.toggle(
+          'active',
+          !spec.custom && dot.getAttribute('data-color') === (part.props && part.props.color)
+        );
       });
     },
 
@@ -2927,14 +3000,11 @@ void loop() {
         } else if (wireKey === 'thickness') {
           /* Live while dragging the slider: the wire is redrawn on every step so
              the weight is judged against the board rather than guessed. */
-          info.wire.thickness = AC.clamp(
-            Number(target.value),
-            AC.WIRE_THICKNESS_MIN,
-            AC.WIRE_THICKNESS_MAX
-          );
+          info.wire.thickness = AC.clamp(Number(target.value), AC.WIRE_THICKNESS_MIN, AC.WIRE_THICKNESS_MAX);
           this.canvas.renderWires();
           this.markDirty();
-          const thickLabel = this.els.propsBody && this.els.propsBody.querySelector('[data-value-for="thickness"]');
+          const thickLabel =
+            this.els.propsBody && this.els.propsBody.querySelector('[data-value-for="thickness"]');
           if (thickLabel) thickLabel.textContent = T(this.wireThicknessLabel(info.wire));
         }
         return;
@@ -2959,7 +3029,9 @@ void loop() {
       if (target.getAttribute('data-led-hex') === '1') {
         const part1 = this.canvas.selectedPart();
         if (!part1 || part1.type !== 'led') return;
-        const raw = String(target.value || '').trim().toLowerCase();
+        const raw = String(target.value || '')
+          .trim()
+          .toLowerCase();
         if (!/^#?[0-9a-f]{6}$/.test(raw) && !/^#?[0-9a-f]{3}$/.test(raw)) return;
         const hex = raw.charAt(0) === '#' ? raw : '#' + raw;
         const specHex = AC.ledSpec(hex);
@@ -3203,8 +3275,11 @@ void loop() {
         const pad = Math.max(3, Math.round(Math.max(def.w, def.h) * 0.015));
         const vb = -pad + ' ' + -pad + ' ' + (def.w + pad * 2) + ' ' + (def.h + pad * 2);
         html =
-          '<span class="part-ico part-thumb" aria-hidden="true"><svg viewBox="' + vb +
-          '" preserveAspectRatio="xMidYMid meet">' + markup + '</svg></span>';
+          '<span class="part-ico part-thumb" aria-hidden="true"><svg viewBox="' +
+          vb +
+          '" preserveAspectRatio="xMidYMid meet">' +
+          markup +
+          '</svg></span>';
       }
       this._thumbCache.set(type, html);
       return html;
@@ -3212,7 +3287,9 @@ void loop() {
 
     buildPalette(query) {
       const list = this.els.paletteList;
-      const q = String(query || '').trim().toLowerCase();
+      const q = String(query || '')
+        .trim()
+        .toLowerCase();
       list.innerHTML = '';
       AC.CATEGORIES.forEach((cat) => {
         const types = AC.catalogOrder.filter((type) => {
@@ -3303,9 +3380,22 @@ void loop() {
         const div = document.createElement('div');
         div.className = 'drag-ghost';
         div.innerHTML =
-          '<svg width="' + w + '" height="' + h + '" viewBox="' +
-          -pad + ' ' + -pad + ' ' + (def.w + pad * 2) + ' ' + (def.h + pad * 2) + '">' +
-          '<g>' + def.draw(fake) + '</g></svg>';
+          '<svg width="' +
+          w +
+          '" height="' +
+          h +
+          '" viewBox="' +
+          -pad +
+          ' ' +
+          -pad +
+          ' ' +
+          (def.w + pad * 2) +
+          ' ' +
+          (def.h + pad * 2) +
+          '">' +
+          '<g>' +
+          def.draw(fake) +
+          '</g></svg>';
         document.body.appendChild(div);
         return div;
       };
@@ -3324,7 +3414,10 @@ void loop() {
         if (ghost) ghost.remove();
         const rect = this.els.stage.getBoundingClientRect();
         const overStage =
-          ev.clientX >= rect.left && ev.clientX <= rect.right && ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+          ev.clientX >= rect.left &&
+          ev.clientX <= rect.right &&
+          ev.clientY >= rect.top &&
+          ev.clientY <= rect.bottom;
         if (!moved) {
           this.canvas.addPart(type);
           this.closeDrawers();
@@ -3418,13 +3511,18 @@ void loop() {
       els.examplesBtn.addEventListener('click', () => this.openModal(els.examplesModal));
       els.examplesClose.addEventListener('click', () => this.closeModal(els.examplesModal));
       if (els.projectsBtn) els.projectsBtn.addEventListener('click', () => this.openProjects());
-      if (els.projectsClose) els.projectsClose.addEventListener('click', () => this.closeModal(els.projectsModal));
-      if (els.projectsCloseBtn) els.projectsCloseBtn.addEventListener('click', () => this.closeModal(els.projectsModal));
+      if (els.projectsClose)
+        els.projectsClose.addEventListener('click', () => this.closeModal(els.projectsModal));
+      if (els.projectsCloseBtn)
+        els.projectsCloseBtn.addEventListener('click', () => this.closeModal(els.projectsModal));
       if (els.projectsNewBtn) els.projectsNewBtn.addEventListener('click', () => this.newProject());
-      if (els.inspectClose) els.inspectClose.addEventListener('click', () => this.closeModal(els.inspectModal));
-      if (els.inspectCloseBtn) els.inspectCloseBtn.addEventListener('click', () => this.closeModal(els.inspectModal));
+      if (els.inspectClose)
+        els.inspectClose.addEventListener('click', () => this.closeModal(els.inspectModal));
+      if (els.inspectCloseBtn)
+        els.inspectCloseBtn.addEventListener('click', () => this.closeModal(els.inspectModal));
       if (els.inspectExportBom) els.inspectExportBom.addEventListener('click', () => this.exportBOM());
-      if (els.inspectExportNetlist) els.inspectExportNetlist.addEventListener('click', () => this.exportNetlistJSON());
+      if (els.inspectExportNetlist)
+        els.inspectExportNetlist.addEventListener('click', () => this.exportNetlistJSON());
       els.helpClose.addEventListener('click', () => this.closeModal(els.helpModal));
       els.helpLink.addEventListener('click', () => this.openHelp());
       els.shortcutsBtn.addEventListener('click', () => {
@@ -3462,7 +3560,8 @@ void loop() {
 
       if (els.paletteHide) els.paletteHide.addEventListener('click', () => this.setPaletteHidden(true));
       if (els.sideHide) els.sideHide.addEventListener('click', () => this.setSideHidden(true));
-      if (els.showPaletteBtn) els.showPaletteBtn.addEventListener('click', () => this.setPaletteHidden(false));
+      if (els.showPaletteBtn)
+        els.showPaletteBtn.addEventListener('click', () => this.setPaletteHidden(false));
       if (els.showSideBtn) els.showSideBtn.addEventListener('click', () => this.setSideHidden(false));
       if (els.schematicBtn) {
         els.schematicBtn.addEventListener('click', () => this.toggleSchematic());
@@ -3605,7 +3704,10 @@ void loop() {
 
       els.newBtn.addEventListener('click', () => {
         this.closeMenu();
-        if (this.dirty && !global.confirm(T('Start a new circuit? The current one is autosaved in this browser.')))
+        if (
+          this.dirty &&
+          !global.confirm(T('Start a new circuit? The current one is autosaved in this browser.'))
+        )
           return;
         this.loadProject(this.createStarter(), { fit: true });
         this.toast('New circuit ready.');
@@ -3882,7 +3984,14 @@ void loop() {
         window.addEventListener('pointercancel', release);
       });
 
-      [els.examplesModal, els.helpModal, els.settingsModal, els.commandModal, els.projectsModal, els.inspectModal].forEach((modal) => {
+      [
+        els.examplesModal,
+        els.helpModal,
+        els.settingsModal,
+        els.commandModal,
+        els.projectsModal,
+        els.inspectModal,
+      ].forEach((modal) => {
         if (!modal) return;
         modal.addEventListener('click', (e) => {
           if (e.target === modal) this.closeModal(modal);
@@ -4035,18 +4144,21 @@ void loop() {
       if (!store) return;
       this.renderProjects();
       this.openModal(this.els.projectsModal);
-      store.init().then((ok) => {
-        if (!ok && this.els.projectsEmpty) {
-          this.els.projectsEmpty.textContent = T('Project storage is unavailable in this browser context.');
-          this.els.projectsEmpty.hidden = false;
-        }
-        this.migrateProjectsOnce();
-      }).catch(() => {
-        if (this.els.projectsEmpty) {
-          this.els.projectsEmpty.textContent = T('Project storage is unavailable in this browser context.');
-          this.els.projectsEmpty.hidden = false;
-        }
-      });
+      store
+        .init()
+        .then((ok) => {
+          if (!ok && this.els.projectsEmpty) {
+            this.els.projectsEmpty.textContent = T('Project storage is unavailable in this browser context.');
+            this.els.projectsEmpty.hidden = false;
+          }
+          this.migrateProjectsOnce();
+        })
+        .catch(() => {
+          if (this.els.projectsEmpty) {
+            this.els.projectsEmpty.textContent = T('Project storage is unavailable in this browser context.');
+            this.els.projectsEmpty.hidden = false;
+          }
+        });
     },
 
     /* Capture a lightweight SVG thumbnail of the current canvas. Keeps only the
@@ -4102,16 +4214,19 @@ void loop() {
       const store = AC.Projects;
       if (!store || this._migrationDone) return;
       this._migrationDone = true;
-      store.count().then((n) => {
-        if (n > 0) return;
-        if (this.project && this.project.parts && this.project.parts.length) {
-          this.saveCurrentToLibrary().then((saved) => {
-            if (saved) this.renderProjects();
-          });
-        }
-      }).catch(() => {
-        /* Storage is optional; a failed count must never stall the UI. */
-      });
+      store
+        .count()
+        .then((n) => {
+          if (n > 0) return;
+          if (this.project && this.project.parts && this.project.parts.length) {
+            this.saveCurrentToLibrary().then((saved) => {
+              if (saved) this.renderProjects();
+            });
+          }
+        })
+        .catch(() => {
+          /* Storage is optional; a failed count must never stall the UI. */
+        });
     },
 
     renderProjects() {
@@ -4125,7 +4240,9 @@ void loop() {
           if (this.els.projectsEmpty) this.els.projectsEmpty.hidden = list.length > 0;
           if (this.els.projectsCount) {
             this.els.projectsCount.textContent =
-              list.length === 1 ? T('{n} project', { n: list.length }) : T('{n} projects', { n: list.length });
+              list.length === 1
+                ? T('{n} project', { n: list.length })
+                : T('{n} projects', { n: list.length });
           }
           list.forEach((rec) => grid.appendChild(this.buildProjectCard(rec)));
         },
@@ -4199,7 +4316,9 @@ void loop() {
             return;
           }
           if (this.dirty) {
-            const ok = global.confirm(T('Open this project? The current circuit changes are saved in the browser.'));
+            const ok = global.confirm(
+              T('Open this project? The current circuit changes are saved in the browser.')
+            );
             if (!ok) return;
           }
           const project = this.sanitizeProject(rec);
@@ -4364,8 +4483,22 @@ void loop() {
       });
       const rail5 = sim.railCurrent ? sim.railCurrent('5V') : 0;
       const rows = [
-        { label: 'I/O pins total', used: pinTotal, limit: 0.2, unit: 'mA', scale: 1000, hint: 'ATmega328P VCC/GND limit' },
-        { label: '5 V rail', used: rail5, limit: 0.5, unit: 'mA', scale: 1000, hint: 'regulator / USB supply' },
+        {
+          label: 'I/O pins total',
+          used: pinTotal,
+          limit: 0.2,
+          unit: 'mA',
+          scale: 1000,
+          hint: 'ATmega328P VCC/GND limit',
+        },
+        {
+          label: '5 V rail',
+          used: rail5,
+          limit: 0.5,
+          unit: 'mA',
+          scale: 1000,
+          hint: 'regulator / USB supply',
+        },
       ];
       return rows
         .map((r) => {
@@ -4502,7 +4635,11 @@ void loop() {
       }
       const base = (this.project.name || 'circuit').replace(/[^\w\- ]+/g, '').trim() || 'circuit';
       const suffix = this.schematicMode ? 'schematic' : 'breadboard';
-      this.downloadText(out.svg, (base + '-' + suffix + '.svg').replace(/\s+/g, '-').toLowerCase(), 'image/svg+xml');
+      this.downloadText(
+        out.svg,
+        (base + '-' + suffix + '.svg').replace(/\s+/g, '-').toLowerCase(),
+        'image/svg+xml'
+      );
       this.toast('Exported as SVG.', 'ok');
     },
 
@@ -4601,13 +4738,28 @@ void loop() {
         items.push({ label: 'Duplicate', icon: 'copy', run: () => this.canvas.duplicateSelection() });
         items.push({ label: 'Copy', icon: 'copy', run: () => this.copySelectionToClip() });
         items.push({ sep: true });
-        items.push({ label: 'Delete', icon: 'trash', danger: true, run: () => this.canvas.deleteSelection() });
+        items.push({
+          label: 'Delete',
+          icon: 'trash',
+          danger: true,
+          run: () => this.canvas.deleteSelection(),
+        });
       } else if (sel && sel.kind === 'wire') {
         items.push({ label: 'Flip elbow', icon: 'rotate', run: () => this.canvas.rotateSelection() });
         items.push({ label: 'Next colour', icon: 'palette', run: () => this.canvas.cycleWireColor() });
-        items.push({ label: 'Delete wire', icon: 'trash', danger: true, run: () => this.canvas.deleteSelection() });
+        items.push({
+          label: 'Delete wire',
+          icon: 'trash',
+          danger: true,
+          run: () => this.canvas.deleteSelection(),
+        });
       } else {
-        items.push({ label: 'Paste', icon: 'copy', disabled: !(this.canvas && this.canvas.clipboard), run: () => this.pasteClipboardSelection() });
+        items.push({
+          label: 'Paste',
+          icon: 'copy',
+          disabled: !(this.canvas && this.canvas.clipboard),
+          run: () => this.pasteClipboardSelection(),
+        });
       }
 
       menu.innerHTML = '';
@@ -4687,11 +4839,31 @@ void loop() {
     /* ------------------------------------------------ onboarding tour (T6.6) */
 
     tourSteps: [
-      { sel: '#palettePanel', title: 'Add parts', body: 'Drag a part from the palette onto the breadboard, or press Enter on a part to add it.' },
-      { sel: '#scene', title: 'The workbench', body: 'Drag parts to move them, press R to rotate, H (or Shift+H) to flip, and drag from one pin to another to wire them.' },
-      { sel: '#runBtn', title: 'Run your sketch', body: 'Press Run (or Ctrl+Enter) to compile and simulate your Arduino code.' },
-      { sel: '#panel-code', title: 'Edit the code', body: 'Change the sketch here. Errors are marked right on the line that failed.' },
-      { sel: '.tabs', title: 'Panels', body: 'Switch between Code, Serial, and Properties. Open Settings any time with Ctrl+comma.' },
+      {
+        sel: '#palettePanel',
+        title: 'Add parts',
+        body: 'Drag a part from the palette onto the breadboard, or press Enter on a part to add it.',
+      },
+      {
+        sel: '#scene',
+        title: 'The workbench',
+        body: 'Drag parts to move them, press R to rotate, H (or Shift+H) to flip, and drag from one pin to another to wire them.',
+      },
+      {
+        sel: '#runBtn',
+        title: 'Run your sketch',
+        body: 'Press Run (or Ctrl+Enter) to compile and simulate your Arduino code.',
+      },
+      {
+        sel: '#panel-code',
+        title: 'Edit the code',
+        body: 'Change the sketch here. Errors are marked right on the line that failed.',
+      },
+      {
+        sel: '.tabs',
+        title: 'Panels',
+        body: 'Switch between Code, Serial, and Properties. Open Settings any time with Ctrl+comma.',
+      },
     ],
 
     startTour() {
@@ -4783,15 +4955,39 @@ void loop() {
       const add = (group, label, hint, icon, run) =>
         cmds.push({ group: T(group), label: T(label), hint: hint ? T(hint) : hint, icon, run });
 
-      add('Run', this.running ? 'Stop' : 'Run sketch', 'Ctrl+Enter', this.running ? 'stop' : 'play', () => this.toggleRun());
+      add('Run', this.running ? 'Stop' : 'Run sketch', 'Ctrl+Enter', this.running ? 'stop' : 'play', () =>
+        this.toggleRun()
+      );
       add('Run', 'Open settings', 'Ctrl+,', 'settings', () => this.openSettings());
       add('View', 'Fit canvas to view', '', 'zoom', () => this.canvas && this.canvas.fit());
-      add('View', this.paletteHidden ? 'Show parts palette' : 'Hide parts palette', 'Ctrl+B', 'layout', () => this.setPaletteHidden(!this.paletteHidden));
-      add('View', this.sideHidden ? 'Show side panel' : 'Hide side panel', 'Ctrl+J', 'layout', () => this.setSideHidden(!this.sideHidden));
+      add('View', this.paletteHidden ? 'Show parts palette' : 'Hide parts palette', 'Ctrl+B', 'layout', () =>
+        this.setPaletteHidden(!this.paletteHidden)
+      );
+      add('View', this.sideHidden ? 'Show side panel' : 'Hide side panel', 'Ctrl+J', 'layout', () =>
+        this.setSideHidden(!this.sideHidden)
+      );
       add('Edit', 'Rotate selection 90°', 'R', 'rotate', () => this.canvas && this.canvas.rotateSelection());
-      add('Edit', 'Flip selection horizontally', 'H', 'flip', () => this.canvas && this.canvas.flipSelection('x'));
-      add('Edit', 'Flip selection vertically', 'Shift+H', 'flip', () => this.canvas && this.canvas.flipSelection('y'));
-      add('Edit', 'Reset part orientation', '', 'rotate', () => this.canvas && this.canvas.resetOrientation());
+      add(
+        'Edit',
+        'Flip selection horizontally',
+        'H',
+        'flip',
+        () => this.canvas && this.canvas.flipSelection('x')
+      );
+      add(
+        'Edit',
+        'Flip selection vertically',
+        'Shift+H',
+        'flip',
+        () => this.canvas && this.canvas.flipSelection('y')
+      );
+      add(
+        'Edit',
+        'Reset part orientation',
+        '',
+        'rotate',
+        () => this.canvas && this.canvas.resetOrientation()
+      );
       add('View', 'Focus canvas layout', 'Ctrl+Shift+F', 'layout', () => this.applyLayout('focus'));
       add('View', 'Build layout', '', 'layout', () => this.applyLayout('build'));
       add('View', 'Code layout', '', 'layout', () => this.applyLayout('code'));
@@ -4905,9 +5101,7 @@ void loop() {
     },
 
     highlightCommand(index) {
-      const items = this.els.commandList
-        ? this.els.commandList.querySelectorAll('.command-item')
-        : [];
+      const items = this.els.commandList ? this.els.commandList.querySelectorAll('.command-item') : [];
       if (!items.length) return;
       const n = items.length;
       const i = ((index % n) + n) % n;
@@ -4998,7 +5192,8 @@ void loop() {
       this.schematicMode = defaults.schematic;
       this.audio.setMuted(this.muted);
       if (this.els.speedSelect) this.els.speedSelect.value = String(this.speed);
-      if (this.els.muteLabel) this.els.muteLabel.textContent = T(this.muted ? 'Unmute buzzer' : 'Mute buzzer');
+      if (this.els.muteLabel)
+        this.els.muteLabel.textContent = T(this.muted ? 'Unmute buzzer' : 'Mute buzzer');
       if (this.els.muteWave) this.els.muteWave.style.display = this.muted ? 'none' : '';
       this.applyDensity(defaults.density);
       this.applyTheme(defaults.theme);
@@ -5058,7 +5253,11 @@ void loop() {
     },
 
     applyDensity(density) {
-      const value = asEnum(density != null ? density : (this.settings && this.settings.density), DENSITY_VALUES, 'comfortable');
+      const value = asEnum(
+        density != null ? density : this.settings && this.settings.density,
+        DENSITY_VALUES,
+        'comfortable'
+      );
       if (this.settings) this.settings.density = value;
       if (typeof document === 'undefined' || !document.documentElement) return;
       document.documentElement.setAttribute('data-density', value);
@@ -5124,7 +5323,9 @@ void loop() {
       const els = this.els || {};
       if (els.board3dFatal) els.board3dFatal.hidden = false;
       if (els.board3dFatalMsg) {
-        els.board3dFatalMsg.textContent = T('WebGL is not available in this window: {msg}', { msg: msg || '' });
+        els.board3dFatalMsg.textContent = T('WebGL is not available in this window: {msg}', {
+          msg: msg || '',
+        });
       }
     },
 
@@ -5249,7 +5450,11 @@ void loop() {
     },
 
     applyTheme(theme) {
-      const mode = asEnum(theme != null ? theme : (this.settings && this.settings.theme), THEME_VALUES, 'system');
+      const mode = asEnum(
+        theme != null ? theme : this.settings && this.settings.theme,
+        THEME_VALUES,
+        'system'
+      );
       if (this.settings) this.settings.theme = mode;
       const resolved = resolveTheme(mode, this.systemPrefersDark());
       if (typeof document !== 'undefined' && document.documentElement) {
@@ -5294,7 +5499,7 @@ void loop() {
     /* Independent editor theme (T3.5): `auto` follows the resolved app theme. */
     resolveEditorTheme(editorTheme) {
       const mode = asEnum(
-        editorTheme != null ? editorTheme : (this.settings && this.settings.editorTheme),
+        editorTheme != null ? editorTheme : this.settings && this.settings.editorTheme,
         EDITOR_THEME_VALUES,
         'auto'
       );
@@ -5305,7 +5510,7 @@ void loop() {
 
     applyEditorTheme(editorTheme) {
       const mode = asEnum(
-        editorTheme != null ? editorTheme : (this.settings && this.settings.editorTheme),
+        editorTheme != null ? editorTheme : this.settings && this.settings.editorTheme,
         EDITOR_THEME_VALUES,
         'auto'
       );
@@ -5397,7 +5602,8 @@ void loop() {
       if (els.muteLabel) els.muteLabel.textContent = T(this.muted ? 'Unmute buzzer' : 'Mute buzzer');
       if (els.runLabel) els.runLabel.textContent = T(this.running ? 'Stop' : 'Run');
       if (els.saveState && !this.dirty) els.saveState.textContent = T('Saved');
-      if (els.schematicLabel) els.schematicLabel.textContent = T(this.schematicMode ? 'Breadboard' : 'Schematic');
+      if (els.schematicLabel)
+        els.schematicLabel.textContent = T(this.schematicMode ? 'Breadboard' : 'Schematic');
       this.syncThemeControls();
       if (els.paletteList) this.buildPalette(els.partsSearch ? els.partsSearch.value : '');
       if (els.exampleGrid) this.buildExamples();
@@ -5501,7 +5707,12 @@ void loop() {
     /* Default speed for the next run; the topbar selector stays the live
        control while the simulation is running. */
     applySpeed(speed) {
-      const value = asNum(speed != null ? speed : this.settings && this.settings.speed, 1, SPEED_MIN, SPEED_MAX);
+      const value = asNum(
+        speed != null ? speed : this.settings && this.settings.speed,
+        1,
+        SPEED_MIN,
+        SPEED_MAX
+      );
       if (this.settings) this.settings.speed = value;
       this.speed = value;
       if (this.els && this.els.speedSelect) this.els.speedSelect.value = String(value);
@@ -5600,7 +5811,10 @@ void loop() {
     },
 
     applyAutosaveDelay(ms) {
-      const value = Math.round(asNum(ms != null ? ms : this.settings && this.settings.autosaveDelay, 700, 300, 3000) / 100) * 100;
+      const value =
+        Math.round(
+          asNum(ms != null ? ms : this.settings && this.settings.autosaveDelay, 700, 300, 3000) / 100
+        ) * 100;
       if (this.settings) this.settings.autosaveDelay = value;
       this._saveDebounced = null;
       return value;
@@ -5723,7 +5937,8 @@ void loop() {
       on(els.setPaletteWidth, 'input', () => {
         const w = Number(els.setPaletteWidth.value);
         this.paletteWidth = clampPanelWidth('palette', w);
-        if (els.setPaletteWidthOut) els.setPaletteWidthOut.textContent = Math.round(this.paletteWidth) + ' px';
+        if (els.setPaletteWidthOut)
+          els.setPaletteWidthOut.textContent = Math.round(this.paletteWidth) + ' px';
         this.applyPanelWidths();
       });
       on(els.setPaletteWidth, 'change', () => {
@@ -5755,7 +5970,7 @@ void loop() {
       on(els.setImportFile, 'change', () => this.handleSettingsFile(els.setImportFile));
     },
 
-    /* Panels section: restore default widths, visibility, and layout (T5.2e). */    resetLayout() {
+    /* Panels section: restore default widths, visibility, and layout (T5.2e). */ resetLayout() {
       this.paletteWidth = PANEL_LIMITS.palette.def;
       this.sideWidth = PANEL_LIMITS.side.def;
       this.paletteHidden = false;
@@ -5847,7 +6062,8 @@ void loop() {
       this.schematicMode = d.schematic;
       this.audio.setMuted(this.muted);
       if (this.els.speedSelect) this.els.speedSelect.value = String(this.speed);
-      if (this.els.muteLabel) this.els.muteLabel.textContent = T(this.muted ? 'Unmute buzzer' : 'Mute buzzer');
+      if (this.els.muteLabel)
+        this.els.muteLabel.textContent = T(this.muted ? 'Unmute buzzer' : 'Mute buzzer');
       if (this.els.muteWave) this.els.muteWave.style.display = this.muted ? 'none' : '';
       this.applyDensity(d.density);
       this.applyTheme(d.theme);
@@ -5896,7 +6112,8 @@ void loop() {
       }
     },
 
-    bindThemeMedia(mode) {      const mqFn = typeof matchMedia === 'function' ? matchMedia : global.matchMedia;
+    bindThemeMedia(mode) {
+      const mqFn = typeof matchMedia === 'function' ? matchMedia : global.matchMedia;
       if (typeof mqFn !== 'function') return;
       let mq;
       try {
@@ -5926,8 +6143,10 @@ void loop() {
       }
       if (this.els.showPaletteBtn) this.els.showPaletteBtn.style.display = this.paletteHidden ? '' : 'none';
       if (this.els.showSideBtn) this.els.showSideBtn.style.display = this.sideHidden ? '' : 'none';
-      if (this.els.paletteToggle) this.els.paletteToggle.setAttribute('aria-expanded', this.paletteHidden ? 'false' : 'true');
-      if (this.els.sideToggle) this.els.sideToggle.setAttribute('aria-expanded', this.sideHidden ? 'false' : 'true');
+      if (this.els.paletteToggle)
+        this.els.paletteToggle.setAttribute('aria-expanded', this.paletteHidden ? 'false' : 'true');
+      if (this.els.sideToggle)
+        this.els.sideToggle.setAttribute('aria-expanded', this.sideHidden ? 'false' : 'true');
     },
 
     /* ------------------------------------------------------- layout presets (T4.3) */
@@ -5964,9 +6183,7 @@ void loop() {
       const ws = this.els.workspace;
       if (!lim) return 0;
       if (!ws) return lim.def;
-      const raw = getComputedStyle(ws).getPropertyValue(
-        which === 'palette' ? '--palette-w' : '--side-w'
-      );
+      const raw = getComputedStyle(ws).getPropertyValue(which === 'palette' ? '--palette-w' : '--side-w');
       const v = parseFloat(raw);
       return isFinite(v) ? v : lim.def;
     },
@@ -6265,8 +6482,7 @@ void loop() {
       if (!this.canvas) return;
       const moved = this.canvas.tidy();
       if (moved) {
-        const msg =
-          moved === 1 ? T('Tidied {n} part.', { n: moved }) : T('Tidied {n} parts.', { n: moved });
+        const msg = moved === 1 ? T('Tidied {n} part.', { n: moved }) : T('Tidied {n} parts.', { n: moved });
         this.toast(msg, 'ok');
       } else {
         this.toast('Everything is already neat.');
@@ -6433,7 +6649,9 @@ void loop() {
         ? this.els.serialViewToggle.querySelectorAll('[data-serial-view]')
         : [];
       for (let i = 0; i < toggles.length; i++) {
-        toggles[i].addEventListener('click', () => this.setSerialView(toggles[i].getAttribute('data-serial-view')));
+        toggles[i].addEventListener('click', () =>
+          this.setSerialView(toggles[i].getAttribute('data-serial-view'))
+        );
       }
       if (this.els.plotPauseBtn) {
         this.els.plotPauseBtn.addEventListener('click', () => {
@@ -6540,7 +6758,11 @@ void loop() {
       if (e.key === 'Tab' && this.trapDrawerFocus(e)) return;
       const el = document.activeElement;
       const typing =
-        el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+        el &&
+        (el.tagName === 'INPUT' ||
+          el.tagName === 'TEXTAREA' ||
+          el.tagName === 'SELECT' ||
+          el.isContentEditable);
       if (typing) return;
       const mod = e.ctrlKey || e.metaKey;
       const key = String(e.key || '').toLowerCase();
@@ -6658,4 +6880,3 @@ void loop() {
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-

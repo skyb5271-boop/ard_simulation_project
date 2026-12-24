@@ -18,17 +18,17 @@ Everything is a classic `<script>` loaded from `index.html`, so it works from
 
 The same app also ships as a native desktop program wrapped in Electron:
 
-| File | What it is |
-| --- | --- |
-| `release/CircuitLab-1.1.2-x64-portable.exe` | Single 64-bit portable executable — double-click to run, no install (Windows 10/11). |
-| `release/CircuitLab-1.1.2-x64-setup.exe` | 64-bit installer with Start Menu / desktop shortcuts (Windows 10/11). |
-| `release/CircuitLab-1.1.2-ia32-portable.exe` | Single 32-bit (x86) portable executable for Windows 10/11. |
-| `release/CircuitLab-1.1.2-ia32-setup.exe` | 32-bit (x86) installer for Windows 10/11. |
-| `release/win-unpacked/CircuitLab.exe` | Unpacked 64-bit folder build (runs without installing). |
-| `release-win7-8/CircuitLab-1.1.2-win7-8-portable.exe` | Portable build for **Windows 7 SP1 / 8 / 8.1** (Electron 22, Chromium 108), contains x64 + x86. |
-| `release-win7-8/CircuitLab-1.1.2-win7-8-setup.exe` | Installer for Windows 7 SP1 / 8 / 8.1, contains x64 + x86. |
-| `release-win7-8/CircuitLab-1.1.2-win7-8-x64-portable.exe` | Per-architecture 64-bit Win 7/8 builds. |
-| `release-win7-8/CircuitLab-1.1.2-win7-8-ia32-portable.exe` | Per-architecture 32-bit (x86) Win 7/8 builds. |
+| File                                                       | What it is                                                                                      |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `release/CircuitLab-1.1.2-x64-portable.exe`                | Single 64-bit portable executable — double-click to run, no install (Windows 10/11).            |
+| `release/CircuitLab-1.1.2-x64-setup.exe`                   | 64-bit installer with Start Menu / desktop shortcuts (Windows 10/11).                           |
+| `release/CircuitLab-1.1.2-ia32-portable.exe`               | Single 32-bit (x86) portable executable for Windows 10/11.                                      |
+| `release/CircuitLab-1.1.2-ia32-setup.exe`                  | 32-bit (x86) installer for Windows 10/11.                                                       |
+| `release/win-unpacked/CircuitLab.exe`                      | Unpacked 64-bit folder build (runs without installing).                                         |
+| `release-win7-8/CircuitLab-1.1.2-win7-8-portable.exe`      | Portable build for **Windows 7 SP1 / 8 / 8.1** (Electron 22, Chromium 108), contains x64 + x86. |
+| `release-win7-8/CircuitLab-1.1.2-win7-8-setup.exe`         | Installer for Windows 7 SP1 / 8 / 8.1, contains x64 + x86.                                      |
+| `release-win7-8/CircuitLab-1.1.2-win7-8-x64-portable.exe`  | Per-architecture 64-bit Win 7/8 builds.                                                         |
+| `release-win7-8/CircuitLab-1.1.2-win7-8-ia32-portable.exe` | Per-architecture 32-bit (x86) Win 7/8 builds.                                                   |
 
 The Windows 7/8 builds live in `release-win7-8/` and are produced by
 `npm run desktop:build-win7`. They use the same app inside an Electron 22 shell —
@@ -99,16 +99,16 @@ an example runs, serial output appears, rename works and the project persists.
 
 ### Keyboard
 
-| Key | Action |
-| --- | --- |
-| `Ctrl+Enter` | Run / stop |
-| `Ctrl+K` / `Ctrl+,` | Command palette / Settings |
+| Key                            | Action                                  |
+| ------------------------------ | --------------------------------------- |
+| `Ctrl+Enter`                   | Run / stop                              |
+| `Ctrl+K` / `Ctrl+,`            | Command palette / Settings              |
 | `Ctrl+A` / `Ctrl+C` / `Ctrl+V` | Select all / copy / paste the selection |
-| `Ctrl+Z` / `Ctrl+Shift+Z` | Undo / redo |
-| `Delete` | Delete selection |
-| `R` | Rotate selection |
-| `Space` + drag | Pan the canvas |
-| Wheel | Zoom |
+| `Ctrl+Z` / `Ctrl+Shift+Z`      | Undo / redo                             |
+| `Delete`                       | Delete selection                        |
+| `R`                            | Rotate selection                        |
+| `Space` + drag                 | Pan the canvas                          |
+| Wheel                          | Zoom                                    |
 
 ## Supported parts
 

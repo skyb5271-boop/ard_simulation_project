@@ -215,10 +215,11 @@
     for (let k = 1; k <= 24; k++) {
       term = matMul(term, B, n);
       let max = 0;
-      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-        term[i][j] /= k;
-        max = Math.max(max, Math.abs(term[i][j]));
-      }
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          term[i][j] /= k;
+          max = Math.max(max, Math.abs(term[i][j]));
+        }
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) result[i][j] += term[i][j];
       if (max < 1e-16) break;
     }
@@ -285,11 +286,7 @@
          driven by the sketch, so the pin nets of all of them have to be
          stamped. `board` remains the first one for reads and fault reporting. */
       this.boards =
-        this.nets.boards && this.nets.boards.length
-          ? this.nets.boards
-          : this.board
-            ? [this.board]
-            : [];
+        this.nets.boards && this.nets.boards.length ? this.nets.boards : this.board ? [this.board] : [];
       this.lastTrig = {};
       this.pruneDamage();
       this._levels = null;
@@ -368,7 +365,11 @@
     /* What makes a part "this physical component" for the purpose of damage. */
     partSignature(part) {
       const props = (part && part.props) || {};
-      return [part && part.type, props.color != null ? props.color : '', props.value != null ? props.value : ''].join('|');
+      return [
+        part && part.type,
+        props.color != null ? props.color : '',
+        props.value != null ? props.value : '',
+      ].join('|');
     }
 
     /* Record that a part has been destroyed. All burn bookkeeping goes through
@@ -540,9 +541,7 @@
       if (!groups.length) return;
 
       const hasNonlinear = this.project.parts.some(
-        (p) =>
-          (p.type === 'led' || p.type === 'rgb-led' || p.type === 'seven-segment') &&
-          !this.burned[p.id]
+        (p) => (p.type === 'led' || p.type === 'rgb-led' || p.type === 'seven-segment') && !this.burned[p.id]
       );
 
       /* One independent (grouped) capacitor: keep the exact exponential
@@ -630,9 +629,7 @@
           const out = [];
           for (const grp of groups) {
             const m0 = grp.members[0];
-            const idx = sol.sources.findIndex(
-              (s) => s.tag === 'capacitor' && s.partId === m0.cap.id
-            );
+            const idx = sol.sources.findIndex((s) => s.tag === 'capacitor' && s.partId === m0.cap.id);
             if (idx < 0) return null;
             const irep = Number(sol.sourceCurrents[idx]) || 0;
             out.push(m0.sign * irep);
@@ -841,9 +838,7 @@
             const out = [];
             for (const grp of groups) {
               const m0 = grp.members[0];
-              const idx = sol.sources.findIndex(
-                (s) => s.tag === 'capacitor' && s.partId === m0.cap.id
-              );
+              const idx = sol.sources.findIndex((s) => s.tag === 'capacitor' && s.partId === m0.cap.id);
               if (idx < 0) return null;
               out.push(m0.sign * (Number(sol.sourceCurrents[idx]) || 0));
             }
@@ -1372,7 +1367,9 @@
       return limiters.some((r) => {
         const adj = edgesOf(r.id);
         /* Without this limiter the LED can no longer be supplied AND returned. */
-        return !(reachesDriven(aNet, adj) && reachesDriven(cNet, adj)) && this.resistorTouchesLoop(r, aNet, cNet);
+        return (
+          !(reachesDriven(aNet, adj) && reachesDriven(cNet, adj)) && this.resistorTouchesLoop(r, aNet, cNet)
+        );
       });
     }
 
@@ -1536,7 +1533,10 @@
           return n && reach.has(n.id);
         });
         if (!feedPins.length) return;
-        const series = this.seriesResistance(part, feedPins.map((p) => p.id));
+        const series = this.seriesResistance(
+          part,
+          feedPins.map((p) => p.id)
+        );
         if (part.type === 'led' || part.type === 'rgb-led') {
           const colorName = part.type === 'led' ? (part.props && part.props.color) || 'red' : 'white';
           const spec = AC.ledSpec ? AC.ledSpec(colorName) : { vf: 1.8 };
@@ -1759,7 +1759,10 @@
            lines all match the pins passed to its constructor. */
         const want = ['RS', 'E', 'D4', 'D5', 'D6', 'D7'].map((line, i) => this.pinNet(this.pinName(pins[i])));
         if (want.some((n) => !n)) return null;
-        target = list.find((p) => want.every((net, i) => this.nets.netOf(p.id, ['RS', 'E', 'D4', 'D5', 'D6', 'D7'][i]) === net)) || null;
+        target =
+          list.find((p) =>
+            want.every((net, i) => this.nets.netOf(p.id, ['RS', 'E', 'D4', 'D5', 'D6', 'D7'][i]) === net)
+          ) || null;
         if (!target) return null;
       } else {
         target = list[0];
@@ -1869,7 +1872,13 @@
         const pair = a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id;
         if (sourcePairs.has(pair)) return null;
         sourcePairs.add(pair);
-        const src = { a: netIndex.get(a.id), b: netIndex.get(b.id), v, tag: tag || '', partId: partId || null };
+        const src = {
+          a: netIndex.get(a.id),
+          b: netIndex.get(b.id),
+          v,
+          tag: tag || '',
+          partId: partId || null,
+        };
         sources.push(src);
         return src;
       };
@@ -1963,13 +1972,13 @@
       };
 
       /* External supplies take priority over the board's own rails.
-         *
-         * An ohmmeter does not remove the supply, it DEACTIVATES it: the ideal
-         * EMF is replaced by a short while the supply's internal resistance
-         * stays in the loop (the standard "zero the sources" rule). Deleting the
-         * supply instead -- leaving an open circuit where a battery was --
-         * gave a different resistance from the same loop with the battery
-         * replaced by a wire, so `shortSources` stamps 0 V sources. */
+       *
+       * An ohmmeter does not remove the supply, it DEACTIVATES it: the ideal
+       * EMF is replaced by a short while the supply's internal resistance
+       * stays in the loop (the standard "zero the sources" rule). Deleting the
+       * supply instead -- leaving an open circuit where a battery was --
+       * gave a different resistance from the same loop with the battery
+       * replaced by a wire, so `shortSources` stamps 0 V sources. */
       const driven = new Set();
       const shortSources = !!opts.shortSources;
       if (opts.includeSources !== false || shortSources) {
@@ -2060,7 +2069,8 @@
           const end1 = this.nets.netOf(part.id, '1');
           const wiper = this.nets.netOf(part.id, '2');
           const end3 = this.nets.netOf(part.id, '3');
-          const pos = AC.clamp(Number(part.props && part.props.value != null ? part.props.value : 50), 0, 100) / 100;
+          const pos =
+            AC.clamp(Number(part.props && part.props.value != null ? part.props.value : 50), 0, 100) / 100;
           /* A true endpoint is a 0 ohm connection, not 1 ohm: use a tiny
              numerical short so the wiper really reaches the end terminal
              while keeping the nodal matrix well conditioned. */
@@ -2071,7 +2081,11 @@
         } else if (part.type === 'photoresistor') {
           const a = this.nets.netOf(part.id, '1');
           const b = this.nets.netOf(part.id, '2');
-          const light = AC.clamp(Number(part.props && part.props.light != null ? part.props.light : 60), 0, 100);
+          const light = AC.clamp(
+            Number(part.props && part.props.light != null ? part.props.light : 60),
+            0,
+            100
+          );
           addResistor(a, b, Math.pow(10, 6 - 3 * (light / 100)));
         } else if (part.type === 'ultrasonic') {
           /* The sensor is a real load on its supply: about 15 mA at 5 V, which
@@ -2122,7 +2136,8 @@
             this.nets.netOf(part.id, 'com') ||
             this.nets.netOf(part.id, 'com2');
           if (com) {
-            const comLevel = this.netLevel(part, 'com') >= 0 ? this.netLevel(part, 'com') : this.netLevel(part, 'com2');
+            const comLevel =
+              this.netLevel(part, 'com') >= 0 ? this.netLevel(part, 'com') : this.netLevel(part, 'com2');
             const commonAnode = comLevel > 127;
             const spec = (AC.ledSpec && AC.ledSpec('red')) || { vf: 1.8 };
             ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'dp'].forEach((segPin) => {
@@ -2573,7 +2588,16 @@
         }
         return null;
       };
-      return { nodeVoltage, sourceCurrents, sources, testSource, testSourceExternalCurrent, diodeCurrents, diodes, diodeCurrentOf };
+      return {
+        nodeVoltage,
+        sourceCurrents,
+        sources,
+        testSource,
+        testSourceExternalCurrent,
+        diodeCurrents,
+        diodes,
+        diodeCurrentOf,
+      };
     }
 
     /* ---------------- steady-state AC phasor solve ----------------
@@ -2599,7 +2623,9 @@
       const freq =
         requestedFreq != null
           ? requestedFreq
-          : Number(acParts[0].props && acParts[0].props.frequency != null ? acParts[0].props.frequency : 50) || 50;
+          : Number(
+              acParts[0].props && acParts[0].props.frequency != null ? acParts[0].props.frequency : 50
+            ) || 50;
       const omega = 2 * Math.PI * freq;
 
       const comNet = opts.com || null;
@@ -2627,7 +2653,10 @@
         const pair = ia < ib ? ia + '|' + ib : ib + '|' + ia;
         if (sourcePairs.has(pair)) return null;
         sourcePairs.add(pair);
-        const src = Object.assign({ a: ia, b: ib, re: Number(re) || 0, im: Number(im) || 0, tag: tag || '', partId: partId || null }, meta || {});
+        const src = Object.assign(
+          { a: ia, b: ib, re: Number(re) || 0, im: Number(im) || 0, tag: tag || '', partId: partId || null },
+          meta || {}
+        );
         sources.push(src);
         return src;
       };
@@ -2643,7 +2672,8 @@
           const pos = this.nets.netOf(part.id, '+');
           const neg = this.nets.netOf(part.id, '-');
           if (!pos || !neg || pos === neg) return;
-          const ia = netIndex.get(pos.id), ib = netIndex.get(neg.id);
+          const ia = netIndex.get(pos.id),
+            ib = netIndex.get(neg.id);
           const mid = netList.length + extraNodes++;
           addResIdx(ia, mid, 1 / Math.max(1e-6, AC.batteryResistance(part)), 0);
           addVSourceIdx(mid, ib, 0, 0, 'battery', part.id);
@@ -2690,24 +2720,37 @@
           const end1 = this.nets.netOf(part.id, '1');
           const wiper = this.nets.netOf(part.id, '2');
           const end3 = this.nets.netOf(part.id, '3');
-          const pos = AC.clamp(Number(part.props && part.props.value != null ? part.props.value : 50), 0, 100) / 100;
+          const pos =
+            AC.clamp(Number(part.props && part.props.value != null ? part.props.value : 50), 0, 100) / 100;
           const rTop = 10000 * pos;
           const rBot = 10000 * (1 - pos);
           addRes(end1, wiper, 1 / (rTop > 0 ? rTop : 1e-6), 0);
           addRes(wiper, end3, 1 / (rBot > 0 ? rBot : 1e-6), 0);
         } else if (part.type === 'photoresistor') {
-          const light = AC.clamp(Number(part.props && part.props.light != null ? part.props.light : 60), 0, 100);
-          addRes(this.nets.netOf(part.id, '1'), this.nets.netOf(part.id, '2'), 1 / Math.pow(10, 6 - 3 * (light / 100)), 0);
+          const light = AC.clamp(
+            Number(part.props && part.props.light != null ? part.props.light : 60),
+            0,
+            100
+          );
+          addRes(
+            this.nets.netOf(part.id, '1'),
+            this.nets.netOf(part.id, '2'),
+            1 / Math.pow(10, 6 - 3 * (light / 100)),
+            0
+          );
         } else if (part.type === 'ultrasonic') {
-          if (!this.burned[part.id]) addRes(this.nets.netOf(part.id, 'VCC'), this.nets.netOf(part.id, 'GND'), 1 / 333, 0);
+          if (!this.burned[part.id])
+            addRes(this.nets.netOf(part.id, 'VCC'), this.nets.netOf(part.id, 'GND'), 1 / 333, 0);
         } else if (part.type === 'servo') {
-          if (!this.burned[part.id]) addRes(this.nets.netOf(part.id, 'V'), this.nets.netOf(part.id, 'G'), 0.15 / 5, 0);
+          if (!this.burned[part.id])
+            addRes(this.nets.netOf(part.id, 'V'), this.nets.netOf(part.id, 'G'), 0.15 / 5, 0);
         } else if (part.type === 'lcd') {
           addRes(this.nets.netOf(part.id, 'VDD'), this.nets.netOf(part.id, 'VSS'), 0.002 / 5, 0);
         } else if (part.type === 'buzzer') {
           addRes(this.nets.netOf(part.id, '1'), this.nets.netOf(part.id, '2'), 0.03 / 5, 0);
         } else if (part.type === 'tmp36') {
-          if (!this.burned[part.id]) addRes(this.nets.netOf(part.id, 'VCC'), this.nets.netOf(part.id, 'GND'), 0.00005 / 5, 0);
+          if (!this.burned[part.id])
+            addRes(this.nets.netOf(part.id, 'VCC'), this.nets.netOf(part.id, 'GND'), 0.00005 / 5, 0);
         } else if (part.type === 'capacitor') {
           const farads = Math.max(1e-12, Number(part.props && part.props.value) * 1e-6);
           /* Admittance Y = j*w*C. */
@@ -2749,11 +2792,14 @@
         }
       };
       resistors.forEach((r) => {
-        const ia = varOf[r.a], ib = varOf[r.b];
+        const ia = varOf[r.a],
+          ib = varOf[r.b];
         stampY(ia, ib, cMake(r.re, r.im));
       });
       sources.forEach((s, k) => {
-        const ia = varOf[s.a], ib = varOf[s.b], row = rowOf[k];
+        const ia = varOf[s.a],
+          ib = varOf[s.b],
+          row = rowOf[k];
         if (ia >= 0) {
           A[ia][row] = cAdd(A[ia][row], cMake(1, 0));
           A[row][ia] = cAdd(A[row][ia], cMake(1, 0));
@@ -2787,7 +2833,8 @@
      * Samples one cycle through the DC solver with the AC source at each
      * instantaneous phase and returns the true RMS magnitude. */
     acWaveformMeter(part, mode, opts) {
-      const com = opts.com, probe = opts.probe;
+      const com = opts.com,
+        probe = opts.probe;
       const key =
         this.circuitSignature() +
         '|' +
@@ -2803,9 +2850,7 @@
       const acParts = this.project.parts.filter((p) => p.type === 'ac-source');
       const freqs = Array.from(
         new Set(
-          acParts.map(
-            (p) => Number(p.props && p.props.frequency != null ? p.props.frequency : 50) || 50
-          )
+          acParts.map((p) => Number(p.props && p.props.frequency != null ? p.props.frequency : 50) || 50)
         )
       );
       const multiFreq = freqs.length > 1;
@@ -2892,9 +2937,7 @@
       const acParts = this.project.parts.filter((p) => p.type === 'ac-source');
       const freqs = Array.from(
         new Set(
-          acParts.map(
-            (p) => Number(p.props && p.props.frequency != null ? p.props.frequency : 50) || 50
-          )
+          acParts.map((p) => Number(p.props && p.props.frequency != null ? p.props.frequency : 50) || 50)
         )
       );
       let sumSq = 0;
@@ -2970,11 +3013,7 @@
           /* An ammeter is a 1 mOhm shunt: a real passive connection. Only a
              high-impedance voltmeter/ohmmeter is excluded when asking whether
              the meter under test is the sole bridge in its loop. */
-          if (
-            excludeMeters &&
-            part.type === 'multimeter' &&
-            !(part.props && part.props.mode === 'current')
-          )
+          if (excludeMeters && part.type === 'multimeter' && !(part.props && part.props.mode === 'current'))
             continue;
           const def = AC.catalog[part.type];
           if (!def || !def.pins) continue;
@@ -3024,7 +3063,8 @@
           (n) =>
             n !== com &&
             n !== probe &&
-            n.terminals.filter((t) => t.partId !== part.id && this.partTypeOf(t.partId) !== 'breadboard').length === 1
+            n.terminals.filter((t) => t.partId !== part.id && this.partTypeOf(t.partId) !== 'breadboard')
+              .length === 1
         );
         if (dangling[0] === dangling[1]) continue; // both free = not wired at all; neither = closed
         const live = dangling[0] ? nets[1] : nets[0];
@@ -3047,9 +3087,7 @@
     reachableThroughCells(from, to) {
       if (!from || !to) return false;
       if (from === to) return true;
-      const cells = this.project.parts.filter(
-        (p) => p.type === 'battery-9v' || p.type === 'ac-source'
-      );
+      const cells = this.project.parts.filter((p) => p.type === 'battery-9v' || p.type === 'ac-source');
       const seen = new Set([from.id]);
       const stack = [from];
       while (stack.length) {
@@ -3222,7 +3260,15 @@
       const mode = props.mode === 'current' || props.mode === 'resistance' ? props.mode : 'voltage';
       const com = this.nets.netOf(part.id, 'COM');
       const probe = this.nets.netOf(part.id, 'PROBE');
-      const out = { mode, value: null, display: '---', unit: '', overload: false, warning: '', connected: false };
+      const out = {
+        mode,
+        value: null,
+        display: '---',
+        unit: '',
+        overload: false,
+        warning: '',
+        connected: false,
+      };
       const wired = (net) => !!(net && net.terminals.length > 1);
       if (!wired(com) || !wired(probe)) {
         out.warning = 'Connect both leads — black in COM, red in VΩA.';
@@ -3489,9 +3535,7 @@
         !!solvedCurrents &&
         (this.project.parts.some((p) => p.type === 'battery-9v' || p.type === 'ac-source') ||
           Object.keys(this.outputs || {}).some((pinId) => (this.outputs[pinId] || 0) > 0) ||
-          Object.keys(this.modes || {}).some(
-            (pinId) => this.modes[pinId] === MODE_PULLUP
-          ));
+          Object.keys(this.modes || {}).some((pinId) => this.modes[pinId] === MODE_PULLUP));
       const lvl = (part, pinId) => {
         const net = this.nets.netOf(part.id, pinId);
         if (!net) return -1;
@@ -3593,7 +3637,20 @@
            dangling reported "burned out — 72 mA" while carrying 7 nA. */
         const cNet = this.nets.netOf(part.id, cathodePin);
         const returnPath = this.netReachesSupply(cNet, part.id);
-        return { connected, aLevel, cLevel, diff, vPeak, duty, resistance, iRef, current, stress, returnPath, trusted: solvedTrusted };
+        return {
+          connected,
+          aLevel,
+          cLevel,
+          diff,
+          vPeak,
+          duty,
+          resistance,
+          iRef,
+          current,
+          stress,
+          returnPath,
+          trusted: solvedTrusted,
+        };
       };
       const diodeBrightness = (current, iRef, color) => {
         /* Visual brightness of an LED, anchored to the physics of how it is used.
@@ -3677,7 +3734,10 @@
             const drive = diodeDrive(part, 'A', 'C', color.vf);
             const wasBurned = !!this.burned[part.id];
             const protectedLeg =
-              viaResistor(part, 'A') || viaResistor(part, 'C') || drive.resistance > 0 || this.resistorInSeries(part);
+              viaResistor(part, 'A') ||
+              viaResistor(part, 'C') ||
+              drive.resistance > 0 ||
+              this.resistorInSeries(part);
             const maxCurrent = (color.maxCurrent || 50) / 1000;
             /* The rating is a continuous maximum, so sitting exactly on it is
                legal. A tenth of a percent of slack absorbs the float noise in
@@ -3759,10 +3819,14 @@
               st.burnCurrent = this.burned[part.id].stressA || 0;
               st.burnOvercurrent = !!this.burned[part.id].overcurrent;
               st.warning = this.burned[part.id].overcurrent
-                ? 'LED burned out — ' + mA + ' mA exceeds its ' + (color.maxCurrent || 50) +
+                ? 'LED burned out — ' +
+                  mA +
+                  ' mA exceeds its ' +
+                  (color.maxCurrent || 50) +
                   ' mA limit. Use a larger series resistor.'
                 : 'LED burned out — add a series resistor to limit the current.';
-            } else if (drive.connected && drive.cLevel > drive.aLevel + 30) st.warning = 'LED is backwards (anode must be on the + side).';
+            } else if (drive.connected && drive.cLevel > drive.aLevel + 30)
+              st.warning = 'LED is backwards (anode must be on the + side).';
             else if (st.led > 0.05 && !protectedLeg) {
               st.warning = 'No series resistor — add one to protect the LED.';
             }
@@ -3779,15 +3843,15 @@
               const pinId = map[k];
               const color = spec[k];
               const drive = diodeDrive(part, pinId, 'C', color.vf);
-              const protectedLeg =
-                viaResistor(part, pinId) || viaResistor(part, 'C') || drive.resistance > 0;
+              const protectedLeg = viaResistor(part, pinId) || viaResistor(part, 'C') || drive.resistance > 0;
               const maxCurrent = (color.maxCurrent || 30) / 1000;
               const driven = drive.connected && drive.duty > 0.02 && drive.vPeak > color.vf + 0.4;
               if (driven) {
                 if (!protectedLeg) over = true;
                 else if (drive.stress > maxCurrent * 1.001) {
                   overCurrent = true;
-                  if (!worst || drive.stress > worst.current) worst = { key: k, current: drive.stress, max: color.maxCurrent || 30 };
+                  if (!worst || drive.stress > worst.current)
+                    worst = { key: k, current: drive.stress, max: color.maxCurrent || 30 };
                 }
               }
               st.rgb[k] = diodeBrightness(drive.current, drive.iRef, color);
@@ -3802,11 +3866,16 @@
             if (st.burned) {
               st.rgb = { r: 0, g: 0, b: 0 };
               const wr = this.burned[part.id].worst;
-              st.warning = wr && this.burned[part.id].overcurrent
-                ? 'RGB LED burned out — the ' + wr.key.toUpperCase() + ' channel drew ' +
-                  (wr.current * 1000).toFixed(0) + ' mA (limit ' + wr.max +
-                  ' mA). Use larger series resistors.'
-                : 'RGB LED burned out — each colour needs a current-limiting resistor.';
+              st.warning =
+                wr && this.burned[part.id].overcurrent
+                  ? 'RGB LED burned out — the ' +
+                    wr.key.toUpperCase() +
+                    ' channel drew ' +
+                    (wr.current * 1000).toFixed(0) +
+                    ' mA (limit ' +
+                    wr.max +
+                    ' mA). Use larger series resistors.'
+                  : 'RGB LED burned out — each colour needs a current-limiting resistor.';
             }
             break;
           }
@@ -3966,12 +4035,8 @@
          this.boards gets its own state entry and its own diagnostics. */
       this.boards.forEach((board) => {
         const boardSt = out[board.id] || (out[board.id] = {});
-        const pwr = ['5V', '3V3', 'VIN']
-          .map((p) => this.nets.netOf(board.id, p))
-          .filter(Boolean);
-        const gnd = ['GND', 'GND1', 'GND2']
-          .map((p) => this.nets.netOf(board.id, p))
-          .filter(Boolean);
+        const pwr = ['5V', '3V3', 'VIN'].map((p) => this.nets.netOf(board.id, p)).filter(Boolean);
+        const gnd = ['GND', 'GND1', 'GND2'].map((p) => this.nets.netOf(board.id, p)).filter(Boolean);
         const shorted = pwr.some((n) => gnd.indexOf(n) >= 0);
         if (shorted) {
           boardSt.warning = 'Short circuit — power is connected directly to ground.';
@@ -4006,7 +4071,8 @@
             const where = 'Pin ' + (worst ? this.pinName(worst.pinId) : damaged[0]);
             boardSt.warning =
               mA >= 1000
-                ? where + ' damaged — a direct short drew far more than the 40 mA absolute maximum of an ATmega328P I/O pin. Remove the short.'
+                ? where +
+                  ' damaged — a direct short drew far more than the 40 mA absolute maximum of an ATmega328P I/O pin. Remove the short.'
                 : where +
                   ' damaged — ' +
                   mA +

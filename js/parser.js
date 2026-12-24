@@ -59,12 +59,63 @@
           items.push(this.parseEnum());
           continue;
         }
-        if (this.isId('struct') || this.isId('class') || this.isId('typedef') || this.isId('using') || this.isId('namespace')) {
-          this.fail('custom struct/class definitions are not supported by this simulator');
+        if (this.isId('struct') || this.isId('class')) {
+          items.push(this.parseStructDef());
+          continue;
+        }
+        if (this.isId('typedef') || this.isId('using') || this.isId('namespace')) {
+          this.fail('typedef/using/namespace are not supported by this simulator');
         }
         items.push(this.parseTopItem());
       }
       return { type: 'Program', items };
+    }
+
+    parseStructDef() {
+      const t = this.next();
+      let name = null;
+      if (this.isId()) name = this.next().value;
+      this.expectOp('{');
+      const fields = [];
+      while (!this.isOp('}')) {
+        if (this.isId('public') || this.isId('private') || this.isId('protected')) {
+          this.next();
+          if (this.isOp(':')) this.next();
+          continue;
+        }
+        const ftype = this.parseTypeWords();
+        while (this.isOp('*')) this.next();
+        while (this.isId()) {
+          const fname = this.next();
+          let dims = 0;
+          while (this.isOp('[')) {
+            this.next();
+            if (!this.isOp(']')) this.parseExpression();
+            this.expectOp(']');
+            dims++;
+          }
+          fields.push({ name: fname.value, type: ftype, dims, line: fname.line });
+          if (this.eatOp(',')) continue;
+          break;
+        }
+        this.expectOp(';');
+      }
+      this.expectOp('}');
+      let decls = null;
+      if (!this.isOp(';')) {
+        const vname = this.expectId();
+        decls = {
+          type: name || 'struct',
+          items: [{ name: vname.value, dims: [], init: null, ctorArgs: null, line: vname.line }],
+          pointer: false,
+          static: false,
+          line: t.line,
+        };
+      }
+      this.expectOp(';');
+      const node = { type: 'StructDef', name: name || 'anon', fields, line: t.line };
+      if (decls) node.decl = decls;
+      return node;
     }
 
     parseEnum() {
@@ -97,9 +148,11 @@
         return { type: 'Empty', line: this.peek().line };
       }
       let pointer = false;
-      while (this.isOp('*')) {
+      let ref = false;
+      while (this.isOp('*') || this.isOp('&')) {
+        if (this.isOp('&')) ref = true;
+        else pointer = true;
         this.next();
-        pointer = true;
       }
       const nameTok = this.expectId();
       if (this.isOp('(')) {
@@ -117,15 +170,24 @@
         if (!this.isOp('{')) this.fail("expected '{' to start function body");
         const body = this.parseBlock();
         return {
-          type: 'Func', name: nameTok.value, returnType: type, params,
-          body, line: nameTok.line,
+          type: 'Func',
+          name: nameTok.value,
+          returnType: type,
+          params,
+          body,
+          line: nameTok.line,
         };
       }
-      return this.finishVarDecl(type, nameTok, true, pointer);
+      return this.finishVarDecl(type, nameTok, true, pointer, ref);
     }
 
     parseTypeWords() {
       let words = [];
+      if (this.isId('struct') || this.isId('class') || this.isId('enum')) {
+        const kw = this.next().value;
+        if (this.isId()) return kw + ' ' + this.next().value;
+        return kw;
+      }
       while (this.peek().type === 'id') {
         const w = this.peek().value;
         if (TYPES.has(w)) {
@@ -167,6 +229,11 @@
         let name = 'arg' + params.length;
         const star = this.isOp('*');
         if (star) this.next();
+        let ref = false;
+        if (this.isOp('&')) {
+          this.next();
+          ref = true;
+        }
         if (this.isId()) name = this.next().value;
         let isArray = false;
         if (this.isOp('[')) {
@@ -175,7 +242,7 @@
           this.expectOp(']');
           isArray = true;
         }
-        params.push({ type, name, isArray, pointer: !!star });
+        params.push({ type, name, isArray, pointer: !!star, ref: !!ref });
         if (this.eatOp(',')) continue;
         break;
       }
@@ -183,7 +250,7 @@
       return params;
     }
 
-    finishVarDecl(type, nameTok, topLevel, pointer) {
+    finishVarDecl(type, nameTok, topLevel, pointer, ref) {
       const items = [];
       let tok = nameTok;
       while (true) {
@@ -228,7 +295,15 @@
       }
       if (this.isId('PROGMEM')) this.next();
       this.expectOp(';');
-      return { type: 'Decl', declType: type, items, pointer: !!pointer, static: type.indexOf('static') >= 0, line: nameTok.line };
+      return {
+        type: 'Decl',
+        declType: type,
+        items,
+        pointer: !!pointer,
+        ref: !!ref,
+        static: type.indexOf('static') >= 0,
+        line: nameTok.line,
+      };
     }
 
     parseInitList() {
@@ -390,12 +465,14 @@
         if (this.isDeclStart()) {
           const type = this.parseTypeWords();
           let pointer = false;
-          while (this.isOp('*')) {
+          let ref = false;
+          while (this.isOp('*') || this.isOp('&')) {
+            if (this.isOp('&')) ref = true;
+            else pointer = true;
             this.next();
-            pointer = true;
           }
           const name = this.expectId();
-          return this.finishVarDecl(type, name, false, pointer);
+          return this.finishVarDecl(type, name, false, pointer, ref);
         }
       }
       const expr = this.parseExpression();
@@ -403,7 +480,7 @@
       return { type: 'ExprStmt', expr, line: t.line };
     }
 
-    finishVarDeclInFor(type, pointer) {
+    finishVarDeclInFor(type, pointer, ref) {
       const name = this.expectId();
       const item = { name: name.value, dims: [], init: null, ctorArgs: null, line: name.line };
       while (this.isOp('[')) {
@@ -421,7 +498,15 @@
         item.init = this.parseAssignment();
       }
       this.expectOp(';');
-      return { type: "Decl", declType: type, items: [item], pointer: !!pointer, static: type.indexOf("static") >= 0, line: name.line };
+      return {
+        type: 'Decl',
+        declType: type,
+        items: [item],
+        pointer: !!pointer,
+        ref: !!ref,
+        static: type.indexOf('static') >= 0,
+        line: name.line,
+      };
     }
 
     /* ---------- expressions ---------- */
@@ -438,7 +523,10 @@
     parseAssignment() {
       const left = this.parseConditional();
       const t = this.peek();
-      if (t.type === 'op' && ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='].indexOf(t.value) >= 0) {
+      if (
+        t.type === 'op' &&
+        ['=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='].indexOf(t.value) >= 0
+      ) {
         this.next();
         const value = this.parseAssignment();
         return { type: 'Assign', op: t.value, target: left, value, line: t.line };
@@ -460,17 +548,36 @@
 
     binPrec(op) {
       switch (op) {
-        case '||': return 1;
-        case '&&': return 2;
-        case '|': return 3;
-        case '^': return 4;
-        case '&': return 5;
-        case '==': case '!=': return 6;
-        case '<': case '>': case '<=': case '>=': return 7;
-        case '<<': case '>>': return 8;
-        case '+': case '-': return 9;
-        case '*': case '/': case '%': return 10;
-        default: return -1;
+        case '||':
+          return 1;
+        case '&&':
+          return 2;
+        case '|':
+          return 3;
+        case '^':
+          return 4;
+        case '&':
+          return 5;
+        case '==':
+        case '!=':
+          return 6;
+        case '<':
+        case '>':
+        case '<=':
+        case '>=':
+          return 7;
+        case '<<':
+        case '>>':
+          return 8;
+        case '+':
+        case '-':
+          return 9;
+        case '*':
+        case '/':
+        case '%':
+          return 10;
+        default:
+          return -1;
       }
     }
 

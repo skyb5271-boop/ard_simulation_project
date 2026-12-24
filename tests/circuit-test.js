@@ -8,8 +8,22 @@ ctx.window = ctx;
 ctx.globalThis = ctx;
 ctx.performance = { now: () => Date.now() };
 vm.createContext(ctx);
-['core', 'lexer', 'parser', 'runtime', 'catalog', 'netlist', 'schematic', 'schematic-layout', 'sim', 'runner', 'examples'].forEach((f) => {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+[
+  'core',
+  'lexer',
+  'parser',
+  'runtime',
+  'catalog',
+  'netlist',
+  'schematic',
+  'schematic-layout',
+  'sim',
+  'runner',
+  'examples',
+].forEach((f) => {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), ctx, {
+    filename: f + '.js',
+  });
 });
 const AC = ctx.AC;
 
@@ -42,7 +56,11 @@ for (const ex of AC.examples) {
   const sim = new AC.Sim(project);
   const st = sim.states();
   const warnings = Object.keys(st).filter((k) => st[k].warning);
-  ok(ex.id + ': no wiring warnings', warnings.length === 0, warnings.map((w) => st[w].warning));
+  ok(
+    ex.id + ': no wiring warnings',
+    warnings.length === 0,
+    warnings.map((w) => st[w].warning)
+  );
 }
 
 function runExample(id, ms, opts) {
@@ -159,7 +177,11 @@ console.log('\nG. servo example moves the arm');
 console.log('\nH. temperature + ultrasonic sensors');
 {
   const r = runExample('temp', 700);
-  ok('temp prints a plausible value', /Temperature: 2[0-9](\.\d+)? C/.test(r.sim.serialOut), r.sim.serialOut.slice(0, 120));
+  ok(
+    'temp prints a plausible value',
+    /Temperature: 2[0-9](\.\d+)? C/.test(r.sim.serialOut),
+    r.sim.serialOut.slice(0, 120)
+  );
   const r2 = runExample('ultrasonic', 900);
   ok('ultrasonic reports cm', /\d+ cm/.test(r2.sim.serialOut), r2.sim.serialOut.slice(0, 120));
 }
@@ -169,7 +191,11 @@ console.log('\nI. seven-segment and RGB render states');
   const r = runExample('seven', 400);
   const seg = r.project.parts.find((p) => p.type === 'seven-segment');
   const st = r.sim.states()[seg.id];
-  ok('segments driven', st.segments && st.segments.some((x) => x) && st.segments.some((x) => !x), st.segments);
+  ok(
+    'segments driven',
+    st.segments && st.segments.some((x) => x) && st.segments.some((x) => !x),
+    st.segments
+  );
   const r2 = runExample('rgb', 600);
   const rgb = r2.project.parts.find((p) => p.type === 'rgb-led');
   const st2 = r2.sim.states()[rgb.id];
@@ -182,7 +208,8 @@ console.log('\nK. 7-segment countdown shows the right digits');
   const r = runExample('seven', 7600, {
     afterFrame(sim, f, project) {
       const seg = project.parts.find((p) => p.type === 'seven-segment');
-      const pattern = sim.states()[seg.id].segments.map((x) => (x ? '1' : '0')).join('');
+      const states = sim.states();
+      const pattern = states[seg.id].segments.map((x) => (x ? '1' : '0')).join('');
       if (order[order.length - 1] !== pattern) order.push(pattern);
     },
   });
@@ -199,7 +226,11 @@ console.log('\nK. 7-segment countdown shows the right digits');
     '11111100', // 0
   ];
   ok('no runtime error', !r.error, r.error && r.error.message);
-  ok('counts 9 → 0 with the correct segment masks', order.slice(0, 10).join(',') === want.join(','), order.slice(0, 12));
+  ok(
+    'counts 9 → 0 with the correct segment masks',
+    order.slice(0, 10).join(',') === want.join(','),
+    order.slice(0, 12)
+  );
 }
 
 console.log('\nJ. wire routing: one straight line per point pair');
@@ -217,7 +248,9 @@ console.log('\nJ. wire routing: one straight line per point pair');
       .map((s) => s.trim())
       .filter(Boolean)
       .map((s) => s.split(/\s+/).map(Number));
-    return p.slice(1).map((q, i) => ({ p: p[i], q, dx: Math.abs(q[0] - p[i][0]), dy: Math.abs(q[1] - p[i][1]) }));
+    return p
+      .slice(1)
+      .map((q, i) => ({ p: p[i], q, dx: Math.abs(q[0] - p[i][0]), dy: Math.abs(q[1] - p[i][1]) }));
   };
   ok(
     'every segment is horizontal or vertical',
@@ -234,14 +267,21 @@ console.log('\nJ. wire routing: one straight line per point pair');
      an axis it has just used (that produced the T and rotated-T shapes). */
   const bent = AC.wirePath(a, b, null, [{ x: 40, y: 30 }]);
   const bs = segs(bent);
-  ok('every segment of a bent wire is axis aligned', bs.every((s) => s.dx < 0.01 || s.dy < 0.01), bent);
+  ok(
+    'every segment of a bent wire is axis aligned',
+    bs.every((s) => s.dx < 0.01 || s.dy < 0.01),
+    bent
+  );
   ok(
     'no axis is travelled twice in a row (no T)',
     bs.every((s, i) => {
       if (!i) return true;
       const prev = bs[i - 1];
       const axis = (x) => (x.dx < 0.01 ? 'v' : 'h');
-      return !(axis(s) === axis(prev) && (s.q[0] - s.p[0]) * (prev.q[0] - prev.p[0]) < 0.01 && axis(s) === 'h') && !(axis(s) === axis(prev) && (s.q[1] - s.p[1]) * (prev.q[1] - prev.p[1]) < 0.01 && axis(s) === 'v');
+      return (
+        !(axis(s) === axis(prev) && (s.q[0] - s.p[0]) * (prev.q[0] - prev.p[0]) < 0.01 && axis(s) === 'h') &&
+        !(axis(s) === axis(prev) && (s.q[1] - s.p[1]) * (prev.q[1] - prev.p[1]) < 0.01 && axis(s) === 'v')
+      );
     }),
     bent
   );
@@ -279,8 +319,14 @@ console.log('\nL. circuit inspector (T6.4)');
   ok('inspect returns bom', info.bom.length >= 3);
   ok('inspect counts led quantity', info.bom.find((g) => g.type === 'led').quantity === 2);
   ok('inspect returns nets', Array.isArray(info.nets) && info.nets.length > 0);
-  ok('inspect warns on unconnected parts', info.warnings.some((w) => w.kind === 'floating'));
-  ok('inspect warns on led without resistor', info.warnings.filter((w) => w.kind === 'no-resistor').length === 2);
+  ok(
+    'inspect warns on unconnected parts',
+    info.warnings.some((w) => w.kind === 'floating')
+  );
+  ok(
+    'inspect warns on led without resistor',
+    info.warnings.filter((w) => w.kind === 'no-resistor').length === 2
+  );
   ok('inspect handles empty project', AC.inspectCircuit({ parts: [] }).bom.length === 0);
   ok('inspect handles null', AC.inspectCircuit(null).bom.length === 0);
 }
@@ -328,7 +374,10 @@ console.log('\nN. schematic layout engine');
   const model = AC.layoutSchematic(ex.project);
   ok('blink lays out parts', model.parts.length >= 3);
   ok('blink routes wires', model.wires.length > 0);
-  ok('blink has GND flags', model.labels.some((l) => l.text === 'GND'));
+  ok(
+    'blink has GND flags',
+    model.labels.some((l) => l.text === 'GND')
+  );
   ok('blink bounds are positive', model.bounds.w > 0 && model.bounds.h > 0);
 
   /* No two symbols overlap. */
@@ -404,7 +453,6 @@ console.log('\nN. schematic layout engine');
   ok('LED anode joined to resistor', !!a && !!b && a === b);
 }
 
-
 console.log('\nN. a meter in series agrees with the LED it feeds');
 {
   /* Reported from the app: with an ammeter in series the LED stayed dark while
@@ -446,11 +494,10 @@ console.log('\nN. a meter in series agrees with the LED it feeds');
   const stS = simS.states()[series.led.id];
   const meterS = simS.states()[series.mm.id].meter;
   ok('LED still lights with an ammeter in series', stS.led > 0.5, stS.led);
-  ok(
-    'ammeter reads the same current the LED draws',
-    Math.abs(stS.current - meterS.value) < 0.002,
-    { led: stS.current, meter: meterS.value }
-  );
+  ok('ammeter reads the same current the LED draws', Math.abs(stS.current - meterS.value) < 0.002, {
+    led: stS.current,
+    meter: meterS.value,
+  });
 
   /* The resistor value must actually change the current. */
   const sweep = [1000, 220, 100].map((ohms) => {
@@ -543,7 +590,11 @@ function meterRegression() {
 
   /* 2. The voltmeter across the lit LED must read ~2.4 V (vf + rd*I), not 0. */
   const vLed = stA[a.mV.id].meter;
-  ok('voltmeter across lit LED reads the datasheet vf (~2.1 V)', Math.abs(vLed.value - 2.1) < 0.2, vLed.value);
+  ok(
+    'voltmeter across lit LED reads the datasheet vf (~2.1 V)',
+    Math.abs(vLed.value - 2.1) < 0.2,
+    vLed.value
+  );
 
   /* 4. The exact topology the user hit: ammeter in series at the battery +
    * terminal, voltmeter across the LED. Two bugs lived here: the voltmeter
@@ -575,11 +626,10 @@ function meterRegression() {
   const exV = stEx[ex.mV.id].meter;
   ok('exact circuit: LED does not burn at 220 Ω', !exLed.burned, exLed);
   ok('exact circuit: voltmeter across lit LED reads ~2.1 V', Math.abs(exV.value - 2.1) < 0.2, exV.value);
-  ok(
-    'exact circuit: LED and ammeter agree',
-    Math.abs(exLed.current * 1000 - exA.value * 1000) < 0.5,
-    { led: exLed.current, amp: exA.value }
-  );
+  ok('exact circuit: LED and ammeter agree', Math.abs(exLed.current * 1000 - exA.value * 1000) < 0.5, {
+    led: exLed.current,
+    amp: exA.value,
+  });
 
   /* 5. On a burned LED the reported current must still match the ammeter in
    * the same series loop, not the over-counted stress estimate. */

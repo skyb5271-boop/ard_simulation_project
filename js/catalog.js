@@ -10,19 +10,160 @@
   ];
 
   const LED_COLORS = {
-    red: { hex: '#ff2d2d', body: '#f26b6b', base: '#d94a4a', dark: '#9e2f2f', tint: '#e21b1b', glow: '#ff3b30', label: 'Red', vf: 1.8, wavelength: 645, current: 20, maxCurrent: 50, brightness: 1.15 },
-    orange: { hex: '#ff7a18', body: '#ff9a4a', base: '#e07018', dark: '#b45309', tint: '#f97316', glow: '#ff7a18', label: 'Orange', vf: 2.0, wavelength: 605, current: 20, maxCurrent: 50, brightness: 1.05 },
-    yellow: { hex: '#ffe14a', body: '#ffd95e', base: '#e8bc2c', dark: '#a4861a', tint: '#efbf12', glow: '#ffe14a', label: 'Yellow', vf: 2.1, wavelength: 590, current: 20, maxCurrent: 50, brightness: 1.2 },
-    lime: { hex: '#b6ff3a', body: '#b6e85a', base: '#84cc16', dark: '#4d7c0f', tint: '#84cc16', glow: '#c8ff4a', label: 'Lime', vf: 2.2, wavelength: 555, current: 20, maxCurrent: 40, brightness: 1.15 },
-    green: { hex: '#18c94a', body: '#63d889', base: '#37b463', dark: '#1f7a41', tint: '#18b84a', glow: '#3dff7a', label: 'Green', vf: 2.2, wavelength: 530, current: 20, maxCurrent: 30, brightness: 1.1 },
-    cyan: { hex: '#22d3ee', body: '#67e8f9', base: '#06b6d4', dark: '#0e7490', tint: '#06b6d4', glow: '#67e8f9', label: 'Cyan', vf: 3.0, wavelength: 490, current: 20, maxCurrent: 30, brightness: 1.0 },
-    blue: { hex: '#245cff', body: '#6d9bff', base: '#3e6fe0', dark: '#274a9e', tint: '#245cf0', glow: '#5aa4ff', label: 'Blue', vf: 3.2, wavelength: 470, current: 20, maxCurrent: 30, brightness: 0.95 },
-    purple: { hex: '#8b5cf6', body: '#c4b5fd', base: '#7c3aed', dark: '#5b21b6', tint: '#7c3aed', glow: '#c4b5fd', label: 'Purple', vf: 3.3, wavelength: 430, current: 20, maxCurrent: 25, brightness: 0.95 },
-    pink: { hex: '#ff4fa3', body: '#f9a8d4', base: '#ec4899', dark: '#9d174d', tint: '#ec4899', glow: '#ff7ac8', label: 'Pink', vf: 3.1, wavelength: 0, current: 20, maxCurrent: 30, brightness: 1.05 },
-    white: { hex: '#f8fafc', body: '#f2f5f8', base: '#dfe5ec', dark: '#9aa3ad', tint: '#e8eef2', glow: '#fff4c2', label: 'White', vf: 3.2, wavelength: 0, current: 20, maxCurrent: 30, brightness: 1.25 },
+    red: {
+      hex: '#ff2d2d',
+      body: '#f26b6b',
+      base: '#d94a4a',
+      dark: '#9e2f2f',
+      tint: '#e21b1b',
+      glow: '#ff3b30',
+      label: 'Red',
+      vf: 1.8,
+      wavelength: 645,
+      current: 20,
+      maxCurrent: 50,
+      brightness: 1.15,
+    },
+    orange: {
+      hex: '#ff7a18',
+      body: '#ff9a4a',
+      base: '#e07018',
+      dark: '#b45309',
+      tint: '#f97316',
+      glow: '#ff7a18',
+      label: 'Orange',
+      vf: 2.0,
+      wavelength: 605,
+      current: 20,
+      maxCurrent: 50,
+      brightness: 1.05,
+    },
+    yellow: {
+      hex: '#ffe14a',
+      body: '#ffd95e',
+      base: '#e8bc2c',
+      dark: '#a4861a',
+      tint: '#efbf12',
+      glow: '#ffe14a',
+      label: 'Yellow',
+      vf: 2.1,
+      wavelength: 590,
+      current: 20,
+      maxCurrent: 50,
+      brightness: 1.2,
+    },
+    lime: {
+      hex: '#b6ff3a',
+      body: '#b6e85a',
+      base: '#84cc16',
+      dark: '#4d7c0f',
+      tint: '#84cc16',
+      glow: '#c8ff4a',
+      label: 'Lime',
+      vf: 2.2,
+      wavelength: 555,
+      current: 20,
+      maxCurrent: 40,
+      brightness: 1.15,
+    },
+    green: {
+      hex: '#18c94a',
+      body: '#63d889',
+      base: '#37b463',
+      dark: '#1f7a41',
+      tint: '#18b84a',
+      glow: '#3dff7a',
+      label: 'Green',
+      vf: 2.2,
+      wavelength: 530,
+      current: 20,
+      maxCurrent: 30,
+      brightness: 1.1,
+    },
+    cyan: {
+      hex: '#22d3ee',
+      body: '#67e8f9',
+      base: '#06b6d4',
+      dark: '#0e7490',
+      tint: '#06b6d4',
+      glow: '#67e8f9',
+      label: 'Cyan',
+      vf: 3.0,
+      wavelength: 490,
+      current: 20,
+      maxCurrent: 30,
+      brightness: 1.0,
+    },
+    blue: {
+      hex: '#245cff',
+      body: '#6d9bff',
+      base: '#3e6fe0',
+      dark: '#274a9e',
+      tint: '#245cf0',
+      glow: '#5aa4ff',
+      label: 'Blue',
+      vf: 3.2,
+      wavelength: 470,
+      current: 20,
+      maxCurrent: 30,
+      brightness: 0.95,
+    },
+    purple: {
+      hex: '#8b5cf6',
+      body: '#c4b5fd',
+      base: '#7c3aed',
+      dark: '#5b21b6',
+      tint: '#7c3aed',
+      glow: '#c4b5fd',
+      label: 'Purple',
+      vf: 3.3,
+      wavelength: 430,
+      current: 20,
+      maxCurrent: 25,
+      brightness: 0.95,
+    },
+    pink: {
+      hex: '#ff4fa3',
+      body: '#f9a8d4',
+      base: '#ec4899',
+      dark: '#9d174d',
+      tint: '#ec4899',
+      glow: '#ff7ac8',
+      label: 'Pink',
+      vf: 3.1,
+      wavelength: 0,
+      current: 20,
+      maxCurrent: 30,
+      brightness: 1.05,
+    },
+    white: {
+      hex: '#f8fafc',
+      body: '#f2f5f8',
+      base: '#dfe5ec',
+      dark: '#9aa3ad',
+      tint: '#e8eef2',
+      glow: '#fff4c2',
+      label: 'White',
+      vf: 3.2,
+      wavelength: 0,
+      current: 20,
+      maxCurrent: 30,
+      brightness: 1.25,
+    },
   };
   AC.LED_COLORS = LED_COLORS;
-  AC.LED_COLOR_ORDER = ['red', 'orange', 'yellow', 'lime', 'green', 'cyan', 'blue', 'purple', 'pink', 'white'];
+  AC.LED_COLOR_ORDER = [
+    'red',
+    'orange',
+    'yellow',
+    'lime',
+    'green',
+    'cyan',
+    'blue',
+    'purple',
+    'pink',
+    'white',
+  ];
 
   function hexToRgb(hex) {
     const h = String(hex || '').replace('#', '');
@@ -59,7 +200,9 @@
   }
 
   function expandHex(value) {
-    const v = String(value || '').trim().toLowerCase();
+    const v = String(value || '')
+      .trim()
+      .toLowerCase();
     if (/^#[0-9a-f]{6}$/.test(v)) return v;
     if (/^#[0-9a-f]{3}$/.test(v)) return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
     return '';
@@ -111,7 +254,9 @@
   }
 
   function ledSpec(color) {
-    const key = String(color == null ? 'red' : color).trim().toLowerCase();
+    const key = String(color == null ? 'red' : color)
+      .trim()
+      .toLowerCase();
     if (LED_COLORS[key]) return LED_COLORS[key];
     const hex = expandHex(key);
     if (!hex) return LED_COLORS.red;
@@ -204,9 +349,7 @@
        voltage-scaled formula), NOT a chemistry -- defaulting to PP3 would give
        every saved 3 V battery the internal resistance of a 9 V block and
        silently change circuits that already worked. */
-    return (
-      AC.BATTERY_TYPES.find((t) => t.key === key) || AC.BATTERY_TYPES.find((t) => t.key === 'custom')
-    );
+    return AC.BATTERY_TYPES.find((t) => t.key === key) || AC.BATTERY_TYPES.find((t) => t.key === 'custom');
   };
 
   /* How fast the internal resistance climbs as the charge falls. A small cell
@@ -246,7 +389,7 @@
   /* Build a saturated, mid-lightness hex colour from a hue in degrees, so a
      hue slider yields vivid LED colours rather than muddy pastels. */
   AC.hslToHex = function (h, s, l) {
-    const hh = ((Number(h) || 0) % 360 + 360) % 360;
+    const hh = (((Number(h) || 0) % 360) + 360) % 360;
     const ss = AC.clamp(s == null ? 1 : s, 0, 1);
     const ll = AC.clamp(l == null ? 0.5 : l, 0, 1);
     const c = (1 - Math.abs(2 * ll - 1)) * ss;
@@ -267,22 +410,30 @@
 
   /* Standard resistor colour codes. */
   const RESISTOR_DIGIT_COLORS = [
-    '#1b1f24', '#7a4b1e', '#d33a2c', '#e8872e', '#e8c72e',
-    '#3fae52', '#2f6fcf', '#8a54c4', '#9a9a9a', '#f1f1f1',
+    '#1b1f24',
+    '#7a4b1e',
+    '#d33a2c',
+    '#e8872e',
+    '#e8c72e',
+    '#3fae52',
+    '#2f6fcf',
+    '#8a54c4',
+    '#9a9a9a',
+    '#f1f1f1',
   ];
   const RESISTOR_MULT_COLORS = {
     '-2': '#c8c8c8', // silver ×0.01
     '-1': '#d4af37', // gold ×0.1
-    '0': '#1b1f24',
-    '1': '#7a4b1e',
-    '2': '#d33a2c',
-    '3': '#e8872e',
-    '4': '#e8c72e',
-    '5': '#3fae52',
-    '6': '#2f6fcf',
-    '7': '#8a54c4',
-    '8': '#9a9a9a',
-    '9': '#f1f1f1',
+    0: '#1b1f24',
+    1: '#7a4b1e',
+    2: '#d33a2c',
+    3: '#e8872e',
+    4: '#e8c72e',
+    5: '#3fae52',
+    6: '#2f6fcf',
+    7: '#8a54c4',
+    8: '#9a9a9a',
+    9: '#f1f1f1',
   };
 
   /* Five-band resistor: three significant digits, multiplier, gold tolerance. */
@@ -465,14 +616,30 @@
           ['W', 'X', 'Y', 'Z'].forEach((id) => {
             const rail = rails.find((r) => r.id === id);
             out +=
-              '<line x1="' + x1 + '" y1="' + rail.y + '" x2="' + x2 + '" y2="' + rail.y +
-              '" stroke="' + colors[id] + '" stroke-width="3.2" stroke-linecap="round" opacity=".58"/>';
+              '<line x1="' +
+              x1 +
+              '" y1="' +
+              rail.y +
+              '" x2="' +
+              x2 +
+              '" y2="' +
+              rail.y +
+              '" stroke="' +
+              colors[id] +
+              '" stroke-width="3.2" stroke-linecap="round" opacity=".58"/>';
           });
         }
       });
       const tag = (x, y, text, color) =>
-        '<text x="' + x + '" y="' + y + '" font-size="13" font-weight="700" fill="' + color +
-        '" opacity=".78" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif">' + text + '</text>';
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" font-size="13" font-weight="700" fill="' +
+        color +
+        '" opacity=".78" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif">' +
+        text +
+        '</text>';
       out += tag(16, 25, '+', colors.W) + tag(16, 45, '−', colors.X);
       out += tag(16, 385, '−', colors.Y) + tag(16, 405, '+', colors.Z);
       out += tag(666, 25, '+', colors.W) + tag(666, 45, '−', colors.X);
@@ -572,7 +739,11 @@
       const label = el.querySelector('[data-role="battery-label"]');
       const volts = Number(part && part.props && part.props.voltage != null ? part.props.voltage : 9);
       if (label) label.textContent = volts + 'V';
-      const charge = AC.clamp(Number(part && part.props && part.props.charge != null ? part.props.charge : 100), 0, 100);
+      const charge = AC.clamp(
+        Number(part && part.props && part.props.charge != null ? part.props.charge : 100),
+        0,
+        100
+      );
       const gauge = el.querySelector('[data-role="battery-gauge"]');
       if (gauge) {
         gauge.setAttribute('width', String(Math.max(0.001, (96 * charge) / 100)));
@@ -730,7 +901,9 @@
       const p = (part && part.props) || {};
       const v = p.voltage != null ? p.voltage : 5;
       const f = p.frequency != null ? p.frequency : 50;
-      rating.textContent = AC.fmtNum ? AC.fmtNum(v) + ' V · ' + AC.fmtNum(f) + ' Hz' : v + ' V · ' + f + ' Hz';
+      rating.textContent = AC.fmtNum
+        ? AC.fmtNum(v) + ' V · ' + AC.fmtNum(f) + ' Hz'
+        : v + ' V · ' + f + ' Hz';
     },
   };
 
@@ -742,10 +915,7 @@
     h: 260,
     keywords: 'multimeter meter voltmeter ammeter ohmmeter measure voltage current resistance test',
     icon: 'multimeter',
-    pins: [
-      pin('COM', 'COM', 55, 260, 'gnd'),
-      pin('PROBE', 'VΩA', 135, 260, 'pin'),
-    ],
+    pins: [pin('COM', 'COM', 55, 260, 'gnd'), pin('PROBE', 'VΩA', 135, 260, 'pin')],
     defaults: { mode: 'voltage' },
     props: [
       {
@@ -767,7 +937,17 @@
         const y1 = 168 + Math.sin(a) * 31;
         const x2 = 95 + Math.cos(a) * 36;
         const y2 = 168 + Math.sin(a) * 36;
-        ticks.push('<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#3d4650" stroke-width="1.4"/>');
+        ticks.push(
+          '<line x1="' +
+            x1 +
+            '" y1="' +
+            y1 +
+            '" x2="' +
+            x2 +
+            '" y2="' +
+            y2 +
+            '" stroke="#3d4650" stroke-width="1.4"/>'
+        );
       }
       /* A hand-held meter, drawn as an object rather than a flat yellow card:
          a dark rubber boot with rounded corners, a yellow body inset into it, a
@@ -870,8 +1050,16 @@
       const schematic = !!(el.querySelector && el.querySelector('.sch-meter'));
       if (modeLabel) {
         modeLabel.textContent = schematic
-          ? mode === 'current' ? 'AMMETER' : mode === 'resistance' ? 'OHMMETER' : 'VOLTMETER'
-          : mode === 'current' ? 'DC AMPS' : mode === 'resistance' ? 'OHMS' : 'DC VOLTS';
+          ? mode === 'current'
+            ? 'AMMETER'
+            : mode === 'resistance'
+              ? 'OHMMETER'
+              : 'VOLTMETER'
+          : mode === 'current'
+            ? 'DC AMPS'
+            : mode === 'resistance'
+              ? 'OHMS'
+              : 'DC VOLTS';
       }
       if (dial && !schematic) {
         const angle = mode === 'current' ? 0 : mode === 'resistance' ? 55 : -55;
@@ -918,7 +1106,9 @@
          the part when it lit up. */
       const uid = 'lg' + Math.random().toString(36).slice(2, 9);
       const grad = (id, stops) =>
-        '<radialGradient id="' + id + '" cx="50%" cy="50%" r="50%">' +
+        '<radialGradient id="' +
+        id +
+        '" cx="50%" cy="50%" r="50%">' +
         stops
           .map((s) => '<stop offset="' + s[0] + '" stop-color="' + c.glow + '" stop-opacity="' + s[1] + '"/>')
           .join('') +
@@ -977,10 +1167,13 @@
       el.querySelectorAll('[data-role="led-body"]').forEach((node) => {
         node.setAttribute('fill', litFill);
       });
-      el.querySelectorAll('[id="fz-led-path16"], [id="fz-led-path18"], [id="fz-led-ellipse24"]').forEach((node) => {
-        if (!node.hasAttribute('data-off-op')) node.setAttribute('data-off-op', node.getAttribute('opacity') || '0.18');
-        node.setAttribute('opacity', on ? '0.06' : node.getAttribute('data-off-op'));
-      });
+      el.querySelectorAll('[id="fz-led-path16"], [id="fz-led-path18"], [id="fz-led-ellipse24"]').forEach(
+        (node) => {
+          if (!node.hasAttribute('data-off-op'))
+            node.setAttribute('data-off-op', node.getAttribute('opacity') || '0.18');
+          node.setAttribute('opacity', on ? '0.06' : node.getAttribute('data-off-op'));
+        }
+      );
       const glow = el.querySelector('[data-role="glow"]');
       if (glow) {
         /* Brightness drives three things together, the way a real lamp behaves:
@@ -1051,7 +1244,18 @@
       icon: 'resistor',
       pins: [pin('1', '1', 2, 11, 'pin'), pin('2', '2', 82, 11, 'pin')],
       defaults: { value: 220 },
-      props: [{ key: 'value', label: 'Resistance', type: 'number', min: 1, max: 10000000, step: 1, unit: 'Ω', standard: 'resistance' }],
+      props: [
+        {
+          key: 'value',
+          label: 'Resistance',
+          type: 'number',
+          min: 1,
+          max: 10000000,
+          step: 1,
+          unit: 'Ω',
+          standard: 'resistance',
+        },
+      ],
       draw(part) {
         const bands = resistorColors((part.props && part.props.value) || 220);
         let markup = art('resistor', RES_T);
@@ -1074,7 +1278,15 @@
     pins: [pin('1', '+', 10, 116, 'pin'), pin('2', '−', 30, 116, 'pin')],
     defaults: { value: 100, voltage: 25 },
     props: [
-      { key: 'value', label: 'Capacitance', type: 'number', min: 1, max: 100000, unit: 'µF', standard: 'capacitance' },
+      {
+        key: 'value',
+        label: 'Capacitance',
+        type: 'number',
+        min: 1,
+        max: 100000,
+        unit: 'µF',
+        standard: 'capacitance',
+      },
       { key: 'voltage', label: 'Voltage', type: 'number', min: 6, max: 450, unit: 'V' },
     ],
     draw() {
@@ -1102,8 +1314,15 @@
     props: [],
     internalEdges(part) {
       return part.props && part.props.pressed
-        ? [['1', '2'], ['3', '4'], ['2', '3']]
-        : [['1', '2'], ['3', '4']];
+        ? [
+            ['1', '2'],
+            ['3', '4'],
+            ['2', '3'],
+          ]
+        : [
+            ['1', '2'],
+            ['3', '4'],
+          ];
     },
     draw() {
       return art('button', 'translate(-0.212 -0.439) scale(2 2.087)');
@@ -1123,11 +1342,7 @@
     h: 66,
     keywords: 'pot potentiometer variable resistor knob',
     icon: 'potentiometer',
-    pins: [
-      pin('1', '1', 5, 63, 'pin'),
-      pin('2', 'Wiper', 25, 3, 'pin'),
-      pin('3', '3', 45, 63, 'pin'),
-    ],
+    pins: [pin('1', '1', 5, 63, 'pin'), pin('2', 'Wiper', 25, 3, 'pin'), pin('3', '3', 45, 63, 'pin')],
     defaults: { value: 50 },
     props: [{ key: 'value', label: 'Position', type: 'range', min: 0, max: 100, step: 1, unit: '%' }],
     draw() {
@@ -1136,7 +1351,8 @@
     update(el, part) {
       const knob = el.querySelector('[data-role="knob"]');
       const value = part.props && part.props.value != null ? part.props.value : 50;
-      if (knob) knob.setAttribute('transform', 'rotate(' + (-135 + (value / 100) * 270) + ' 123.56896 163.419)');
+      if (knob)
+        knob.setAttribute('transform', 'rotate(' + (-135 + (value / 100) * 270) + ' 123.56896 163.419)');
     },
   };
 
@@ -1365,10 +1581,23 @@
       const max = Math.max(rgb.r, rgb.g, rgb.b);
       const lit = max > 0.02;
       const tint = lit
-        ? 'rgb(' + Math.round(40 + rgb.r * 215) + ',' + Math.round(40 + rgb.g * 215) + ',' + Math.round(40 + rgb.b * 215) + ')'
+        ? 'rgb(' +
+          Math.round(40 + rgb.r * 215) +
+          ',' +
+          Math.round(40 + rgb.g * 215) +
+          ',' +
+          Math.round(40 + rgb.b * 215) +
+          ')'
         : '#e6e9ee';
       el.querySelectorAll('[data-role="rgb-body"]').forEach((node) => node.setAttribute('fill', tint));
-      const fill = 'rgb(' + Math.round(rgb.r * 255) + ',' + Math.round(rgb.g * 255) + ',' + Math.round(rgb.b * 255) + ')';
+      const fill =
+        'rgb(' +
+        Math.round(rgb.r * 255) +
+        ',' +
+        Math.round(rgb.g * 255) +
+        ',' +
+        Math.round(rgb.b * 255) +
+        ')';
       const glow = el.querySelector('[data-role="glow"]');
       if (glow) {
         glow.setAttribute('opacity', lit ? String(0.35 + max * 0.65) : '0');
@@ -1431,8 +1660,12 @@
         'textLength="515" lengthAdjust="spacingAndGlyphs" xml:space="preserve" opacity=".92"';
       return (
         art('lcd', 'translate(0 0.37) scale(2.7778)') +
-        '<text data-role="lcd0" x="54" y="125" ' + textAttrs + '>                </text>' +
-        '<text data-role="lcd1" x="54" y="193" ' + textAttrs + '>                </text>'
+        '<text data-role="lcd0" x="54" y="125" ' +
+        textAttrs +
+        '>                </text>' +
+        '<text data-role="lcd1" x="54" y="193" ' +
+        textAttrs +
+        '>                </text>'
       );
     },
     update(el, part, st) {
@@ -1475,13 +1708,19 @@
       (w - 8) +
       '" height="' +
       (h - 8) +
-      '" rx="2" fill="#fff" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
+      '" rx="2" fill="#fff" stroke="' +
+      SCH_INK +
+      '" stroke-width="1.6"/>' +
       (label
         ? '<text x="' +
           w / 2 +
           '" y="' +
           (h / 2 + 4) +
-          '" text-anchor="middle" font-size="11" fill="' + SCH_INK + '" ' + SCH_FONT + '>' +
+          '" text-anchor="middle" font-size="11" fill="' +
+          SCH_INK +
+          '" ' +
+          SCH_FONT +
+          '>' +
           AC.escapeHtml(label) +
           '</text>'
         : '')
@@ -1491,16 +1730,39 @@
   function schText(x, y, text, opts) {
     opts = opts || {};
     return (
-      '<text x="' + x + '" y="' + y + '" text-anchor="' + (opts.anchor || 'middle') +
-      '" font-size="' + (opts.size || 8) + '" fill="' + (opts.fill || SCH_MUTED) + '" ' + SCH_FONT +
-      (opts.weight ? ' font-weight="' + opts.weight + '"' : '') + '>' +
-      AC.escapeHtml(text) + '</text>'
+      '<text x="' +
+      x +
+      '" y="' +
+      y +
+      '" text-anchor="' +
+      (opts.anchor || 'middle') +
+      '" font-size="' +
+      (opts.size || 8) +
+      '" fill="' +
+      (opts.fill || SCH_MUTED) +
+      '" ' +
+      SCH_FONT +
+      (opts.weight ? ' font-weight="' + opts.weight + '"' : '') +
+      '>' +
+      AC.escapeHtml(text) +
+      '</text>'
     );
   }
 
   function schLead(x1, y1, x2, y2) {
-    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 +
-      '" stroke="' + SCH_INK + '" stroke-width="1.6"/>';
+    return (
+      '<line x1="' +
+      x1 +
+      '" y1="' +
+      y1 +
+      '" x2="' +
+      x2 +
+      '" y2="' +
+      y2 +
+      '" stroke="' +
+      SCH_INK +
+      '" stroke-width="1.6"/>'
+    );
   }
 
   function fmtOhms(value) {
@@ -1508,7 +1770,7 @@
     if (!isFinite(n) || n <= 0) return '—';
     if (n >= 1e6) return (n / 1e6).toFixed(n % 1e6 ? 1 : 0) + ' MΩ';
     if (n >= 1e3) return (n / 1e3).toFixed(n % 1e3 ? 1 : 0) + ' kΩ';
-    return (Math.round(n * 10) / 10) + ' Ω';
+    return Math.round(n * 10) / 10 + ' Ω';
   }
 
   function schPinLabel(pin, box, size) {
@@ -1536,8 +1798,15 @@
       anchor = 'start';
     }
     return (
-      '<text x="' + lx + '" y="' + ly + '" text-anchor="' + anchor +
-      '" font-size="' + (size || 7) + '" fill="#475569" font-family="sans-serif">' +
+      '<text x="' +
+      lx +
+      '" y="' +
+      ly +
+      '" text-anchor="' +
+      anchor +
+      '" font-size="' +
+      (size || 7) +
+      '" fill="#475569" font-family="sans-serif">' +
       AC.escapeHtml(pin.label == null ? pin.id : pin.label) +
       '</text>'
     );
@@ -1555,15 +1824,29 @@
     const stroke = opts.stroke || SCH_INK;
     let out =
       '<g class="sch-module">' +
-      '<rect x="' + box.x + '" y="' + box.y + '" width="' + box.w + '" height="' + box.h +
-      '" rx="' + (opts.rx == null ? 1 : opts.rx) + '" fill="' + fill + '" stroke="' + stroke +
-      '" stroke-width="' + (opts.sw || 1.8) + '"' +
-      (opts.dash ? ' stroke-dasharray="' + opts.dash + '"' : '') + '/>';
+      '<rect x="' +
+      box.x +
+      '" y="' +
+      box.y +
+      '" width="' +
+      box.w +
+      '" height="' +
+      box.h +
+      '" rx="' +
+      (opts.rx == null ? 1 : opts.rx) +
+      '" fill="' +
+      fill +
+      '" stroke="' +
+      stroke +
+      '" stroke-width="' +
+      (opts.sw || 1.8) +
+      '"' +
+      (opts.dash ? ' stroke-dasharray="' + opts.dash + '"' : '') +
+      '/>';
     if (opts.body) out += opts.body;
     def.pins.forEach((pin) => {
       if (pin.kind === 'hole') return;
-      const inside =
-        pin.x >= box.x && pin.x <= box.x + box.w && pin.y >= box.y && pin.y <= box.y + box.h;
+      const inside = pin.x >= box.x && pin.x <= box.x + box.w && pin.y >= box.y && pin.y <= box.y + box.h;
       if (!inside) {
         const dl = Math.abs(pin.x - box.x),
           dr = Math.abs(pin.x - (box.x + box.w)),
@@ -1577,22 +1860,51 @@
         else if (m === dt) ey = box.y;
         else ey = box.y + box.h;
         out +=
-          '<line x1="' + pin.x + '" y1="' + pin.y + '" x2="' + ex + '" y2="' + ey +
-          '" stroke="' + stroke + '" stroke-width="1.6"/>';
+          '<line x1="' +
+          pin.x +
+          '" y1="' +
+          pin.y +
+          '" x2="' +
+          ex +
+          '" y2="' +
+          ey +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="1.6"/>';
       }
       out += schPinLabel(pin, box, opts.pinSize);
     });
     if (title) {
       const ty = opts.titleY == null ? h / 2 + 4 : opts.titleY;
       out +=
-        '<text x="' + w / 2 + '" y="' + ty + '" text-anchor="middle" font-size="' +
-        (opts.titleSize || 13) + '" font-weight="700" fill="' + SCH_INK + '" ' + SCH_FONT + '>' +
-        AC.escapeHtml(title) + '</text>';
+        '<text x="' +
+        w / 2 +
+        '" y="' +
+        ty +
+        '" text-anchor="middle" font-size="' +
+        (opts.titleSize || 13) +
+        '" font-weight="700" fill="' +
+        SCH_INK +
+        '" ' +
+        SCH_FONT +
+        '>' +
+        AC.escapeHtml(title) +
+        '</text>';
       if (subtitle) {
         out +=
-          '<text x="' + w / 2 + '" y="' + (ty + (opts.subGap == null ? 16 : opts.subGap)) +
-          '" text-anchor="middle" font-size="' + (opts.subSize || 9) +
-          '" fill="' + SCH_MUTED + '" ' + SCH_FONT + '>' + AC.escapeHtml(subtitle) + '</text>';
+          '<text x="' +
+          w / 2 +
+          '" y="' +
+          (ty + (opts.subGap == null ? 16 : opts.subGap)) +
+          '" text-anchor="middle" font-size="' +
+          (opts.subSize || 9) +
+          '" fill="' +
+          SCH_MUTED +
+          '" ' +
+          SCH_FONT +
+          '>' +
+          AC.escapeHtml(subtitle) +
+          '</text>';
       }
     }
     return out + '</g>';
@@ -1609,10 +1921,14 @@
     switch (part.type) {
       case 'arduino-uno': {
         const body =
-          '<rect x="228" y="150" width="134" height="120" fill="#ffffff" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
+          '<rect x="228" y="150" width="134" height="120" fill="#ffffff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
           schText(295, 204, 'ATmega328P', { size: 12, weight: '700', fill: SCH_INK }) +
           schText(295, 220, 'DIP-28', { size: 8 }) +
-          '<circle cx="244" cy="164" r="3.2" fill="none" stroke="' + SCH_INK + '" stroke-width="1.1"/>';
+          '<circle cx="244" cy="164" r="3.2" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.1"/>';
         return schModule(part, def, 'ARDUINO UNO R3', '5 V logic', {
           pad: 16,
           fill: '#ffffff',
@@ -1629,7 +1945,9 @@
         /* In schematic view the breadboard is a ghost outline so nets stay
            visible while the IEEE symbols sit on top of the same pin grid. */
         const body =
-          '<line x1="18" y1="210" x2="' + (w - 18) + '" y2="210" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>';
+          '<line x1="18" y1="210" x2="' +
+          (w - 18) +
+          '" y2="210" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6 5"/>';
         return schModule(part, def, 'BREADBOARD', 'internal nets only', {
           pad: 8,
           fill: '#ffffff',
@@ -1647,8 +1965,13 @@
       case 'resistor': {
         const v = fmtOhms(props.value != null ? props.value : 220);
         return (
-          '<path d="M2 ' + cy + ' H16 l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9 H' + (w - 2) +
-          '" fill="none" stroke="' + SCH_INK + '" stroke-width="1.8" stroke-linejoin="miter"/>' +
+          '<path d="M2 ' +
+          cy +
+          ' H16 l4 -9 8 18 8 -18 8 18 8 -18 8 18 4 -9 H' +
+          (w - 2) +
+          '" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8" stroke-linejoin="miter"/>' +
           schText(cx, cy - 14, v, { size: 9, fill: SCH_INK })
         );
       }
@@ -1660,14 +1983,33 @@
           '<g class="meter-part sch-meter">' +
           schLead(55, 260, 55, 188) +
           schLead(135, 260, 135, 188) +
-          '<circle cx="95" cy="118" r="52" fill="#ffffff" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<text x="95" y="128" text-anchor="middle" font-size="28" font-weight="700" fill="' + SCH_INK + '" ' + SCH_FONT + '>' +
-          glyph + '</text>' +
-          '<text data-role="meter-value" x="95" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="' + SCH_INK + '" font-family="ui-monospace,Consolas,monospace">0.00</text>' +
-          '<text data-role="meter-unit" x="95" y="154" text-anchor="middle" font-size="10" fill="' + SCH_MUTED + '" ' + SCH_FONT + '>' +
-          unit + '</text>' +
-          '<text data-role="meter-mode" x="95" y="172" text-anchor="middle" font-size="8" fill="' + SCH_MUTED + '" ' + SCH_FONT + '>' +
-          (mode === 'current' ? 'AMMETER' : mode === 'resistance' ? 'OHMMETER' : 'VOLTMETER') + '</text>' +
+          '<circle cx="95" cy="118" r="52" fill="#ffffff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<text x="95" y="128" text-anchor="middle" font-size="28" font-weight="700" fill="' +
+          SCH_INK +
+          '" ' +
+          SCH_FONT +
+          '>' +
+          glyph +
+          '</text>' +
+          '<text data-role="meter-value" x="95" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="' +
+          SCH_INK +
+          '" font-family="ui-monospace,Consolas,monospace">0.00</text>' +
+          '<text data-role="meter-unit" x="95" y="154" text-anchor="middle" font-size="10" fill="' +
+          SCH_MUTED +
+          '" ' +
+          SCH_FONT +
+          '>' +
+          unit +
+          '</text>' +
+          '<text data-role="meter-mode" x="95" y="172" text-anchor="middle" font-size="8" fill="' +
+          SCH_MUTED +
+          '" ' +
+          SCH_FONT +
+          '>' +
+          (mode === 'current' ? 'AMMETER' : mode === 'resistance' ? 'OHMMETER' : 'VOLTMETER') +
+          '</text>' +
           schText(55, 182, 'COM', { size: 8, fill: SCH_INK }) +
           schText(135, 182, 'VΩA', { size: 8, fill: SCH_INK }) +
           '<g data-role="meter-dial"></g>' +
@@ -1680,13 +2022,23 @@
         return (
           '<g class="led-part">' +
           '<g data-role="glow" opacity="0" display="none">' +
-          '<circle data-role="glow-halo" cx="20" cy="52" r="22" fill="' + c.glow + '" opacity=".45"/>' +
+          '<circle data-role="glow-halo" cx="20" cy="52" r="22" fill="' +
+          c.glow +
+          '" opacity=".45"/>' +
           '</g>' +
           schLead(10, h, 10, 68) +
           schLead(30, h, 30, 68) +
-          '<line x1="10" y1="68" x2="30" y2="68" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<path data-role="led-body" d="M10 44 H30 L20 68 Z" fill="' + c.tint + '" fill-opacity="0.35" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<path d="M32 40 l10 -10 M42 30 h-4 M42 30 v4 M34 52 l10 -10 M44 42 h-4 M44 42 v4" fill="none" stroke="' + SCH_INK + '" stroke-width="1.3"/>' +
+          '<line x1="10" y1="68" x2="30" y2="68" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<path data-role="led-body" d="M10 44 H30 L20 68 Z" fill="' +
+          c.tint +
+          '" fill-opacity="0.35" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<path d="M32 40 l10 -10 M42 30 h-4 M42 30 v4 M34 52 l10 -10 M44 42 h-4 M44 42 v4" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.3"/>' +
           '<circle data-role="glow-hot" cx="20" cy="54" r="3" fill="#ffffff" opacity="0"/>' +
           schText(cx, 36, c.label, { size: 8, fill: SCH_INK }) +
           '</g>'
@@ -1699,13 +2051,28 @@
           schLead(140, 25, 78, 25) +
           schLead(78, 15, 78, 86) +
           schLead(78, 25, 78, 150) +
-          '<line x1="54" y1="86" x2="102" y2="86" stroke="' + SCH_INK + '" stroke-width="3.4"/>' +
-          '<line x1="62" y1="102" x2="94" y2="102" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<line x1="54" y1="118" x2="102" y2="118" stroke="' + SCH_INK + '" stroke-width="3.4"/>' +
-          '<line x1="62" y1="134" x2="94" y2="134" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<line x1="54" y1="150" x2="102" y2="150" stroke="' + SCH_INK + '" stroke-width="3.4"/>' +
-          '<text data-role="battery-label" x="78" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="' + SCH_INK + '" ' + SCH_FONT + '>' +
-          AC.escapeHtml(v) + 'V</text>' +
+          '<line x1="54" y1="86" x2="102" y2="86" stroke="' +
+          SCH_INK +
+          '" stroke-width="3.4"/>' +
+          '<line x1="62" y1="102" x2="94" y2="102" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<line x1="54" y1="118" x2="102" y2="118" stroke="' +
+          SCH_INK +
+          '" stroke-width="3.4"/>' +
+          '<line x1="62" y1="134" x2="94" y2="134" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<line x1="54" y1="150" x2="102" y2="150" stroke="' +
+          SCH_INK +
+          '" stroke-width="3.4"/>' +
+          '<text data-role="battery-label" x="78" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="' +
+          SCH_INK +
+          '" ' +
+          SCH_FONT +
+          '>' +
+          AC.escapeHtml(v) +
+          'V</text>' +
           schText(118, 18, '+', { size: 12, fill: SCH_INK, anchor: 'start' }) +
           schText(118, 40, '−', { size: 12, fill: SCH_INK, anchor: 'start' })
         );
@@ -1716,8 +2083,12 @@
         return (
           schLead(8, 40, 18, 40) +
           schLead(62, 40, 72, 40) +
-          '<circle cx="40" cy="40" r="22" fill="#fff" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<path d="M27 40 c4 -11 8 -11 12 0 s8 11 12 0" fill="none" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
+          '<circle cx="40" cy="40" r="22" fill="#fff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<path d="M27 40 c4 -11 8 -11 12 0 s8 11 12 0" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
           schText(40, 74, v + ' V · ' + f + ' Hz', { size: 8 })
         );
       }
@@ -1726,8 +2097,12 @@
         return (
           schLead(10, h, 10, 62) +
           schLead(30, h, 30, 62) +
-          '<line x1="2" y1="50" x2="38" y2="50" stroke="' + SCH_INK + '" stroke-width="2.4"/>' +
-          '<line x1="2" y1="62" x2="38" y2="62" stroke="' + SCH_INK + '" stroke-width="2.4"/>' +
+          '<line x1="2" y1="50" x2="38" y2="50" stroke="' +
+          SCH_INK +
+          '" stroke-width="2.4"/>' +
+          '<line x1="2" y1="62" x2="38" y2="62" stroke="' +
+          SCH_INK +
+          '" stroke-width="2.4"/>' +
           schText(4, 44, '+', { size: 11, fill: SCH_INK, anchor: 'start' }) +
           schText(cx, 40, val + ' µF', { size: 8, fill: SCH_INK })
         );
@@ -1738,13 +2113,25 @@
           schLead(44, 4, 44, 28) +
           schLead(4, 64, 4, 42) +
           schLead(44, 64, 44, 42) +
-          '<line x1="4" y1="28" x2="18" y2="28" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
-          '<line x1="32" y1="28" x2="44" y2="28" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
-          '<line x1="4" y1="42" x2="18" y2="42" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
-          '<line x1="32" y1="42" x2="44" y2="42" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
+          '<line x1="4" y1="28" x2="18" y2="28" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
+          '<line x1="32" y1="28" x2="44" y2="28" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
+          '<line x1="4" y1="42" x2="18" y2="42" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
+          '<line x1="32" y1="42" x2="44" y2="42" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
           '<g data-role="cap">' +
-          '<line x1="18" y1="22" x2="32" y2="22" stroke="' + SCH_INK + '" stroke-width="2"/>' +
-          '<line x1="25" y1="16" x2="25" y2="22" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
+          '<line x1="18" y1="22" x2="32" y2="22" stroke="' +
+          SCH_INK +
+          '" stroke-width="2"/>' +
+          '<line x1="25" y1="16" x2="25" y2="22" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
           '</g>' +
           schText(25, 56, 'SW', { size: 8, fill: SCH_INK })
         );
@@ -1753,9 +2140,13 @@
         return (
           schLead(5, 63, 5, 40) +
           schLead(45, 63, 45, 40) +
-          '<path d="M5 40 H14 l4 -8 6 16 6 -16 6 16 4 -8 H45" fill="none" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
+          '<path d="M5 40 H14 l4 -8 6 16 6 -16 6 16 4 -8 H45" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
           schLead(25, 3, 25, 28) +
-          '<path d="M21 28 L25 36 L29 28 Z" fill="' + SCH_INK + '"/>' +
+          '<path d="M21 28 L25 36 L29 28 Z" fill="' +
+          SCH_INK +
+          '"/>' +
           schText(25, 54, v + '%', { size: 8, fill: SCH_INK })
         );
       }
@@ -1763,9 +2154,15 @@
         return (
           schLead(96, 211, 96, 156) +
           schLead(116, 211, 116, 156) +
-          '<circle cx="106" cy="104" r="48" fill="#fff" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<path d="M90 86 v36 l28 -18 z" fill="' + SCH_INK + '"/>' +
-          '<g data-role="waves" opacity="0" fill="none" stroke="' + SCH_INK + '" stroke-width="1.8" stroke-linecap="round">' +
+          '<circle cx="106" cy="104" r="48" fill="#fff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<path d="M90 86 v36 l28 -18 z" fill="' +
+          SCH_INK +
+          '"/>' +
+          '<g data-role="waves" opacity="0" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8" stroke-linecap="round">' +
           '<path d="M162 88c10-9 10-28 0-37"/><path d="M174 96c17-14 17-43 0-57"/>' +
           '</g>' +
           schText(106, 168, 'BZ', { size: 10, fill: SCH_INK })
@@ -1775,9 +2172,15 @@
         return (
           schLead(2, 30, 2, 16) +
           schLead(62, 30, 62, 16) +
-          '<circle cx="34" cy="16" r="14" fill="#fff" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
-          '<path d="M20 16 H26 l3 -6 6 12 6 -12 3 6 H48" fill="none" stroke="' + SCH_INK + '" stroke-width="1.4"/>' +
-          '<path d="M46 2 l-8 8 M50 4 l-8 8" fill="none" stroke="' + SCH_INK + '" stroke-width="1.2"/>' +
+          '<circle cx="34" cy="16" r="14" fill="#fff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
+          '<path d="M20 16 H26 l3 -6 6 12 6 -12 3 6 H48" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.4"/>' +
+          '<path d="M46 2 l-8 8 M50 4 l-8 8" fill="none" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.2"/>' +
           schText(34, 8, light + '%', { size: 7 })
         );
       }
@@ -1791,10 +2194,18 @@
           schLead(23, 125, 23, 72) +
           schLead(43, 125, 43, 72) +
           schLead(63, 125, 63, 78) +
-          '<line x1="3" y1="78" x2="23" y2="72" stroke="' + SCH_INK + '" stroke-width="1.5"/>' +
-          '<line x1="63" y1="78" x2="43" y2="72" stroke="' + SCH_INK + '" stroke-width="1.5"/>' +
-          '<line x1="10" y1="72" x2="58" y2="72" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<path data-role="rgb-body" d="M14 40 H54 L34 72 Z" fill="#e6e9ee" fill-opacity="0.4" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
+          '<line x1="3" y1="78" x2="23" y2="72" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.5"/>' +
+          '<line x1="63" y1="78" x2="43" y2="72" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.5"/>' +
+          '<line x1="10" y1="72" x2="58" y2="72" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<path data-role="rgb-body" d="M14 40 H54 L34 72 Z" fill="#e6e9ee" fill-opacity="0.4" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
           schText(20, 58, 'R', { size: 8, fill: '#d33a2c' }) +
           schText(34, 54, 'G', { size: 8, fill: '#2f9e44' }) +
           schText(48, 58, 'B', { size: 8, fill: '#245cff' }) +
@@ -1804,16 +2215,38 @@
         );
       case 'seven-segment': {
         const body =
-          '<rect x="24" y="28" width="54" height="84" fill="#ffffff" stroke="' + SCH_INK + '" stroke-width="1.6"/>' +
-          '<text x="51" y="88" text-anchor="middle" font-size="42" font-family="ui-monospace,Consolas,monospace" fill="' + SCH_INK + '">8</text>';
-        return schModule(part, def, '7-SEG', '', { body: body, pinSize: 6.2, titleY: 22, titleSize: 9, pad: 10 });
+          '<rect x="24" y="28" width="54" height="84" fill="#ffffff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.6"/>' +
+          '<text x="51" y="88" text-anchor="middle" font-size="42" font-family="ui-monospace,Consolas,monospace" fill="' +
+          SCH_INK +
+          '">8</text>';
+        return schModule(part, def, '7-SEG', '', {
+          body: body,
+          pinSize: 6.2,
+          titleY: 22,
+          titleSize: 9,
+          pad: 10,
+        });
       }
       case 'lcd': {
         const body =
-          '<rect x="40" y="40" width="550" height="196" fill="#ffffff" stroke="' + SCH_INK + '" stroke-width="1.8"/>' +
-          '<text data-role="lcd0" x="58" y="128" xml:space="preserve" font-family="ui-monospace,Consolas,monospace" font-size="36" fill="' + SCH_INK + '">                </text>' +
-          '<text data-role="lcd1" x="58" y="196" xml:space="preserve" font-family="ui-monospace,Consolas,monospace" font-size="36" fill="' + SCH_INK + '">                </text>';
-        return schModule(part, def, 'LCD 16×2', '', { body: body, pinSize: 6.2, titleY: 268, titleSize: 12, pad: 16 });
+          '<rect x="40" y="40" width="550" height="196" fill="#ffffff" stroke="' +
+          SCH_INK +
+          '" stroke-width="1.8"/>' +
+          '<text data-role="lcd0" x="58" y="128" xml:space="preserve" font-family="ui-monospace,Consolas,monospace" font-size="36" fill="' +
+          SCH_INK +
+          '">                </text>' +
+          '<text data-role="lcd1" x="58" y="196" xml:space="preserve" font-family="ui-monospace,Consolas,monospace" font-size="36" fill="' +
+          SCH_INK +
+          '">                </text>';
+        return schModule(part, def, 'LCD 16×2', '', {
+          body: body,
+          pinSize: 6.2,
+          titleY: 268,
+          titleSize: 12,
+          pad: 16,
+        });
       }
       case 'servo':
         return schModule(part, def, 'SERVO', 'SG90', {

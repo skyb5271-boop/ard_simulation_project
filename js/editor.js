@@ -124,7 +124,7 @@
       const lines = src.split('\n').length;
       if (lines !== this._lastLineCount) {
         let gut = '';
-        for (let i = 1; i <= lines; i++) gut += (i === lines ? String(i) : String(i) + '\n');
+        for (let i = 1; i <= lines; i++) gut += i === lines ? String(i) : String(i) + '\n';
         this.gutter.textContent = gut;
         this._lastLineCount = lines;
       }

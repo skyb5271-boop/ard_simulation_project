@@ -25,38 +25,75 @@ class MockSim {
     this.input = '';
     this.lcdText = [];
   }
-  now() { return this.t; }
-  advance(ms) { this.t += ms; }
-  setPinMode(pin, mode) { (this.pins[pin] = this.pins[pin] || {}).mode = mode; }
+  now() {
+    return this.t;
+  }
+  advance(ms) {
+    this.t += ms;
+  }
+  setPinMode(pin, mode) {
+    (this.pins[pin] = this.pins[pin] || {}).mode = mode;
+  }
   writeDigital(pin, v) {
     const p = (this.pins[pin] = this.pins[pin] || {});
     p.value = v;
     p.mode = 1;
     p.writes = (p.writes || 0) + 1;
   }
-  readDigital(pin) { return (this.pins[pin] && this.pins[pin].value) || 0; }
-  writeAnalog(pin, v) { this.pins[pin] = Object.assign(this.pins[pin] || {}, { value: v, mode: 1, pwm: v }); }
-  readAnalog(ch) { return this.analog[ch] || 0; }
-  tone(pin, f, d) { this.tones.push({ pin, f, d }); }
+  readDigital(pin) {
+    return (this.pins[pin] && this.pins[pin].value) || 0;
+  }
+  writeAnalog(pin, v) {
+    this.pins[pin] = Object.assign(this.pins[pin] || {}, { value: v, mode: 1, pwm: v });
+  }
+  readAnalog(ch) {
+    return this.analog[ch] || 0;
+  }
+  tone(pin, f, d) {
+    this.tones.push({ pin, f, d });
+  }
   noTone() {}
-  pulseIn() { return 1000; }
-  servoAttach(pin) { this.servos.push({ pin, angle: 90 }); return this.servos.length - 1; }
-  servoWrite(id, a) { if (this.servos[id]) this.servos[id].angle = a; }
-  servoRead(id) { return this.servos[id] ? this.servos[id].angle : 90; }
-  lcdBind() { return 0; }
-  lcdClear() { this.lcdText.push('CLEAR'); }
+  pulseIn() {
+    return 1000;
+  }
+  servoAttach(pin) {
+    this.servos.push({ pin, angle: 90 });
+    return this.servos.length - 1;
+  }
+  servoWrite(id, a) {
+    if (this.servos[id]) this.servos[id].angle = a;
+  }
+  servoRead(id) {
+    return this.servos[id] ? this.servos[id].angle : 90;
+  }
+  lcdBind() {
+    return 0;
+  }
+  lcdClear() {
+    this.lcdText.push('CLEAR');
+  }
   lcdSetCursor() {}
-  lcdPrint(id, buffer) { this.lcdText = buffer.map((s) => s); }
-  serialWrite(s) { this.serial += s; }
-  serialAvailable() { return this.input.length; }
+  lcdPrint(id, buffer) {
+    this.lcdText = buffer.map((s) => s);
+  }
+  serialWrite(s) {
+    this.serial += s;
+  }
+  serialAvailable() {
+    return this.input.length;
+  }
   serialRead() {
     if (!this.input.length) return -1;
     const c = this.input.charCodeAt(0);
     this.input = this.input.slice(1);
     return c;
   }
-  serialPeek() { return this.serialAvailable() ? this.input.charCodeAt(0) : -1; }
-  warn(m) { console.log('WARN:', m); }
+  serialPeek() {
+    return this.serialAvailable() ? this.input.charCodeAt(0) : -1;
+  }
+  warn(m) {
+    console.log('WARN:', m);
+  }
 }
 
 function run(code, maxSteps = 200000, sim = new MockSim()) {
@@ -95,14 +132,17 @@ function section(s) {
 
 section('1. blink / setup + loop');
 {
-  const r = run(`
+  const r = run(
+    `
     int led = 13;
     void setup() { pinMode(led, OUTPUT); }
     void loop() {
       digitalWrite(led, HIGH); delay(100);
       digitalWrite(led, LOW);  delay(50);
     }
-  `, 40);
+  `,
+    40
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('pin 13 used', !!r.sim.pins.D13, r.sim.pins);
   ok('pin 13 toggles', r.sim.pins.D13.writes >= 4, r.sim.pins.D13);
@@ -111,7 +151,8 @@ section('1. blink / setup + loop');
 
 section('2. for loop, array, function');
 {
-  const r = run(`
+  const r = run(
+    `
     int total = 0;
     int sum(int a, int b) { return a + b; }
     void setup() {
@@ -123,7 +164,9 @@ section('2. for loop, array, function');
       Serial.print("total="); Serial.print(total); Serial.print(" j="); Serial.println(j);
     }
     void loop() {}
-  `, 2000);
+  `,
+    2000
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('array sum = 15', /total=15/.test(r.sim.serial), r.sim.serial);
   ok('while/do j = 0', /j=0/.test(r.sim.serial), r.sim.serial);
@@ -131,7 +174,8 @@ section('2. for loop, array, function');
 
 section('3. switch / strings / String class');
 {
-  const r = run(`
+  const r = run(
+    `
     String greeting = "hello";
     char letters[4] = "abc";
     void setup() {
@@ -151,7 +195,9 @@ section('3. switch / strings / String class');
       Serial.println(both);
     }
     void loop() {}
-  `, 2000);
+  `,
+    2000
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const lines = r.sim.serial.trim().split('\n');
   ok('switch two', lines[0] === 'two', lines[0]);
@@ -163,7 +209,8 @@ section('3. switch / strings / String class');
 
 section('4. arithmetic / map / constrain / millis (delay advances time)');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() {
       unsigned long start = millis();
       delay(250);
@@ -178,7 +225,9 @@ section('4. arithmetic / map / constrain / millis (delay advances time)');
       Serial.println(5 % 2);
     }
     void loop() {}
-  `, 3000);
+  `,
+    3000
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
   ok('elapsed 250', L[0] === '250', L[0]);
@@ -193,7 +242,8 @@ section('4. arithmetic / map / constrain / millis (delay advances time)');
 
 section('5. servo / tone / LCD / analog');
 {
-  const r = run(`
+  const r = run(
+    `
     #include <Servo.h>
     Servo arm;
     #define BUZZER 8
@@ -211,7 +261,9 @@ section('5. servo / tone / LCD / analog');
       Serial.println(v);
     }
     void loop() {}
-  `, 3000);
+  `,
+    3000
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('servo attached', r.sim.servos.length === 1, r.sim.servos);
   ok('servo angle 90', r.sim.servos[0] && r.sim.servos[0].angle === 90, r.sim.servos[0]);
@@ -223,7 +275,8 @@ section('5. servo / tone / LCD / analog');
 
 section('6. LCD wiring behaviour');
 {
-  const r = run(`
+  const r = run(
+    `
     #include <LiquidCrystal.h>
     LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
     void setup() {
@@ -235,7 +288,9 @@ section('6. LCD wiring behaviour');
       lcd.print("Hello!");
     }
     void loop() {}
-  `, 3000);
+  `,
+    3000
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('LCD row 0 text', r.sim.lcdText[0] && r.sim.lcdText[0].startsWith('Temp: 23.50'), r.sim.lcdText);
   ok('LCD row 1 text', r.sim.lcdText[1] && r.sim.lcdText[1].startsWith('Hello!'), r.sim.lcdText);
@@ -243,7 +298,8 @@ section('6. LCD wiring behaviour');
 
 section('7. serial input');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() { Serial.begin(9600); }
     void loop() {
       if (Serial.available() > 0) {
@@ -253,7 +309,10 @@ section('7. serial input');
         if (c == 's') { Serial.println("stop"); }
       }
     }
-  `, 3000, Object.assign(new MockSim(), { input: 'sx' }));
+  `,
+    3000,
+    Object.assign(new MockSim(), { input: 'sx' })
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('serial echo', /got s/.test(r.sim.serial) && /got x/.test(r.sim.serial), r.sim.serial);
   ok('char comparison', /stop/.test(r.sim.serial), r.sim.serial);
@@ -262,24 +321,36 @@ section('7. serial input');
 section('8. parse errors and runtime errors are reported with lines');
 {
   const r1 = run(`void setup() { pinMode(13, OUTPUT) } void loop() {}`);
-  ok('missing semicolon reported', !!r1.error && r1.error.line > 0, r1.error && r1.error.message + ' @' + r1.error.line);
+  ok(
+    'missing semicolon reported',
+    !!r1.error && r1.error.line > 0,
+    r1.error && r1.error.message + ' @' + r1.error.line
+  );
   const r2 = run(`void setup() { undefinedThing(3); } void loop() {}`);
-  ok('unknown function reported', !!r2.error && /not declared/.test(r2.error.message), r2.error && r2.error.message);
+  ok(
+    'unknown function reported',
+    !!r2.error && /not declared/.test(r2.error.message),
+    r2.error && r2.error.message
+  );
 }
 
 section('9. loops without delay are sliced (no hang)');
 {
-  const r = run(`
+  const r = run(
+    `
     int n = 0;
     void setup() { }
     void loop() { while (true) { n++; if (n > 100000) n = 0; } }
-  `, 5000);
+  `,
+    5000
+  );
   ok('slice yields keep it responsive', r.steps < 6000, r.steps);
 }
 
 section('10. globals persist across loop calls, static-ish');
 {
-  const r = run(`
+  const r = run(
+    `
     int count = 0;
     int history[4];
     void setup() { Serial.begin(9600); }
@@ -289,7 +360,9 @@ section('10. globals persist across loop calls, static-ish');
       Serial.println(count);
       delay(10);
     }
-  `, 300);
+  `,
+    300
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const nums = r.sim.serial.trim().split('\n').map(Number);
   ok('counter increments', nums.length > 5 && nums[0] === 1 && nums[1] === 2, nums.slice(0, 5));
@@ -298,7 +371,8 @@ section('10. globals persist across loop calls, static-ish');
 console.log('\n────────────────────────────');
 section('11. static local variables keep their value across calls');
 {
-  const r = run(`
+  const r = run(
+    `
     void counter() {
       static int n = 0;
       n++;
@@ -306,20 +380,26 @@ section('11. static local variables keep their value across calls');
     }
     void setup() { Serial.begin(9600); }
     void loop() { counter(); delay(10); }
-  `, 200);
+  `,
+    200
+  );
   ok('no error', !r.error, r.error && r.error.message);
   ok('static counter prints 1234...', /^1234/.test(r.sim.serial), r.sim.serial.slice(0, 20));
-  const r2 = run(`
+  const r2 = run(
+    `
     void c() { static int n; n++; Serial.print(n); }
     void setup() { Serial.begin(9600); }
     void loop() { c(); delay(10); }
-  `, 100);
+  `,
+    100
+  );
   ok('static without initialiser starts at 0', /^1/.test(r2.sim.serial), r2.sim.serial.slice(0, 10));
 }
 
 section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
 {
-  const r = run(`
+  const r = run(
+    `
     #define DEBUG 1
     #ifdef DEBUG
     int value = 7;
@@ -328,9 +408,12 @@ section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
     #endif
     void setup() { Serial.begin(9600); Serial.println(value); }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('ifdef keeps first branch', /^7/.test(r.sim.serial), r.sim.serial);
-  const r2 = run(`
+  const r2 = run(
+    `
     #ifndef FEATURE
     int x = 3;
     #else
@@ -345,9 +428,12 @@ section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
     #endif
     void setup() { Serial.begin(9600); Serial.println(x); Serial.println(y); }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('ifndef/#if/#elif/#else select correctly', r2.sim.serial.trim() === '3\n2', r2.sim.serial);
-  const r3 = run(`
+  const r3 = run(
+    `
     // #ifdef NOPE
     /* #ifdef NOPE */
     #ifdef NOPE
@@ -355,16 +441,23 @@ section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
     #endif
     void setup() { Serial.begin(9600); Serial.println(5); }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('directives inside comments are ignored', /5/.test(r3.sim.serial), r3.sim.serial);
   const r4 = run('#ifdef X\n    void setup() {}', 100);
-  ok('missing #endif is reported', !!r4.error && /#endif/.test(r4.error.message), r4.error && r4.error.message);
+  ok(
+    'missing #endif is reported',
+    !!r4.error && /#endif/.test(r4.error.message),
+    r4.error && r4.error.message
+  );
 }
 
 console.log('\n────────────────────────────');
 section('13. pointers to variables and array elements');
 {
-  const r = run(`
+  const r = run(
+    `
     void f(int *p) { *p = 5; }
     void setup() {
       Serial.begin(9600);
@@ -380,19 +473,33 @@ section('13. pointers to variables and array elements');
       Serial.println(a);
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
-  ok("call through pointer, array element pointer, deref read", r.sim.serial.trim() === "5\n9\n6", r.sim.serial);
-  const r2 = run(`
+  ok(
+    'call through pointer, array element pointer, deref read',
+    r.sim.serial.trim() === '5\n9\n6',
+    r.sim.serial
+  );
+  const r2 = run(
+    `
     void setup() { int a = 0; int *p = &a; int *q = p + 1; }
     void loop() {}
-  `, 100);
-  ok('pointer arithmetic gives a clear error', !!r2.error && /Pointer arithmetic/.test(r2.error.message), r2.error && r2.error.message);
+  `,
+    100
+  );
+  ok(
+    'pointer arithmetic gives a clear error',
+    !!r2.error && /Pointer arithmetic/.test(r2.error.message),
+    r2.error && r2.error.message
+  );
 }
 
 section('14. Arduino Uno integer widths and wrapping');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() {
       Serial.begin(9600);
       int x = 200 * 200;
@@ -403,24 +510,43 @@ section('14. Arduino Uno integer widths and wrapping');
       Serial.println(u);
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
-  ok('signed int wraps at 16 bits and unsigned int wraps at 65536', r.sim.serial.trim() === '-25536\n0', r.sim.serial);
+  ok(
+    'signed int wraps at 16 bits and unsigned int wraps at 65536',
+    r.sim.serial.trim() === '-25536\n0',
+    r.sim.serial
+  );
 }
 
 section('15. silent mistakes become errors');
 {
   const r1 = run(`void setup(){ const int x = 1; x = 2; } void loop(){}`, 100);
-  ok('assigning to const is an error', !!r1.error && /const/.test(r1.error.message), r1.error && r1.error.message);
+  ok(
+    'assigning to const is an error',
+    !!r1.error && /const/.test(r1.error.message),
+    r1.error && r1.error.message
+  );
   const r2 = run(`void setup(){ int x = "hi"; } void loop(){}`, 100);
-  ok('string into int is an error', !!r2.error && /string/.test(r2.error.message), r2.error && r2.error.message);
+  ok(
+    'string into int is an error',
+    !!r2.error && /string/.test(r2.error.message),
+    r2.error && r2.error.message
+  );
   const r3 = run(`void setup(){ int a[3]; a[3] = 1; } void loop(){}`, 100);
-  ok('array write out of bounds is an error', !!r3.error && /out of bounds/.test(r3.error.message), r3.error && r3.error.message);
+  ok(
+    'array write out of bounds is an error',
+    !!r3.error && /out of bounds/.test(r3.error.message),
+    r3.error && r3.error.message
+  );
 }
 
 section('16. C++ extras: enum, 2D arrays, range-for, macros, EEPROM/Wire');
 {
-  const r = run(`
+  const r = run(
+    `
     enum Color { RED, GREEN = 5, BLUE };
     #define SQ(x) ((x) * (x))
     void setup() {
@@ -440,9 +566,47 @@ section('16. C++ extras: enum, 2D arrays, range-for, macros, EEPROM/Wire');
       Wire.endTransmission();
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
-  ok('enum values, 2D index, range-for, macro, EEPROM', r.sim.serial.trim() === '6\n6\n6\n16\n7', r.sim.serial);
+  ok(
+    'enum values, 2D index, range-for, macro, EEPROM',
+    r.sim.serial.trim() === '6\n6\n6\n16\n7',
+    r.sim.serial
+  );
+}
+
+section('17. struct, class and references');
+{
+  const r = run(
+    `
+    struct Point { int x; int y; };
+    class Box { public: int w; int h; };
+    void bump(int &v) { v = v + 2; }
+    void setup() {
+      Serial.begin(9600);
+      Point p = {3, 4};
+      p.x = p.x + p.y;
+      Serial.println(p.x);
+      Box b = {5, 6};
+      Serial.println(b.w * b.h);
+      int a = 10;
+      bump(a);
+      int &r = a;
+      r = r + 3;
+      Serial.println(a);
+    }
+    void loop() {}
+  `,
+    100
+  );
+  ok('no error', !r.error, r.error && r.error.message);
+  ok(
+    'struct field, class field, reference parameter/local',
+    r.sim.serial.trim() === '7\n30\n15',
+    r.sim.serial
+  );
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');

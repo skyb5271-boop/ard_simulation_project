@@ -9,8 +9,21 @@ ctx.window = ctx;
 ctx.globalThis = ctx;
 ctx.performance = { now: () => Date.now() };
 vm.createContext(ctx);
-['core', 'parts-art', 'lexer', 'parser', 'runtime', 'catalog', 'netlist', 'sim', 'runner', 'examples'].forEach((f) => {
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), ctx, { filename: f + '.js' });
+[
+  'core',
+  'parts-art',
+  'lexer',
+  'parser',
+  'runtime',
+  'catalog',
+  'netlist',
+  'sim',
+  'runner',
+  'examples',
+].forEach((f) => {
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8'), ctx, {
+    filename: f + '.js',
+  });
 });
 const AC = ctx.AC;
 
@@ -179,11 +192,25 @@ console.log('\nC. potentiometer');
 
   /* the knob graphic follows the property */
   const part = pot;
-  const el = { q: null, querySelector() { return el.q; }, };
-  el.q = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const el = {
+    q: null,
+    querySelector() {
+      return el.q;
+    },
+  };
+  el.q = {
+    attrs: {},
+    setAttribute(k, v) {
+      this.attrs[k] = v;
+    },
+  };
   AC.catalog.potentiometer.update(el, part, {});
   const t = el.q.attrs.transform;
-  ok('knob rotates across its sweep', t === 'rotate(-135 123.56896 163.419)' || /rotate\(-?[\d.]+ /.test(t), t);
+  ok(
+    'knob rotates across its sweep',
+    t === 'rotate(-135 123.56896 163.419)' || /rotate\(-?[\d.]+ /.test(t),
+    t
+  );
   part.props.value = 100;
   AC.catalog.potentiometer.update(el, part, {});
   ok('knob reaches +135 at 100 %', /rotate\(135 /.test(el.q.attrs.transform), el.q.attrs.transform);
@@ -267,10 +294,16 @@ console.log('\nF. servo');
   rt.callMethod(servo, 'write', [400], 1);
   ok('write clamps to 180', sim.states()[s.id].servoAngle === 180);
   /* Pulling the supply stops the motor from holding its position. */
-  p.wires = p.wires.filter((w) => !(w.a.part === s.id && w.a.pin === 'V') && !(w.b.part === s.id && w.b.pin === 'V'));
+  p.wires = p.wires.filter(
+    (w) => !(w.a.part === s.id && w.a.pin === 'V') && !(w.b.part === s.id && w.b.pin === 'V')
+  );
   sim.rebuild();
   rt.callMethod(servo, 'write', [90], 1);
-  ok('servo stops responding when its supply is removed', sim.states()[s.id].servoAngle === 180, sim.states()[s.id].servoAngle);
+  ok(
+    'servo stops responding when its supply is removed',
+    sim.states()[s.id].servoAngle === 180,
+    sim.states()[s.id].servoAngle
+  );
 
   const p2 = rig();
   const s2 = add(p2, 'servo', 700, 0);
@@ -358,7 +391,11 @@ console.log('\nH. seven-segment');
   const sim2 = new AC.Sim(p2);
   sim2.setPinMode('D2', OUT);
   sim2.writeDigital('D2', 0);
-  ok('common-anode segment lights on LOW', sim2.states()[seg2.id].segments[0] === true, sim2.states()[seg2.id]);
+  ok(
+    'common-anode segment lights on LOW',
+    sim2.states()[seg2.id].segments[0] === true,
+    sim2.states()[seg2.id]
+  );
   sim2.writeDigital('D2', 1);
   ok('common-anode segment off on HIGH', sim2.states()[seg2.id].segments[0] === false);
 }
@@ -383,7 +420,10 @@ console.log('\nI. RGB LED');
   ok('red channel lights', sim.states()[rgb.id].rgb.r > 0.45);
   ok('green and blue stay off', sim.states()[rgb.id].rgb.g === 0 && sim.states()[rgb.id].rgb.b === 0);
   sim.writeAnalog('D10', 128);
-  ok('green channel is partial on PWM', sim.states()[rgb.id].rgb.g > 0.25 && sim.states()[rgb.id].rgb.g < 0.9);
+  ok(
+    'green channel is partial on PWM',
+    sim.states()[rgb.id].rgb.g > 0.25 && sim.states()[rgb.id].rgb.g < 0.9
+  );
   sim.writeDigital('D9', 0);
   sim.writeDigital('D10', 0);
   sim.writeDigital('D11', 1);
@@ -413,10 +453,18 @@ console.log('\nJ. LCD 16x2');
   ok('print() writes row 0', /^CircuitLab\s*$/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd);
   rt.callMethod(dev, 'setCursor', [0, 1], 1);
   rt.callMethod(dev, 'print', ['Hello, Arduino!'], 1);
-  ok('row 1 shows the second line', /^Hello, Arduino!\s*$/.test(sim.states()[lcd.id].lcd[1]), sim.states()[lcd.id].lcd);
+  ok(
+    'row 1 shows the second line',
+    /^Hello, Arduino!\s*$/.test(sim.states()[lcd.id].lcd[1]),
+    sim.states()[lcd.id].lcd
+  );
   rt.callMethod(dev, 'setCursor', [0, 0], 1);
   rt.callMethod(dev, 'print', ['OK'], 1);
-  ok('print() overprints at the cursor', /^OKrcuitLab/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
+  ok(
+    'print() overprints at the cursor',
+    /^OKrcuitLab/.test(sim.states()[lcd.id].lcd[0]),
+    sim.states()[lcd.id].lcd[0]
+  );
   rt.callMethod(dev, 'clear', [], 1);
   ok('clear() empties both rows', sim.states()[lcd.id].lcd.join('').trim() === '', sim.states()[lcd.id].lcd);
 
@@ -425,33 +473,59 @@ console.log('\nJ. LCD 16x2');
   ok('print(255, HEX) prints FF', /^FF/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
   rt.callMethod(dev, 'clear', [], 1);
   rt.callMethod(dev, 'print', [1.5], 1);
-  ok('print(float) keeps two decimals', /^1\.50/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
+  ok(
+    'print(float) keeps two decimals',
+    /^1\.50/.test(sim.states()[lcd.id].lcd[0]),
+    sim.states()[lcd.id].lcd[0]
+  );
 
   /* Scroll commands move the visible window over the display RAM. */
   rt.callMethod(dev, 'clear', [], 1);
   rt.callMethod(dev, 'print', ['ABCDEFGHIJKLMNOP'], 1);
   rt.callMethod(dev, 'scrollDisplayLeft', [], 1);
-  ok('scrollDisplayLeft moves the text left', /^BCDEFGHIJKLMNOP\s$/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
+  ok(
+    'scrollDisplayLeft moves the text left',
+    /^BCDEFGHIJKLMNOP\s$/.test(sim.states()[lcd.id].lcd[0]),
+    sim.states()[lcd.id].lcd[0]
+  );
   rt.callMethod(dev, 'scrollDisplayRight', [], 1);
-  ok('scrollDisplayRight restores the position', /^ABCDEFGHIJKLMNOP$/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
+  ok(
+    'scrollDisplayRight restores the position',
+    /^ABCDEFGHIJKLMNOP$/.test(sim.states()[lcd.id].lcd[0]),
+    sim.states()[lcd.id].lcd[0]
+  );
 
   /* Autoscroll keeps the newest characters at the right edge. */
   rt.callMethod(dev, 'clear', [], 1);
   rt.callMethod(dev, 'autoscroll', [], 1);
   rt.callMethod(dev, 'print', ['0123456789ABCDEFGHIJ'], 1);
-  ok('autoscroll scrolls long text', sim.states()[lcd.id].lcd[0] === '56789ABCDEFGHIJ ', JSON.stringify(sim.states()[lcd.id].lcd[0]));
+  ok(
+    'autoscroll scrolls long text',
+    sim.states()[lcd.id].lcd[0] === '56789ABCDEFGHIJ ',
+    JSON.stringify(sim.states()[lcd.id].lcd[0])
+  );
   rt.callMethod(dev, 'noAutoscroll', [], 1);
 
   /* noDisplay() blanks the panel but keeps the buffered text. */
   rt.callMethod(dev, 'clear', [], 1);
   rt.callMethod(dev, 'print', ['Visible'], 1);
   rt.callMethod(dev, 'noDisplay', [], 1);
-  ok('noDisplay() blanks the panel', sim.states()[lcd.id].lcd.join('').trim() === '', sim.states()[lcd.id].lcd);
+  ok(
+    'noDisplay() blanks the panel',
+    sim.states()[lcd.id].lcd.join('').trim() === '',
+    sim.states()[lcd.id].lcd
+  );
   rt.callMethod(dev, 'display', [], 1);
-  ok('display() restores the buffered text', /^Visible/.test(sim.states()[lcd.id].lcd[0]), sim.states()[lcd.id].lcd[0]);
+  ok(
+    'display() restores the buffered text',
+    /^Visible/.test(sim.states()[lcd.id].lcd[0]),
+    sim.states()[lcd.id].lcd[0]
+  );
 
   /* Removing VDD blanks the display immediately. */
-  p.wires = p.wires.filter((w) => !(w.a.part === lcd.id && w.a.pin === 'VDD') && !(w.b.part === lcd.id && w.b.pin === 'VDD'));
+  p.wires = p.wires.filter(
+    (w) => !(w.a.part === lcd.id && w.a.pin === 'VDD') && !(w.b.part === lcd.id && w.b.pin === 'VDD')
+  );
   sim.rebuild();
   ok('unpowered LCD goes blank', sim.states()[lcd.id].lcd.join('').trim() === '', sim.states()[lcd.id].lcd);
 }
@@ -562,7 +636,11 @@ console.log('\nN. missing return paths and power');
   const simSeg = new AC.Sim(pSeg);
   simSeg.setPinMode('D2', OUT);
   simSeg.writeDigital('D2', 1);
-  ok('7-segment with a floating common stays dark', simSeg.states()[seg.id].segments.every((v) => !v), simSeg.states()[seg.id]);
+  ok(
+    '7-segment with a floating common stays dark',
+    simSeg.states()[seg.id].segments.every((v) => !v),
+    simSeg.states()[seg.id]
+  );
 
   /* Piezo with only one leg connected, or with both legs shorted. */
   const pBz = rig();
@@ -650,11 +728,19 @@ console.log('\nN. missing return paths and power');
   const wrong = rtLcd.makeLCD([7, 11, 5, 4, 3, 2]);
   rtLcd.callMethod(wrong, 'begin', [16, 2], 1);
   rtLcd.callMethod(wrong, 'print', ['nope'], 1);
-  ok('LCD bound to an unwired RS pin stays blank', (simLcd.states()[lcd.id].lcd || []).join('').trim() === '', simLcd.states()[lcd.id].lcd);
+  ok(
+    'LCD bound to an unwired RS pin stays blank',
+    (simLcd.states()[lcd.id].lcd || []).join('').trim() === '',
+    simLcd.states()[lcd.id].lcd
+  );
   const right = rtLcd.makeLCD([12, 11, 5, 4, 3, 2]);
   rtLcd.callMethod(right, 'begin', [16, 2], 1);
   rtLcd.callMethod(right, 'print', ['yes'], 1);
-  ok('LCD bound to the wired RS pin updates', /^yes/.test(simLcd.states()[lcd.id].lcd[0]), simLcd.states()[lcd.id].lcd);
+  ok(
+    'LCD bound to the wired RS pin updates',
+    /^yes/.test(simLcd.states()[lcd.id].lcd[0]),
+    simLcd.states()[lcd.id].lcd
+  );
 }
 
 console.log('\nO. runtime helpers used by components');
@@ -695,7 +781,11 @@ console.log('\nO. runtime helpers used by components');
   const broken = rtLcd.makeLCD([12, 11, 5, 4, 3, 2]);
   rtLcd.callMethod(broken, 'begin', [16, 2], 1);
   rtLcd.callMethod(broken, 'print', ['x'], 1);
-  ok('LCD with an unwired data line stays blank', (simLcd.states()[lcd.id].lcd || []).join('').trim() === '', simLcd.states()[lcd.id].lcd);
+  ok(
+    'LCD with an unwired data line stays blank',
+    (simLcd.states()[lcd.id].lcd || []).join('').trim() === '',
+    simLcd.states()[lcd.id].lcd
+  );
 }
 
 console.log('\nQ. component burn-out errors (fire indication)');
@@ -720,10 +810,22 @@ console.log('\nQ. component burn-out errors (fire indication)');
   link(p, r, '2', led, 'A');
   link(p, led, 'C', p.uno, 'GND');
   sim.rebuild();
-  ok('adding a resistor does not un-burn the LED', sim.states()[led.id].burned === true, sim.states()[led.id]);
-  ok('a burned LED stays dark after the wiring is fixed', sim.states()[led.id].led === 0, sim.states()[led.id]);
+  ok(
+    'adding a resistor does not un-burn the LED',
+    sim.states()[led.id].burned === true,
+    sim.states()[led.id]
+  );
+  ok(
+    'a burned LED stays dark after the wiring is fixed',
+    sim.states()[led.id].led === 0,
+    sim.states()[led.id]
+  );
   sim.repair(led.id);
-  ok('swapping in a new LED (repair) clears the burn', sim.states()[led.id].burned !== true, sim.states()[led.id]);
+  ok(
+    'swapping in a new LED (repair) clears the burn',
+    sim.states()[led.id].burned !== true,
+    sim.states()[led.id]
+  );
   ok('the replacement LED lights', sim.states()[led.id].led > 0.7, sim.states()[led.id]);
   led.props.color = 'green';
   sim.burned[led.id] = { at: 0, sig: 'led|red|' };
@@ -739,7 +841,11 @@ console.log('\nQ. component burn-out errors (fire indication)');
   simRgb.setPinMode('D9', OUT);
   simRgb.writeDigital('D9', 1);
   ok('RGB LED burns without resistors', simRgb.states()[rgb.id].burned === true, simRgb.states()[rgb.id]);
-  ok('burned RGB reports an error', /burned|resistor/i.test(simRgb.states()[rgb.id].warning), simRgb.states()[rgb.id].warning);
+  ok(
+    'burned RGB reports an error',
+    /burned|resistor/i.test(simRgb.states()[rgb.id].warning),
+    simRgb.states()[rgb.id].warning
+  );
 
   /* Electrolytic capacitor reverse polarity. */
   const pCap = rig();
@@ -748,7 +854,11 @@ console.log('\nQ. component burn-out errors (fire indication)');
   link(pCap, cap, '2', pCap.uno, '5V');
   const simCap = new AC.Sim(pCap);
   ok('reversed capacitor is damaged', simCap.states()[cap.id].burned === true, simCap.states()[cap.id]);
-  ok('reversed capacitor reports an error', /damaged|reversed|polarity/i.test(simCap.states()[cap.id].warning), simCap.states()[cap.id].warning);
+  ok(
+    'reversed capacitor reports an error',
+    /damaged|reversed|polarity/i.test(simCap.states()[cap.id].warning),
+    simCap.states()[cap.id].warning
+  );
 
   /* Reverse-powered sensor. */
   const pTmp = rig();
@@ -816,8 +926,16 @@ console.log('\nQ. 9V battery');
   const batShort = add(pShort, 'battery-9v', 0, 0);
   link(pShort, batShort, '+', batShort, '-');
   const simShort = new AC.Sim(pShort);
-  ok('shorted battery reports an error', simShort.states()[batShort.id].error === true, simShort.states()[batShort.id]);
-  ok('shorted battery warns', /short/i.test(simShort.states()[batShort.id].warning), simShort.states()[batShort.id].warning);
+  ok(
+    'shorted battery reports an error',
+    simShort.states()[batShort.id].error === true,
+    simShort.states()[batShort.id]
+  );
+  ok(
+    'shorted battery warns',
+    /short/i.test(simShort.states()[batShort.id].warning),
+    simShort.states()[batShort.id].warning
+  );
 
   const pLow = blank();
   const batLow = add(pLow, 'battery-9v', 0, 0, { voltage: 3 });
@@ -852,7 +970,11 @@ console.log('\nR. AC voltage source');
   const acShort = add(pShort, 'ac-source', 0, 0);
   link(pShort, acShort, '1', acShort, '2');
   const simShort = new AC.Sim(pShort);
-  ok('shorted AC source reports an error', simShort.states()[acShort.id].error === true, simShort.states()[acShort.id]);
+  ok(
+    'shorted AC source reports an error',
+    simShort.states()[acShort.id].error === true,
+    simShort.states()[acShort.id]
+  );
 }
 
 console.log('\nS. Battery limits and realistic voltage');
@@ -872,7 +994,11 @@ console.log('\nS. Battery limits and realistic voltage');
     def.w < uno.w && def.h > uno.h * 0.9 && def.h < uno.h * 1.05,
     { battery: { w: def.w, h: def.h }, uno: { w: uno.w, h: uno.h } }
   );
-  ok('battery pins stay inside its artwork', def.pins.every((p) => p.x <= def.w && p.y <= def.h), def.pins);
+  ok(
+    'battery pins stay inside its artwork',
+    def.pins.every((p) => p.x <= def.w && p.y <= def.h),
+    def.pins
+  );
   /* Both terminals sit on the top edge, on the visible snap contacts, with no
      leads drawn beyond them — the point of the replacement artwork. */
   ok(
@@ -881,9 +1007,17 @@ console.log('\nS. Battery limits and realistic voltage');
     def.pins
   );
   const markup = def.draw({ type: 'battery-9v', props: { voltage: 7.2 } });
-  ok('battery label shows the configured voltage', /data-role="battery-label"/.test(markup) && /7\.2V/.test(markup), markup);
+  ok(
+    'battery label shows the configured voltage',
+    /data-role="battery-label"/.test(markup) && /7\.2V/.test(markup),
+    markup
+  );
   ok('battery artwork no longer bakes in 9v', !/>\s*9V\s*<\/text>/.test(markup));
-  ok('battery artwork keeps its printed polarity marks', /−/.test(markup) && />\+<\/text>/.test(markup), markup.length);
+  ok(
+    'battery artwork keeps its printed polarity marks',
+    /−/.test(markup) && />\+<\/text>/.test(markup),
+    markup.length
+  );
 
   /* A 1 V source is below the red LED's forward voltage, so no current can
      flow and the LED must stay dark even though a resistor is present. */
@@ -920,14 +1054,21 @@ console.log('\nS. Battery limits and realistic voltage');
   const simThree = new AC.Sim(pThree);
   const nine = simNine.states()[ledNine.id].led;
   const three = simThree.states()[ledThree.id].led;
-  ok('9 V is visibly brighter than 3 V through the same resistor', nine > three && three > 0.1, { nine, three });
+  ok('9 V is visibly brighter than 3 V through the same resistor', nine > three && three > 0.1, {
+    nine,
+    three,
+  });
 }
 
 console.log('\nT. Multimeter');
 {
   const def = AC.catalog['multimeter'];
   ok('multimeter is in the catalog', !!def);
-  ok('multimeter has COM and VΩA pins', def.pins.some((p) => p.id === 'COM') && def.pins.some((p) => p.id === 'PROBE'), def.pins);
+  ok(
+    'multimeter has COM and VΩA pins',
+    def.pins.some((p) => p.id === 'COM') && def.pins.some((p) => p.id === 'PROBE'),
+    def.pins
+  );
   ok('multimeter defaults to voltage', def.defaults.mode === 'voltage', def.defaults);
 
   /* Voltage across a battery. */
@@ -982,10 +1123,18 @@ console.log('\nT. Multimeter');
      FINITE current (9 V / 1.5 ohm = 6 A), not an infinite one. The meter shows
      it and says the wiring is wrong; the battery reports the overload. */
   near('ammeter across a battery reads the short-circuit current', meter.value, 5.996, 0.05, meter);
-  ok('ammeter across a battery explains the mis-wiring', /across the supply/i.test(meter.warning || ''), meter);
+  ok(
+    'ammeter across a battery explains the mis-wiring',
+    /across the supply/i.test(meter.warning || ''),
+    meter
+  );
   {
     const stBat = new AC.Sim(pShort).states()[bat4.id];
-    ok('the battery reports being overloaded', /overloaded/i.test(stBat.warning || '') && stBat.error === true, stBat);
+    ok(
+      'the battery reports being overloaded',
+      /overloaded/i.test(stBat.warning || '') && stBat.error === true,
+      stBat
+    );
   }
 
   /* Resistance of a lone resistor, with the power off. */
@@ -1021,7 +1170,13 @@ console.log('\nT. Multimeter');
      kept); it does not delete it. With the battery across the resistor the
      meter sees R in parallel with the battery's 1.5 ohm, and says the circuit is
      powered. The unpowered control below reads the resistor itself. */
-  near('powered ohmmeter sees the deactivated supply in parallel', meter.value, (1000 * 1.5) / 1001.5, 0.01, meter);
+  near(
+    'powered ohmmeter sees the deactivated supply in parallel',
+    meter.value,
+    (1000 * 1.5) / 1001.5,
+    0.01,
+    meter
+  );
   ok('powered ohmmeter warns', /powered/i.test(meter.warning || ''), meter);
   {
     const pOff = blank();
@@ -1029,7 +1184,12 @@ console.log('\nT. Multimeter');
     const omOff = add(pOff, 'multimeter', 600, 0, { mode: 'resistance' });
     link(pOff, omOff, 'COM', rOff, '1');
     link(pOff, omOff, 'PROBE', rOff, '2');
-    near('unpowered ohmmeter reads the resistor', new AC.Sim(pOff).states()[omOff.id].meter.value, 1000, 0.01);
+    near(
+      'unpowered ohmmeter reads the resistor',
+      new AC.Sim(pOff).states()[omOff.id].meter.value,
+      1000,
+      0.01
+    );
   }
   ok('ohmmeter warns about a powered circuit', /powered/i.test(meter.warning), meter);
 
@@ -1046,12 +1206,19 @@ console.log('\nU. Schematic view');
   Object.keys(AC.catalog).forEach((type) => {
     const def = AC.catalog[type];
     const markup = AC.schematicDraw({ type: type, props: Object.assign({}, def.defaults || {}) });
-    ok('schematic draws ' + type, typeof markup === 'string' && markup.length > 20, { type: type, len: markup && markup.length });
+    ok('schematic draws ' + type, typeof markup === 'string' && markup.length > 20, {
+      type: type,
+      len: markup && markup.length,
+    });
   });
   const resistor = AC.schematicDraw({ type: 'resistor', props: { value: 10000 } });
   ok('schematic resistor shows its value', /10 kΩ/.test(resistor), resistor);
   const battery = AC.schematicDraw({ type: 'battery-9v', props: { voltage: 9.6 } });
-  ok('schematic battery shows its voltage', /9\.6V/.test(battery) && /data-role="battery-label"/.test(battery), battery);
+  ok(
+    'schematic battery shows its voltage',
+    /9\.6V/.test(battery) && /data-role="battery-label"/.test(battery),
+    battery
+  );
   const board = AC.schematicDraw({ type: 'arduino-uno', props: {} });
   ok('schematic Arduino is a labelled symbol', /ARDUINO UNO/.test(board) && /ATmega328P/.test(board), board);
   const led = AC.schematicDraw({ type: 'led', props: { color: 'red' } });
@@ -1063,7 +1230,11 @@ console.log('\nU. Schematic view');
   const ohm = AC.schematicDraw({ type: 'multimeter', props: { mode: 'resistance' } });
   ok('schematic ohmmeter is a circled Ω', /OHMMETER/.test(ohm), ohm);
   const cap = AC.schematicDraw({ type: 'capacitor', props: { value: 100 } });
-  ok('schematic capacitor uses two plates', /line x1="2" y1="50"/.test(cap) && /line x1="2" y1="62"/.test(cap), cap);
+  ok(
+    'schematic capacitor uses two plates',
+    /line x1="2" y1="50"/.test(cap) && /line x1="2" y1="62"/.test(cap),
+    cap
+  );
 }
 
 console.log('\nW. LED overcurrent, colour, battery and meter wiring');
@@ -1076,9 +1247,17 @@ console.log('\nW. LED overcurrent, colour, battery and meter wiring');
     blue: blueSpec.maxCurrent,
   });
   const custom = AC.ledSpec('#00ff88');
-  ok('custom colour derives a current limit', custom.maxCurrent > 0 && custom.custom === true, custom.maxCurrent);
+  ok(
+    'custom colour derives a current limit',
+    custom.maxCurrent > 0 && custom.custom === true,
+    custom.maxCurrent
+  );
   ok('hue of red is ~0°', Math.abs(AC.hueOf('#ff0000')) < 1, AC.hueOf('#ff0000'));
-  ok('hslToHex(120) is green', AC.hslToHex(120, 1, 0.5).toLowerCase() === '#00ff00', AC.hslToHex(120, 1, 0.5));
+  ok(
+    'hslToHex(120) is green',
+    AC.hslToHex(120, 1, 0.5).toLowerCase() === '#00ff00',
+    AC.hslToHex(120, 1, 0.5)
+  );
 
   /* A modest 220 Ω on 5 V is well within a red LED's limit — it must survive. */
   const pSafe = blank();
@@ -1115,7 +1294,9 @@ console.log('\nW. LED overcurrent, colour, battery and meter wiring');
   const stB = stPairSim[ledB.id];
   ok(
     'two identical series LEDs behind one resistor behave the same',
-    stA.burned === stB.burned && Math.abs(stA.current - stB.current) < 1e-6 /* 1 uA: float noise only */ && stA.burned === false,
+    stA.burned === stB.burned &&
+      Math.abs(stA.current - stB.current) < 1e-6 /* 1 uA: float noise only */ &&
+      stA.burned === false,
     { a: stA.current * 1000, b: stB.current * 1000, aBurned: stA.burned, bBurned: stB.burned }
   );
 
@@ -1190,7 +1371,11 @@ console.log('\nW. LED overcurrent, colour, battery and meter wiring');
   link(pSeries, mS, 'COM', rS, '1');
   link(pSeries, rS, '2', bS, '-');
   const seriesMeter = new AC.Sim(pSeries).states()[mS.id].meter;
-  ok('voltmeter in series warns about the mis-wiring', /series/i.test(seriesMeter.warning || ''), seriesMeter);
+  ok(
+    'voltmeter in series warns about the mis-wiring',
+    /series/i.test(seriesMeter.warning || ''),
+    seriesMeter
+  );
 
   const pDirect = blank();
   const bD = add(pDirect, 'battery-9v', 0, 0, { voltage: 9, charge: 100 });
@@ -1208,8 +1393,16 @@ console.log('\nW. LED overcurrent, colour, battery and meter wiring');
   link(pAmp, mA, 'PROBE', bA, '+');
   link(pAmp, mA, 'COM', bA, '-');
   const parallelMeter = new AC.Sim(pAmp).states()[mA.id].meter;
-  ok('ammeter across the supply is flagged and reads the short-circuit current', !!parallelMeter.warning && parallelMeter.value > 5, parallelMeter);
-  ok('overload warning mentions wiring in series', /series/i.test(parallelMeter.warning || ''), parallelMeter);
+  ok(
+    'ammeter across the supply is flagged and reads the short-circuit current',
+    !!parallelMeter.warning && parallelMeter.value > 5,
+    parallelMeter
+  );
+  ok(
+    'overload warning mentions wiring in series',
+    /series/i.test(parallelMeter.warning || ''),
+    parallelMeter
+  );
 }
 
 console.log('\nX. Arduino pin protection');
@@ -1246,7 +1439,11 @@ console.log('\nX. Arduino pin protection');
   sSafe.setPinMode('D9', OUT);
   sSafe.writeDigital('D9', 1);
   const safe = boardState(pSafe, sSafe);
-  ok('a resistor-protected LED leaves the pin healthy', !safe.damagedPins || safe.damagedPins.length === 0, safe);
+  ok(
+    'a resistor-protected LED leaves the pin healthy',
+    !safe.damagedPins || safe.damagedPins.length === 0,
+    safe
+  );
   ok('the LED still lights through its resistor', sSafe.states()[ledSafe.id].led > 0.4);
 
   /* Driving a pin straight into ground is a hard short — pin destroyed. */
@@ -1270,7 +1467,10 @@ console.log('\nX. Arduino pin protection');
   const sOver = new AC.Sim(pOver);
   sOver.setPinMode('D9', OUT);
   sOver.writeDigital('D9', 1);
-  ok('a 100Ω load overdrives and destroys the pin', (boardState(pOver, sOver).damagedPins || []).indexOf('D9') >= 0);
+  ok(
+    'a 100Ω load overdrives and destroys the pin',
+    (boardState(pOver, sOver).damagedPins || []).indexOf('D9') >= 0
+  );
 
   /* PWM at a low duty cycle keeps the average current within spec, so even a
      small load does not destroy the pin on its own. */
@@ -1307,10 +1507,18 @@ console.log('\nX. Arduino pin protection');
   }
   const eight = manyLeds(8, 220);
   ok('eight modest loads stay under the chip total', !eight.warning, eight.warning);
-  ok('the chip reports the summed pin current', eight.pinTotal > 0.08 && eight.pinTotal < 0.2, eight.pinTotal);
+  ok(
+    'the chip reports the summed pin current',
+    eight.pinTotal > 0.08 && eight.pinTotal < 0.2,
+    eight.pinTotal
+  );
   const twelve = manyLeds(12, 100);
   ok('twelve loads trip the 200 mA chip total', /200 mA/.test(twelve.warning || ''), twelve.warning);
-  ok('no single pin is destroyed by a chip-total overload', (twelve.damagedPins || []).length === 0, twelve.damagedPins);
+  ok(
+    'no single pin is destroyed by a chip-total overload',
+    (twelve.damagedPins || []).length === 0,
+    twelve.damagedPins
+  );
 
   /* Rail budget: a couple of servos powered from the board's 5 V pin exceed
      what the regulator/USB can supply. */

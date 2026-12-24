@@ -1108,9 +1108,11 @@
       }
       if (item.type === 'Decl' && scalarType(item.declType)) {
         const items = item.items || [];
-        const simple = !item.pointer && items.every(
-          (it) => (!it.dims || !it.dims.length) && !it.ctorArgs && (!it.init || it.init.type !== 'InitList')
-        );
+        const simple =
+          !item.pointer &&
+          items.every(
+            (it) => (!it.dims || !it.dims.length) && !it.ctorArgs && (!it.init || it.init.type !== 'InitList')
+          );
         if (simple) {
           const type = item.declType.replace(/\bconst\b/, '').trim() || 'int';
           items.forEach((it) => {

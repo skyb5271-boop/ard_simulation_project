@@ -110,7 +110,13 @@
   AC.flameMarkup = function (x, y, scale) {
     const s = scale == null ? 1 : scale;
     return (
-      '<g data-role="burn" class="burn-flame" transform="translate(' + x + ' ' + y + ') scale(' + s + ')" style="display:none;pointer-events:none">' +
+      '<g data-role="burn" class="burn-flame" transform="translate(' +
+      x +
+      ' ' +
+      y +
+      ') scale(' +
+      s +
+      ')" style="display:none;pointer-events:none">' +
       '<circle class="burn-heat" cx="0" cy="-2" r="17" fill="rgba(255,86,10,.24)"/>' +
       '<ellipse class="burn-glow" cx="0" cy="2" rx="13" ry="7" fill="rgba(255,120,20,.40)"/>' +
       '<circle class="burn-shock" cx="0" cy="-2" r="9" fill="none" stroke="#ffd9a0" stroke-width="2.4"/>' +
@@ -145,9 +151,15 @@
     const halo = 'x="-5" y="-5" width="' + (w + 10) + '" height="' + (h + 10) + '" rx="10" fill="none"';
     return (
       '<g data-role="fault" class="fault-mark" style="display:none;pointer-events:none">' +
-      '<rect class="fault-halo" ' + halo + '/>' +
-      '<rect class="fault-ring" ' + halo + '/>' +
-      '<g transform="translate(' + (w - 1) + ' -1)">' +
+      '<rect class="fault-halo" ' +
+      halo +
+      '/>' +
+      '<rect class="fault-ring" ' +
+      halo +
+      '/>' +
+      '<g transform="translate(' +
+      (w - 1) +
+      ' -1)">' +
       '<circle class="fault-glow" r="14" fill="rgba(224,71,54,.24)"/>' +
       '<g class="fault-badge">' +
       '<circle class="fault-dot" r="10" fill="#e04736" stroke="#ffffff" stroke-width="1.4"/>' +
@@ -312,7 +324,8 @@
     }
     if (b) {
       const prev = pts[pts.length - 1];
-      if (prev && (Math.abs(b.x - prev.x) >= 0.5 || Math.abs(b.y - prev.y) >= 0.5)) pts.push({ x: b.x, y: b.y });
+      if (prev && (Math.abs(b.x - prev.x) >= 0.5 || Math.abs(b.y - prev.y) >= 0.5))
+        pts.push({ x: b.x, y: b.y });
     }
     if (!pts.length) return '';
     let d = 'M ' + pts[0].x + ' ' + pts[0].y;
@@ -323,8 +336,7 @@
   AC.wirePath = function (a, b, route, waypoints, opts) {
     /* The caller may set the minimum run in world units; the canvas passes the
        zoom-converted value so the gap is a constant distance on screen. */
-    const minRun =
-      opts && isFinite(opts.minRun) && opts.minRun > 0 ? opts.minRun : AC.WIRE_MIN_RUN;
+    const minRun = opts && isFinite(opts.minRun) && opts.minRun > 0 ? opts.minRun : AC.WIRE_MIN_RUN;
     const pts = [a];
     if (waypoints && waypoints.length) {
       for (let i = 0; i < waypoints.length; i++) {
@@ -622,8 +634,12 @@
   AC.icon = function (name, cls) {
     const paths = AC.ICONS[name] || AC.ICONS.chip;
     return (
-      '<svg class="icon ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>'
+      '<svg class="icon ' +
+      (cls || '') +
+      '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      paths +
+      '</svg>'
     );
   };
 
@@ -632,15 +648,18 @@
     led: '<path d="M9 3h6l1 7H8l1-7Z"/><path d="M8 10a4 4 0 0 0 0 8h8a4 4 0 0 0 0-8"/><path d="M10 21v-3M14 21v-3"/><path d="M18 4l2-2M19 8h3"/>',
     resistor: '<path d="M2 12h4l1.5-4 3 8 3-8 3 8 1.5-4h4"/>',
     capacitor: '<path d="M4 12h6M14 12h6M9 6v12M15 6v12"/>',
-    button: '<rect x="4" y="8" width="16" height="10" rx="3"/><circle cx="12" cy="13" r="3"/><path d="M8 8V4M16 8V4"/>',
+    button:
+      '<rect x="4" y="8" width="16" height="10" rx="3"/><circle cx="12" cy="13" r="3"/><path d="M8 8V4M16 8V4"/>',
     potentiometer: '<circle cx="12" cy="12" r="8"/><path d="M12 12l4-4"/><path d="M4 20h16"/>',
     buzzer: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
     ldr: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15l2-6 2 6 2-6 2 6"/>',
     temp: '<path d="M10 13V5a2 2 0 1 1 4 0v8a4 4 0 1 1-4 0Z"/><path d="M12 9v6"/>',
-    servo: '<rect x="3" y="8" width="18" height="10" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M12 8v-4M16 4h4"/>',
+    servo:
+      '<rect x="3" y="8" width="18" height="10" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M12 8v-4M16 4h4"/>',
     seven: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 8h6M9 16h6M12 8v8"/>',
     lcd: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M5 9h14M5 12h9M5 15h6"/>',
-    ultrasonic: '<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/>',
+    ultrasonic:
+      '<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/>',
     rgb: '<circle cx="12" cy="10" r="6"/><path d="M9 15v5M12 15v5M15 15v5"/>',
     wire: '<path d="M4 17c4 0 4-10 8-10s4 10 8 10"/><circle cx="4" cy="17" r="1.4"/><circle cx="20" cy="17" r="1.4"/>',
     board: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 6v12M12 6v12M18 6v12"/>',
@@ -661,22 +680,27 @@
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 4l-2 16"/>',
     terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',
-    sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+    sliders:
+      '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
     book: '<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5Z"/><path d="M4 17h15"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     chevron: '<path d="m9 6 6 6-6 6"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/>',
-    warning: '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/>',
+    warning:
+      '<path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5"/><circle cx="12" cy="17.5" r=".7" fill="currentColor"/>',
     check: '<path d="m4 12 5 5L20 6"/>',
     reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
     download: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
     upload: '<path d="M12 17V5M7 10l5-5 5 5M4 20h16"/>',
     bolt: '<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>',
     unplug: '<path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0V9ZM12 18v3"/>',
-    schematic: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h3l1.5-4 3 8 1.5-4H17"/><circle cx="7" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/>',
+    schematic:
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h3l1.5-4 3 8 1.5-4H17"/><circle cx="7" cy="12" r="1.2"/><circle cx="17" cy="12" r="1.2"/>',
     acsource: '<circle cx="12" cy="12" r="8"/><path d="M6.5 12c1.2-4 2.4-4 3.6 0s2.4 4 3.6 0 2.4-4 3.6 0"/>',
-    multimeter: '<rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="5" rx="1"/><circle cx="12" cy="15" r="3.2"/><path d="M12 12v-1.2M10.2 16.4l-.8.8M13.8 16.4l.8.8"/>',
-    panel: '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>',
+    multimeter:
+      '<rect x="5" y="2" width="14" height="20" rx="2"/><rect x="8" y="5" width="8" height="5" rx="1"/><circle cx="12" cy="15" r="3.2"/><path d="M12 12v-1.2M10.2 16.4l-.8.8M13.8 16.4l.8.8"/>',
+    panel:
+      '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -39,7 +39,9 @@
   }
 
   /* Nearest power-rail hole to a column. Rails have gaps at 6, 12, 18, 24. */
-  const RAIL_COLS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29];
+  const RAIL_COLS = [
+    1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 25, 26, 27, 28, 29,
+  ];
   function railCol(col) {
     if (RAIL_COLS.indexOf(col) >= 0) return col;
     let best = RAIL_COLS[0];
@@ -89,7 +91,9 @@
     badge: 'Beginner',
     blurb: 'The classic first sketch. A single LED on pin 13, blinking once per second.',
     build() {
-      const b = base('Blink', `// Blink — the classic first Arduino sketch
+      const b = base(
+        'Blink',
+        `// Blink — the classic first Arduino sketch
 const int ledPin = 13;
 
 void setup() {
@@ -101,7 +105,8 @@ void loop() {
   delay(500);
   digitalWrite(ledPin, LOW);    // LED off
   delay(500);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D13', color: 'red' });
       return b.p;
     },
@@ -114,7 +119,9 @@ void loop() {
     badge: 'Beginner',
     blurb: 'Three LEDs sequence like a real traffic light. Practise pinMode and timing.',
     build() {
-      const b = base('Traffic Light', `// Traffic light on pins 9, 10, 11
+      const b = base(
+        'Traffic Light',
+        `// Traffic light on pins 9, 10, 11
 const int redPin    = 9;
 const int yellowPin = 10;
 const int greenPin  = 11;
@@ -137,7 +144,8 @@ void loop() {
   digitalWrite(yellowPin, LOW);
   digitalWrite(greenPin, HIGH);
   delay(1500);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D9', color: 'red' });
       ledChain(b, { col: 7, pin: 'D10', color: 'yellow' });
       ledChain(b, { col: 13, pin: 'D11', color: 'green' });
@@ -152,7 +160,9 @@ void loop() {
     badge: 'Beginner',
     blurb: 'Read a pushbutton with INPUT_PULLUP and light an LED while it is held.',
     build() {
-      const b = base('Push to Light', `// Hold the button to light the LED
+      const b = base(
+        'Push to Light',
+        `// Hold the button to light the LED
 const int buttonPin = 2;
 const int ledPin    = 13;
 
@@ -168,7 +178,8 @@ void loop() {
   digitalWrite(ledPin, pressed ? HIGH : LOW);
   Serial.println(pressed ? "pressed" : "released");
   delay(80);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D13', color: 'green' });
       const btn = b.holeAt('button', 'e', 10, 0);
       b.wire(b.uno, 'D2', btn, '1');
@@ -184,7 +195,9 @@ void loop() {
     badge: 'Beginner',
     blurb: 'Pulse-width modulation (PWM) fades an LED smoothly up and down.',
     build() {
-      const b = base('Fading LED', `// Fade an LED using PWM (analogWrite)
+      const b = base(
+        'Fading LED',
+        `// Fade an LED using PWM (analogWrite)
 const int ledPin = 9;
 int brightness = 0;
 int step = 5;
@@ -201,7 +214,8 @@ void loop() {
     step = -step;
   }
   delay(20);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D9', color: 'blue' });
       return b.p;
     },
@@ -214,7 +228,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Read a knob with analogRead and use it to control LED brightness.',
     build() {
-      const b = base('Potentiometer Dimmer', `// Turn the knob to dim the LED
+      const b = base(
+        'Potentiometer Dimmer',
+        `// Turn the knob to dim the LED
 const int potPin = A0;
 const int ledPin = 9;
 
@@ -233,7 +249,8 @@ void loop() {
   Serial.print("   pwm = ");
   Serial.println(pwm);
   delay(60);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D9', color: 'yellow' });
       const pot = b.holeAt('potentiometer', 'f', 12, 0, { value: 35 });
       /* end 1 to + rail, end 3 to − rail, wiper to A0 */
@@ -251,7 +268,9 @@ void loop() {
     badge: 'Beginner',
     blurb: 'Play a short tune on a piezo buzzer with tone() and an array of notes.',
     build() {
-      const b = base('Buzzer Melody', `// Play a little melody on a piezo buzzer
+      const b = base(
+        'Buzzer Melody',
+        `// Play a little melody on a piezo buzzer
 const int buzzerPin = 8;
 
 int melody[]    = {262, 294, 330, 349, 392, 440, 494, 523};
@@ -269,7 +288,8 @@ void loop() {
     noTone(buzzerPin);
   }
   delay(800);
-}`);
+}`
+      );
       const buzz = b.add('buzzer', 760, 300);
       b.wire(buzz, '2', b.uno, 'D8');
       b.wire(buzz, '1', b.uno, 'GND1');
@@ -284,7 +304,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Attach a Servo object and sweep its arm from 0° to 180° and back.',
     build() {
-      const b = base('Servo Sweep', `#include <Servo.h>
+      const b = base(
+        'Servo Sweep',
+        `#include <Servo.h>
 
 Servo arm;              // create a servo object
 const int servoPin = 9;
@@ -302,7 +324,8 @@ void loop() {
     arm.write(angle);
     delay(15);
   }
-}`);
+}`
+      );
       const servo = b.add('servo', 760, 380);
       b.wire(servo, 'S', b.uno, 'D9');
       b.wire(servo, 'V', b.uno, '5V');
@@ -318,7 +341,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Wire a 16×2 character LCD in 4-bit mode and print two lines of text.',
     build() {
-      const b = base('LCD Hello World', `#include <LiquidCrystal.h>
+      const b = base(
+        'LCD Hello World',
+        `#include <LiquidCrystal.h>
 
 // RS, E, D4, D5, D6, D7
 LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
@@ -333,7 +358,8 @@ void setup() {
 
 void loop() {
   // nothing to do — the display keeps its text
-}`);
+}`
+      );
       const lcd = b.add('lcd', 760, 40);
       b.wire(lcd, 'RS', b.uno, 'D12');
       b.wire(lcd, 'E', b.uno, 'D11');
@@ -356,7 +382,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'A photoresistor senses light and the Arduino dims an LED automatically.',
     build() {
-      const b = base('Night Light', `// When it gets dark, the LED turns on
+      const b = base(
+        'Night Light',
+        `// When it gets dark, the LED turns on
 const int ldrPin = A0;
 const int ledPin = 9;
 
@@ -375,7 +403,8 @@ void loop() {
   Serial.print("   led = ");
   Serial.println(brightness);
   delay(150);
-}`);
+}`
+      );
       ledChain(b, { col: 1, pin: 'D9', color: 'white' });
       const ldr = b.holeAt('photoresistor', 'g', 12, 0, { light: 30 });
       const pulldown = b.holeAt('resistor', 'h', 15, 0, { value: 10000 });
@@ -393,7 +422,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Drive a seven-segment display from pins 2–8 and count 9 down to 0.',
     build() {
-      const b = base('7-Segment Countdown', `// Count 9 → 0 on a 7-segment display
+      const b = base(
+        '7-Segment Countdown',
+        `// Count 9 → 0 on a 7-segment display
 const byte digits[10] = {
   //  abcdefg
   0b1111110, // 0
@@ -422,7 +453,8 @@ void loop() {
     }
     delay(700);
   }
-}`);
+}`
+      );
       const seg = b.add('seven-segment', 760, 380);
       seg.rot = 0;
       ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach((s, i) => {
@@ -440,7 +472,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Mix red, green and blue channels with three PWM pins.',
     build() {
-      const b = base('RGB Colour Mix', `// Cross-fade the RGB LED through colours
+      const b = base(
+        'RGB Colour Mix',
+        `// Cross-fade the RGB LED through colours
 const int redPin   = 9;
 const int greenPin = 10;
 const int bluePin  = 11;
@@ -464,7 +498,8 @@ void loop() {
     analogWrite(bluePin, 0);
     delay(30);
   }
-}`);
+}`
+      );
       const rgb = b.holeAt('rgb-led', 'g', 10, 0);
       const rr = b.holeAt('resistor', 'e', 10, 0, { value: 220 });
       const rg = b.holeAt('resistor', 'e', 11, 0, { value: 220 });
@@ -487,7 +522,9 @@ void loop() {
     badge: 'Advanced',
     blurb: 'Measure distance with HC-SR04, then beep and light an LED when close.',
     build() {
-      const b = base('Parking Sensor', `// HC-SR04 parking sensor
+      const b = base(
+        'Parking Sensor',
+        `// HC-SR04 parking sensor
 const int trigPin   = 9;
 const int echoPin   = 10;
 const int buzzerPin = 8;
@@ -522,7 +559,8 @@ void loop() {
     digitalWrite(ledPin, LOW);
   }
   delay(120);
-}`);
+}`
+      );
       const sonar = b.add('ultrasonic', 760, 60, { distance: 12 });
       b.wire(sonar, 'VCC', b.uno, '5V');
       b.wire(sonar, 'GND', b.uno, 'GND1');
@@ -543,7 +581,9 @@ void loop() {
     badge: 'Intermediate',
     blurb: 'Read a TMP36 sensor, convert the raw value to °C and stream it over Serial.',
     build() {
-      const b = base('Temperature Log', `// TMP36 temperature sensor
+      const b = base(
+        'Temperature Log',
+        `// TMP36 temperature sensor
 const int sensorPin = A0;
 
 void setup() {
@@ -559,7 +599,8 @@ void loop() {
   Serial.print(tempC);
   Serial.println(" C");
   delay(500);
-}`);
+}`
+      );
       const tmp = b.holeAt('tmp36', 'g', 10, 0, { temp: 24 });
       b.wire(tmp, 'VCC', b.bb, 'W10');
       b.wire(tmp, 'GND', b.bb, 'Y10');
@@ -573,12 +614,16 @@ void loop() {
     id: 'meter',
     title: 'Measure with a Multimeter',
     badge: 'Beginner',
-    blurb: 'A 9 V battery, resistor and LED with a digital multimeter. Switch the dial between volts, amps and ohms.',
+    blurb:
+      'A 9 V battery, resistor and LED with a digital multimeter. Switch the dial between volts, amps and ohms.',
     build() {
-      const b = new Builder('Measure with a Multimeter', `// No sketch needed — this circuit is measured with the multimeter.
+      const b = new Builder(
+        'Measure with a Multimeter',
+        `// No sketch needed — this circuit is measured with the multimeter.
 // Click the yellow dial to cycle Voltage, Current and Resistance.
 void setup() {}
-void loop() {}`);
+void loop() {}`
+      );
       const bat = b.add('battery-9v', 40, 80, { voltage: 9 });
       const r = b.add('resistor', 280, 120, { value: 220 });
       const led = b.add('led', 460, 40, { color: 'red' });
@@ -599,7 +644,9 @@ void loop() {}`);
     badge: 'Beginner',
     blurb: 'Six LEDs chase back and forth. A great exercise with arrays and for loops.',
     build() {
-      const b = base('Knight Rider', `// Six LEDs chasing back and forth
+      const b = base(
+        'Knight Rider',
+        `// Six LEDs chasing back and forth
 const int ledCount = 6;
 int pins[6] = {2, 3, 4, 5, 6, 7};
 
@@ -620,7 +667,8 @@ void loop() {
     delay(90);
     digitalWrite(pins[i], LOW);
   }
-}`);
+}`
+      );
       const pins = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7'];
       const colors = ['red', 'red', 'yellow', 'green', 'blue', 'white'];
       pins.forEach((pin, i) => {

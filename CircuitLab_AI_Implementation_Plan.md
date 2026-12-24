@@ -52,25 +52,25 @@
 
 **File map**
 
-| File | Role |
-|---|---|
-| `index.html` | App shell, SVG defs, panels, modals, script order |
-| `css/app.css` | Layout, panels, components, responsive rules |
-| `js/core.js` | Constants, geometry, pin helpers, wire routing |
-| `js/lexer.js` | Arduino C++ lexer |
-| `js/parser.js` | Pratt parser producing an AST |
-| `js/runtime.js` | Arduino API + generator-based interpreter |
-| `js/runner.js` | Cooperative scheduler |
-| `js/catalog.js` | Part definitions, pins, artwork, per-part updates |
-| `js/parts-art.js` | Inlined + sanitized Fritzing SVG artwork (~585 KB) |
-| `js/netlist.js` | Union-find connectivity |
-| `js/sim.js` | Electrical/component state per frame |
-| `js/examples.js` | Built-in example projects |
-| `js/editor.js` | Code editor, line numbers, highlighting, error markers |
-| `js/canvas.js` | SVG scene, snapping, selection, wiring, zoom/pan |
-| `js/app.js` | App shell, project state, history, run loop, panels |
-| `js/audio.js` | Web Audio buzzer |
-| `tests/*.js` | Node test suites |
+| File                   | Role                                                    |
+| ---------------------- | ------------------------------------------------------- |
+| `index.html`           | App shell, SVG defs, panels, modals, script order       |
+| `css/app.css`          | Layout, panels, components, responsive rules            |
+| `js/core.js`           | Constants, geometry, pin helpers, wire routing          |
+| `js/lexer.js`          | Arduino C++ lexer                                       |
+| `js/parser.js`         | Pratt parser producing an AST                           |
+| `js/runtime.js`        | Arduino API + generator-based interpreter               |
+| `js/runner.js`         | Cooperative scheduler                                   |
+| `js/catalog.js`        | Part definitions, pins, artwork, per-part updates       |
+| `js/parts-art.js`      | Inlined + sanitized Fritzing SVG artwork (~585 KB)      |
+| `js/netlist.js`        | Union-find connectivity                                 |
+| `js/sim.js`            | Electrical/component state per frame                    |
+| `js/examples.js`       | Built-in example projects                               |
+| `js/editor.js`         | Code editor, line numbers, highlighting, error markers  |
+| `js/canvas.js`         | SVG scene, snapping, selection, wiring, zoom/pan        |
+| `js/app.js`            | App shell, project state, history, run loop, panels     |
+| `js/audio.js`          | Web Audio buzzer                                        |
+| `tests/*.js`           | Node test suites                                        |
 | `tools/build-parts.js` | Regenerates `js/parts-art.js` from `assets/parts/*.svg` |
 
 **Key architecture facts**
@@ -81,8 +81,7 @@
 - Current settings shape:
   ```js
   {
-    speed, muted, tab,
-    paletteHidden, sideHidden, schematic
+    (speed, muted, tab, paletteHidden, sideHidden, schematic);
   }
   ```
 - Layout: CSS grid `.workspace` with fixed `238px / 1fr / 432px`.
@@ -105,67 +104,67 @@
 
 Update the status as you go: `TODO`, `WIP`, `DONE`, `BLOCKED`.
 
-| Phase | Task | Status | Notes |
-|---|---|---|---|
-| 0 | T0.1 Baseline verification | DONE | 295 pass (40+64+191). HTTP 200 all assets. file:// paths relative. No browser for screenshots. See docs/baseline.md |
-| 0 | T0.2 package.json + scripts | DONE | npm test 295 pass. Prettier baseline exceptions in docs/tooling-baseline.md. ESLint recommended with 3 rules off. No runtime deps. |
-| 0 | T0.3 Editor/config files | DONE | MIT code license; artwork stays CC BY-SA 3.0. README links CONTRIBUTING, CHANGELOG, LICENSE, .editorconfig |
-| 0 | T0.4 defer + CSP | DONE | defer on all 14 scripts, order unchanged. Baseline CSP meta. See docs/security.md |
-| 0 | T0.5 CI workflow | DONE | .github/workflows/ci.yml runs the three Node suites on push and PR (Node 20) |
-| 0 | T0.6 Playwright smoke test | DONE | npm run test:e2e passes. Screenshot at test-results/smoke-1440.png. CI job documented in docs/playwright.md |
-| 1 | T1.1 Focus + contrast | DONE | :focus-visible ring; --faint #64748b (~4.76:1 on white); --faint-on-dark reserved; input box-shadows kept |
-| 1 | T1.2 Fonts | DONE | Self-hosted Inter + JetBrains Mono variable woff2, font-display:swap, preload, OFL in assets/fonts |
-| 1 | T1.3 Viewport units + safe area | DONE | 100vh+100dvh; topbar/statusbar/drawer safe-area; viewport-fit=cover |
-| 1 | T1.4 ARIA live/roles | DONE | toasts status+alert; status/save live; run aria-pressed; stage aria-busy; throttled serialLive |
-| 1 | T1.5 Native dialog modals | DONE | examples/help as dialog; showModal/close + fallback; backdrop click; focus restore |
-| 1 | T1.6 Keyboard palette activation | DONE | Enter/Space click path; aria-label; pointerdown skipped when no pointerType |
-| 1 | T1.7 Global reduced motion | DONE | Global 0.001ms animations/transitions; burn/fault overlays stay static and readable |
-| 2 | T2.1 Tokenize colors/spacing/radius | DONE | Chrome uses space/radius/panel/stage/selection tokens; SVG artwork left for T3.2 |
-| 2 | T2.2 Control height unification | DONE | --control-sm/md/lg on topbar, palette search, props, serial. Compact density deferred to T2.5 |
-| 2 | T2.3 Topbar overflow | DONE | A topbar settings gear opens the T5.1 dialog; at ≤1230px Examples and Save move out of the topbar into the More menu (`menu-only-narrow`) with focus returned to the More button, and the topbar no longer overflows at 1230/1040/860/620/390 (verified, no console errors). Keyboard order skips the hidden actions |
-| 2 | T2.4 Canvas workbench polish | DONE | `.stage` radial vignette (`--stage-glow`), `drop-shadow` on `.part` (elevated while dragging), lower-contrast dot grid; schematic mode stays flat/crisp; contrast theme disables the gradient/shadows |
-| 2 | T2.5 Density mode | DONE | data-density on html; compact CSS; setting key already in T5.3; control deferred to T5.2 |
-| 3 | T3.1 Theme infrastructure | DONE | No-flash boot script; color-scheme; dark tokens; applyTheme + system matchMedia. Toggle UI in T3.3 |
-| 3 | T3.2 Dark theme tokens | DONE | Dark chrome + paper canvas; chrome hexes tokenized; serial stays dark in light, aligned in dark |
-| 3 | T3.3 Theme toggle/system/persistence | DONE | Topbar sun/moon/monitor menu (system/light/dark), tooltip shows mode, aria-checked radios, keyboard nav, persisted to v2, live OS updates. Tests: settings-test H |
-| 3 | T3.4 High-contrast theme | DONE | `[data-theme="contrast"]` token set (near-black, white text, yellow accent); 3px focus rings; thicker chrome borders; shadows/gradients disabled; `Contrast` menu option. Tests: settings-test G/I |
-| 3 | T3.5 Editor theme | DONE | `settings.editorTheme` auto/light/dark; `.editor-dark` tokens decoupled from app theme; caret/selection/error-line themed; light comment contrast fixed. Control deferred to T5.2b. Tests: settings-test I |
-| 3 | T3.6 Theme QA matrix | DONE | Audited light/dark/contrast across panels, menus, modals, toasts and states (0 contrast violations); responsive at 1440/1040/860/390; keyboard + reduced-motion verified; Lighthouse a11y 0.94 in all themes; documented in `docs/theme-qa.md` with screenshots |
-| 4 | T4.1 Splitter markup/CSS | DONE | `position:relative` workspace with `--palette-w`/`--side-w`/`--splitter-w`; grid columns use variables; two absolutely-positioned `role="separator"` splitters with hover/focus accent; hidden with their panel and `display:none` ≤1040px (palette rail / side drawer range); 1230/1040px breakpoints now override the variables. Verified 1440/1100/1000/800/600 + hidden-panel cases, no console errors |
-| 4 | T4.2 Splitter JS + persistence | DONE | Pointer drag with `setPointerCapture`, arrow-key/Home/End resize (8/24 px), double-click reset, stage-min clamp (320 px), `paletteWidth`/`sideWidth` persisted; resizable only >1040 px where the panels are not the rail/drawer. 13 new clamp tests (settings 104) |
-| 4 | T4.3 Layout presets + shortcuts | DONE | `settings.layout` (build/code/debug/focus/custom) + menu "Layout" section with `role="menuitemradio"` options; manual panel toggles mark `custom`; `Ctrl+B`/`Ctrl+J` toggle panels, `Ctrl+Shift+F` focuses canvas; shortcuts suppressed while typing; help lists them; layout persisted. 7 new layout tests (settings 111) |
-| 4 | T4.4 Tabs ARIA + keyboard | DONE | Tablist wired per ARIA APG: ids, `aria-controls`↔`aria-labelledby`, roving `tabindex`, `aria-selected`; Arrow/Home/End navigate and select (wrapping); click focuses the active tab; inset `:focus-visible` ring. 11 new nav tests (settings 122) |
-| 4 | T4.5 Mobile drawer backdrop/focus | DONE | `.drawer-backdrop` behind an open drawer (side ≤860, palette ≤620), dimming the workspace and closing on tap; focus moved into the drawer, Tab/Shift+Tab trapped, rest of the app `inert`+`aria-hidden`, focus returned to the toggle on close; Escape still closes; desktop untouched. 10 new tests (settings 132) |
-| 5 | T5.1 Settings dialog shell | DONE | Native `<dialog id="settingsModal">` with header + close, vertical `role="tablist"` nav (Appearance/Editor/Simulation/Canvas/Panels/Storage/About) over a `role="tabpanel"` content area, and a footer (Reset to defaults / Done); opened via `showModal()` from a topbar settings gear (T2.3); Arrow/Home/End nav (reusing `nextTabIndex`), roving `tabindex`, focus returned to the trigger, backdrop-click + Escape close, scrollable and horizontal-nav at ≤620px. 5 new tests (settings 137) |
-| 5 | T5.2 Settings sections | DONE | Settings-section navigation wired (Appearance, Editor, Simulation, Canvas, Panels, Storage, Project, About); editor tab size, show pin states, autosave, etc. |
-| 5 | T5.3 Settings schema v2 + migration | DONE | v2 store + v1 migration, defaults, corrupt/quota toasts. 50 settings tests. v1 key kept after migrate. |
-| 5 | T5.4 Project settings | DONE | `sanitizeProject`/`createStarter` carry id/description/board/baud/tags/createdAt/updatedAt; Project settings section (name/description/board/baud/tags/clock); board & baud statusbar chips |
-| 5 | T5.5 Reset/export/import settings | DONE | Storage section gains Export/Import buttons + hidden file input; export writes `{type:'circuitlab-settings',version,settings}`; import validates via `AC.validateSettingsExport` (wrapper or bare object, rejects unknown/invalid) with error toasts; applying routes through `applySettingsObject`; reset already existed. Tests: settings-test P (12) |
-| 6 | T6.1 Command palette | DONE | `Ctrl+K`/`Cmd+K` opens a native dialog from anywhere incl. the editor; `AC.fuzzyScore` ranks prefix>substring>subsequence; groups (Run/View/Theme/Project/Examples/Add part) with hints; Up/Down/Home via roving `aria-selected`, Enter runs, Escape closes, click + mousemove highlight; `Ctrl+,` opens settings; `toggleSchematic`/`openExamples` refactored for reuse; help lists shortcuts. Tests: settings-test Q (10) + e2e command-palette |
-| 6 | T6.2 Multi-project library | DONE | New `js/projects.js` IndexedDB layer (db `circuitlab`, store `projects`, `updatedAt` index; list/get/put/remove/duplicate/count; no-op fallback when IDB unavailable). Projects modal (topbar Projects button) with grid cards, SVG thumbnails from `#scene`, New/Open/Duplicate/Delete with confirms; autosave mirrors into the library (throttled 4s); one-time migration seeds library from the autosaved project; settings stay in localStorage; quota/IDB failures toast. Tests: settings-test R (12) + e2e projects |
-| 6 | T6.3 Serial plotter | DONE | New `js/plotter.js`: `AC.parseSerialLine` (comma/space/named `label:value`, negatives/decimals), `AC.RingBuffer` (cap 500), `AC.Plotter` canvas renderer (auto-scale Y, time X, per-series colors, legend with live values, rAF-throttled, ~30fps). Serial panel gains a Monitor/Plotter toggle, Pause/Resume, Clear, CSV export; serial chunks are parsed line-by-line into the plotter (even while hidden). Tests: settings-test S (13) + e2e plotter |
-| 6 | T6.4 BOM/netlist/check circuit | DONE | `AC.inspectCircuit` in netlist.js returns grouped BOM (qty + property values), labeled nets with reference-designator endpoints, and warnings (floating parts, LED without series resistor). Inspector modal shows Checks/BOM/Nets, clickable warnings select the part + open Properties, Export BOM (CSV) and Export netlist (JSON). Opened from the command palette. Tests: circuit-test L (7) + e2e inspect |
-| 6 | T6.5 Wiring UX improvements | DONE (6.5a,b) | Right-click context menu on parts (Rotate/Duplicate/Copy/Delete) and wires (Flip elbow/Next colour/Delete) plus background Paste, positioned and clamped to the viewport, closes on outside click/Escape; `canvas.copySelection`/`pasteSelection` with cascading clipboard; `Ctrl+C`/`Ctrl+V` shortcuts; wire colour cycling. Bend-point dragging & minimap (6.5c/6.5d) deferred — L-effort canvas rewrites, existing bend-via-drag preserved. Tests: e2e wiring |
-| 6 | T6.6 Onboarding tour | DONE | Lightweight spotlight overlay (`.tour-spot` + card) with 5 steps (palette, workbench, run, code, panels); Next/Skip/Escape; `TOUR_KEY` first-run flag auto-starts only when not `navigator.webdriver` (keeps Playwright deterministic); “Take a guided tour” button in Help + command-palette entry replay it; reduced-motion disables transitions. Tests: e2e tour |
-| 6 | T6.7 i18n | DONE | `js/i18n.js` en+fr dictionaries, `AC.i18n.{t,setLanguage,getLanguage,apply}`, English fallback; `data-i18n` on topbar/tabs; Language selector in Settings→Appearance; `settings.language` persists, `<html lang>` updates; identifiers/Arduino API untranslated. Tests: settings-test T (9) + e2e i18n |
-| 6 | T6.8 Example thumbnails | DONE | `AC.makeCircuitThumbnail` in core.js builds a neutral SVG (part bounding boxes from `AC.partBox`, auto-fitted viewBox); examples modal renders a preview per card, cached in `_exampleThumbs` on first build, with icon fallback if rendering fails; no layout shift (fixed 92px thumb). Tests: circuit-test M (5) + e2e thumbnails |
-| 7 | T7.1 Palette debounce/cache | DONE | Search input debounced 120ms (`AC.debounce`); `paletteThumb` caches markup per type in `_thumbCache` Map so rebuilds skip `draw()`; `content-visibility` on groups. Tests: e2e smoke/palette green |
-| 7 | T7.2 Editor highlight optimization | DONE | `refresh()` coalesces into one rAF; `_doRefresh` skips highlight when text unchanged and rebuilds gutter only when line count changes; `setValue` refreshes synchronously. No behavior change (lexer tests green) |
-| 7 | T7.3 CSS containment | DONE | `.palette-group { content-visibility:auto; contain-intrinsic-size:220px }`, `.panel { contain:layout paint }` (`.part` containment skipped to avoid clipping popovers/shadows) |
-| 7 | T7.4 Performance mode | DONE | `settings.performanceMode` → `data-perf` on `<html>`; hides smoke/embers/flame, drops `.part` drop-shadow filter and stage gradient; Settings→Simulation toggle; persisted, reset-aware. Tests: settings-test A (2) |
-| 7 | T7.5 Artwork loading strategy | DONE | Decision documented: keep `js/parts-art.js` inlined (~585 KB) for `file://`, rely on `defer` + HTTP compression (see docs/artwork.md) |
-| 8 | T8.1 PWA manifest + service worker | DONE | `manifest.webmanifest` + SVG maskable icons (192/512); `sw.js` cache-first w/ network refresh, skipWaiting/clients.claim, per-URL cache.add; registered only on http(s) & not under webdriver; favicon/theme-color/referrer meta added |
-| 8 | T8.2 Security headers/CSP | DONE | Added `object-src 'none'`, `base-uri 'self'` to meta CSP; `form-action`/`frame-ancestors` documented as server-header-only (meta-ignored). Smoke e2e asserts zero CSP violations |
-| 8 | T8.3 Production build | DONE | `tools/build.js` (pure Node, no deps) concatenates scripts in load order + stylesheets into `dist/`, copies manifest/sw/icons, rewrites index.html; `npm run build` / `serve:dist`; verified dist loads with no page errors |
-| 8 | T8.4 Cache busting | DONE | Content-hashed bundle names; deploy doc prescribes immutable for hashed assets, no-cache for index/sw; SW CACHE version to bump on asset changes |
-| 8 | T8.5 Deployment docs | DONE | `docs/deploy.md`: file:// vs hosted, build, required headers, caching, PWA; plus `docs/artwork.md` |
-| 9 | T9.1 Test expansion | DONE | Theme resolution, splitter clamping, settings & project round-trips, palette fuzzy filter, plotter parsing and more are covered; `npm test` is the single entry point (40/76/191/215) |
-| 9 | T9.2 Visual regression | DONE | Playwright `toHaveScreenshot` baselines (main light/dark, examples modal) in `tests/screenshots/`, `maxDiffPixelRatio` threshold, stable across reruns; update via `--update-snapshots` |
-| 9 | T9.3 Accessibility audit | DONE | axe-core (`@axe-core/playwright`) e2e fails on serious/critical on main + Settings; fixed tablist children, separator `aria-valuenow`, invalid `aria-expanded`; limitations in `docs/a11y.md` |
-| 9 | T9.4 Manual QA matrix | DONE | `docs/qa.md` matrix: browsers, widths, themes, modes, states, plus load/core/states/panels/a11y/perf/theme checklists and a sign-off grid |
-| 9 | T9.5 Release checklist | DONE | Version bumped to 1.1.0; `CHANGELOG.md` 1.1.0 section; README features/shortcuts/build docs; `npm test`, lint (clean), `npm run build`, and 14 Playwright e2e all pass |
-| 10 | T10.1 Schematic engine | DONE | Auto-layout schematic: `js/schematic.js` symbol library (IEEE symbols, consistent pin anchors, full leads) + `js/schematic-layout.js` flow placement, channel-based orthogonal net routing (no stacked trunks), junction dots, GND/VCC flags, netlist-accurate. Rendered in `#layerSch`; symbols selectable; auto-fit; round-trips with breadboard view. Tests: circuit-test N (11) + e2e schematic |
-| 11 | 11.1 Component fidelity | DONE | LED/RGB burn at per-colour continuous forward-current limits (red/orange/yellow 50 mA, green/cyan/pink 30 mA, blue/purple/white 25 mA) instead of only when no resistor is present; LED panel gains a hue slider + hex field + live Vf/wavelength/max-current readout; battery gains a charge slider (alkaline discharge curve) + voltage presets + charge bar; multimeter warns when a voltmeter is wired in series or an ammeter across the supply; Arduino Uno output pins burn out above the ATmega328P's 40 mA absolute maximum (bare LED, short to ground/rail, or too-small resistor), stop driving their net, and raise a board error that clears on rebuild; plus the chip-total 200 mA VCC/GND budget and the ~500 mA 5 V rail budget, both surfaced as live "used / limit" meters in the circuit inspector. Tests: components-test W (15) + X (16) + e2e parts-panel (2) |
+| Phase | Task                                 | Status        | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ----- | ------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | T0.1 Baseline verification           | DONE          | 295 pass (40+64+191). HTTP 200 all assets. file:// paths relative. No browser for screenshots. See docs/baseline.md                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 0     | T0.2 package.json + scripts          | DONE          | npm test 295 pass. Prettier baseline exceptions in docs/tooling-baseline.md. ESLint recommended with 3 rules off. No runtime deps.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 0     | T0.3 Editor/config files             | DONE          | MIT code license; artwork stays CC BY-SA 3.0. README links CONTRIBUTING, CHANGELOG, LICENSE, .editorconfig                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 0     | T0.4 defer + CSP                     | DONE          | defer on all 14 scripts, order unchanged. Baseline CSP meta. See docs/security.md                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 0     | T0.5 CI workflow                     | DONE          | .github/workflows/ci.yml runs the three Node suites on push and PR (Node 20)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| 0     | T0.6 Playwright smoke test           | DONE          | npm run test:e2e passes. Screenshot at test-results/smoke-1440.png. CI job documented in docs/playwright.md                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 1     | T1.1 Focus + contrast                | DONE          | :focus-visible ring; --faint #64748b (~4.76:1 on white); --faint-on-dark reserved; input box-shadows kept                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 1     | T1.2 Fonts                           | DONE          | Self-hosted Inter + JetBrains Mono variable woff2, font-display:swap, preload, OFL in assets/fonts                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 1     | T1.3 Viewport units + safe area      | DONE          | 100vh+100dvh; topbar/statusbar/drawer safe-area; viewport-fit=cover                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 1     | T1.4 ARIA live/roles                 | DONE          | toasts status+alert; status/save live; run aria-pressed; stage aria-busy; throttled serialLive                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 1     | T1.5 Native dialog modals            | DONE          | examples/help as dialog; showModal/close + fallback; backdrop click; focus restore                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 1     | T1.6 Keyboard palette activation     | DONE          | Enter/Space click path; aria-label; pointerdown skipped when no pointerType                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 1     | T1.7 Global reduced motion           | DONE          | Global 0.001ms animations/transitions; burn/fault overlays stay static and readable                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 2     | T2.1 Tokenize colors/spacing/radius  | DONE          | Chrome uses space/radius/panel/stage/selection tokens; SVG artwork left for T3.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 2     | T2.2 Control height unification      | DONE          | --control-sm/md/lg on topbar, palette search, props, serial. Compact density deferred to T2.5                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 2     | T2.3 Topbar overflow                 | DONE          | A topbar settings gear opens the T5.1 dialog; at ≤1230px Examples and Save move out of the topbar into the More menu (`menu-only-narrow`) with focus returned to the More button, and the topbar no longer overflows at 1230/1040/860/620/390 (verified, no console errors). Keyboard order skips the hidden actions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2     | T2.4 Canvas workbench polish         | DONE          | `.stage` radial vignette (`--stage-glow`), `drop-shadow` on `.part` (elevated while dragging), lower-contrast dot grid; schematic mode stays flat/crisp; contrast theme disables the gradient/shadows                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2     | T2.5 Density mode                    | DONE          | data-density on html; compact CSS; setting key already in T5.3; control deferred to T5.2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 3     | T3.1 Theme infrastructure            | DONE          | No-flash boot script; color-scheme; dark tokens; applyTheme + system matchMedia. Toggle UI in T3.3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 3     | T3.2 Dark theme tokens               | DONE          | Dark chrome + paper canvas; chrome hexes tokenized; serial stays dark in light, aligned in dark                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 3     | T3.3 Theme toggle/system/persistence | DONE          | Topbar sun/moon/monitor menu (system/light/dark), tooltip shows mode, aria-checked radios, keyboard nav, persisted to v2, live OS updates. Tests: settings-test H                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 3     | T3.4 High-contrast theme             | DONE          | `[data-theme="contrast"]` token set (near-black, white text, yellow accent); 3px focus rings; thicker chrome borders; shadows/gradients disabled; `Contrast` menu option. Tests: settings-test G/I                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 3     | T3.5 Editor theme                    | DONE          | `settings.editorTheme` auto/light/dark; `.editor-dark` tokens decoupled from app theme; caret/selection/error-line themed; light comment contrast fixed. Control deferred to T5.2b. Tests: settings-test I                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 3     | T3.6 Theme QA matrix                 | DONE          | Audited light/dark/contrast across panels, menus, modals, toasts and states (0 contrast violations); responsive at 1440/1040/860/390; keyboard + reduced-motion verified; Lighthouse a11y 0.94 in all themes; documented in `docs/theme-qa.md` with screenshots                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 4     | T4.1 Splitter markup/CSS             | DONE          | `position:relative` workspace with `--palette-w`/`--side-w`/`--splitter-w`; grid columns use variables; two absolutely-positioned `role="separator"` splitters with hover/focus accent; hidden with their panel and `display:none` ≤1040px (palette rail / side drawer range); 1230/1040px breakpoints now override the variables. Verified 1440/1100/1000/800/600 + hidden-panel cases, no console errors                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 4     | T4.2 Splitter JS + persistence       | DONE          | Pointer drag with `setPointerCapture`, arrow-key/Home/End resize (8/24 px), double-click reset, stage-min clamp (320 px), `paletteWidth`/`sideWidth` persisted; resizable only >1040 px where the panels are not the rail/drawer. 13 new clamp tests (settings 104)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 4     | T4.3 Layout presets + shortcuts      | DONE          | `settings.layout` (build/code/debug/focus/custom) + menu "Layout" section with `role="menuitemradio"` options; manual panel toggles mark `custom`; `Ctrl+B`/`Ctrl+J` toggle panels, `Ctrl+Shift+F` focuses canvas; shortcuts suppressed while typing; help lists them; layout persisted. 7 new layout tests (settings 111)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 4     | T4.4 Tabs ARIA + keyboard            | DONE          | Tablist wired per ARIA APG: ids, `aria-controls`↔`aria-labelledby`, roving `tabindex`, `aria-selected`; Arrow/Home/End navigate and select (wrapping); click focuses the active tab; inset `:focus-visible` ring. 11 new nav tests (settings 122)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 4     | T4.5 Mobile drawer backdrop/focus    | DONE          | `.drawer-backdrop` behind an open drawer (side ≤860, palette ≤620), dimming the workspace and closing on tap; focus moved into the drawer, Tab/Shift+Tab trapped, rest of the app `inert`+`aria-hidden`, focus returned to the toggle on close; Escape still closes; desktop untouched. 10 new tests (settings 132)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 5     | T5.1 Settings dialog shell           | DONE          | Native `<dialog id="settingsModal">` with header + close, vertical `role="tablist"` nav (Appearance/Editor/Simulation/Canvas/Panels/Storage/About) over a `role="tabpanel"` content area, and a footer (Reset to defaults / Done); opened via `showModal()` from a topbar settings gear (T2.3); Arrow/Home/End nav (reusing `nextTabIndex`), roving `tabindex`, focus returned to the trigger, backdrop-click + Escape close, scrollable and horizontal-nav at ≤620px. 5 new tests (settings 137)                                                                                                                                                                                                                                                                                                                                                                                   |
+| 5     | T5.2 Settings sections               | DONE          | Settings-section navigation wired (Appearance, Editor, Simulation, Canvas, Panels, Storage, Project, About); editor tab size, show pin states, autosave, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 5     | T5.3 Settings schema v2 + migration  | DONE          | v2 store + v1 migration, defaults, corrupt/quota toasts. 50 settings tests. v1 key kept after migrate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 5     | T5.4 Project settings                | DONE          | `sanitizeProject`/`createStarter` carry id/description/board/baud/tags/createdAt/updatedAt; Project settings section (name/description/board/baud/tags/clock); board & baud statusbar chips                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 5     | T5.5 Reset/export/import settings    | DONE          | Storage section gains Export/Import buttons + hidden file input; export writes `{type:'circuitlab-settings',version,settings}`; import validates via `AC.validateSettingsExport` (wrapper or bare object, rejects unknown/invalid) with error toasts; applying routes through `applySettingsObject`; reset already existed. Tests: settings-test P (12)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 6     | T6.1 Command palette                 | DONE          | `Ctrl+K`/`Cmd+K` opens a native dialog from anywhere incl. the editor; `AC.fuzzyScore` ranks prefix>substring>subsequence; groups (Run/View/Theme/Project/Examples/Add part) with hints; Up/Down/Home via roving `aria-selected`, Enter runs, Escape closes, click + mousemove highlight; `Ctrl+,` opens settings; `toggleSchematic`/`openExamples` refactored for reuse; help lists shortcuts. Tests: settings-test Q (10) + e2e command-palette                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 6     | T6.2 Multi-project library           | DONE          | New `js/projects.js` IndexedDB layer (db `circuitlab`, store `projects`, `updatedAt` index; list/get/put/remove/duplicate/count; no-op fallback when IDB unavailable). Projects modal (topbar Projects button) with grid cards, SVG thumbnails from `#scene`, New/Open/Duplicate/Delete with confirms; autosave mirrors into the library (throttled 4s); one-time migration seeds library from the autosaved project; settings stay in localStorage; quota/IDB failures toast. Tests: settings-test R (12) + e2e projects                                                                                                                                                                                                                                                                                                                                                           |
+| 6     | T6.3 Serial plotter                  | DONE          | New `js/plotter.js`: `AC.parseSerialLine` (comma/space/named `label:value`, negatives/decimals), `AC.RingBuffer` (cap 500), `AC.Plotter` canvas renderer (auto-scale Y, time X, per-series colors, legend with live values, rAF-throttled, ~30fps). Serial panel gains a Monitor/Plotter toggle, Pause/Resume, Clear, CSV export; serial chunks are parsed line-by-line into the plotter (even while hidden). Tests: settings-test S (13) + e2e plotter                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 6     | T6.4 BOM/netlist/check circuit       | DONE          | `AC.inspectCircuit` in netlist.js returns grouped BOM (qty + property values), labeled nets with reference-designator endpoints, and warnings (floating parts, LED without series resistor). Inspector modal shows Checks/BOM/Nets, clickable warnings select the part + open Properties, Export BOM (CSV) and Export netlist (JSON). Opened from the command palette. Tests: circuit-test L (7) + e2e inspect                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 6     | T6.5 Wiring UX improvements          | DONE (6.5a,b) | Right-click context menu on parts (Rotate/Duplicate/Copy/Delete) and wires (Flip elbow/Next colour/Delete) plus background Paste, positioned and clamped to the viewport, closes on outside click/Escape; `canvas.copySelection`/`pasteSelection` with cascading clipboard; `Ctrl+C`/`Ctrl+V` shortcuts; wire colour cycling. Bend-point dragging & minimap (6.5c/6.5d) deferred — L-effort canvas rewrites, existing bend-via-drag preserved. Tests: e2e wiring                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 6     | T6.6 Onboarding tour                 | DONE          | Lightweight spotlight overlay (`.tour-spot` + card) with 5 steps (palette, workbench, run, code, panels); Next/Skip/Escape; `TOUR_KEY` first-run flag auto-starts only when not `navigator.webdriver` (keeps Playwright deterministic); “Take a guided tour” button in Help + command-palette entry replay it; reduced-motion disables transitions. Tests: e2e tour                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 6     | T6.7 i18n                            | DONE          | `js/i18n.js` en+fr dictionaries, `AC.i18n.{t,setLanguage,getLanguage,apply}`, English fallback; `data-i18n` on topbar/tabs; Language selector in Settings→Appearance; `settings.language` persists, `<html lang>` updates; identifiers/Arduino API untranslated. Tests: settings-test T (9) + e2e i18n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 6     | T6.8 Example thumbnails              | DONE          | `AC.makeCircuitThumbnail` in core.js builds a neutral SVG (part bounding boxes from `AC.partBox`, auto-fitted viewBox); examples modal renders a preview per card, cached in `_exampleThumbs` on first build, with icon fallback if rendering fails; no layout shift (fixed 92px thumb). Tests: circuit-test M (5) + e2e thumbnails                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 7     | T7.1 Palette debounce/cache          | DONE          | Search input debounced 120ms (`AC.debounce`); `paletteThumb` caches markup per type in `_thumbCache` Map so rebuilds skip `draw()`; `content-visibility` on groups. Tests: e2e smoke/palette green                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 7     | T7.2 Editor highlight optimization   | DONE          | `refresh()` coalesces into one rAF; `_doRefresh` skips highlight when text unchanged and rebuilds gutter only when line count changes; `setValue` refreshes synchronously. No behavior change (lexer tests green)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 7     | T7.3 CSS containment                 | DONE          | `.palette-group { content-visibility:auto; contain-intrinsic-size:220px }`, `.panel { contain:layout paint }` (`.part` containment skipped to avoid clipping popovers/shadows)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 7     | T7.4 Performance mode                | DONE          | `settings.performanceMode` → `data-perf` on `<html>`; hides smoke/embers/flame, drops `.part` drop-shadow filter and stage gradient; Settings→Simulation toggle; persisted, reset-aware. Tests: settings-test A (2)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 7     | T7.5 Artwork loading strategy        | DONE          | Decision documented: keep `js/parts-art.js` inlined (~585 KB) for `file://`, rely on `defer` + HTTP compression (see docs/artwork.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 8     | T8.1 PWA manifest + service worker   | DONE          | `manifest.webmanifest` + SVG maskable icons (192/512); `sw.js` cache-first w/ network refresh, skipWaiting/clients.claim, per-URL cache.add; registered only on http(s) & not under webdriver; favicon/theme-color/referrer meta added                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 8     | T8.2 Security headers/CSP            | DONE          | Added `object-src 'none'`, `base-uri 'self'` to meta CSP; `form-action`/`frame-ancestors` documented as server-header-only (meta-ignored). Smoke e2e asserts zero CSP violations                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 8     | T8.3 Production build                | DONE          | `tools/build.js` (pure Node, no deps) concatenates scripts in load order + stylesheets into `dist/`, copies manifest/sw/icons, rewrites index.html; `npm run build` / `serve:dist`; verified dist loads with no page errors                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 8     | T8.4 Cache busting                   | DONE          | Content-hashed bundle names; deploy doc prescribes immutable for hashed assets, no-cache for index/sw; SW CACHE version to bump on asset changes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 8     | T8.5 Deployment docs                 | DONE          | `docs/deploy.md`: file:// vs hosted, build, required headers, caching, PWA; plus `docs/artwork.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| 9     | T9.1 Test expansion                  | DONE          | Theme resolution, splitter clamping, settings & project round-trips, palette fuzzy filter, plotter parsing and more are covered; `npm test` is the single entry point (40/76/191/215)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 9     | T9.2 Visual regression               | DONE          | Playwright `toHaveScreenshot` baselines (main light/dark, examples modal) in `tests/screenshots/`, `maxDiffPixelRatio` threshold, stable across reruns; update via `--update-snapshots`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| 9     | T9.3 Accessibility audit             | DONE          | axe-core (`@axe-core/playwright`) e2e fails on serious/critical on main + Settings; fixed tablist children, separator `aria-valuenow`, invalid `aria-expanded`; limitations in `docs/a11y.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 9     | T9.4 Manual QA matrix                | DONE          | `docs/qa.md` matrix: browsers, widths, themes, modes, states, plus load/core/states/panels/a11y/perf/theme checklists and a sign-off grid                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 9     | T9.5 Release checklist               | DONE          | Version bumped to 1.1.0; `CHANGELOG.md` 1.1.0 section; README features/shortcuts/build docs; `npm test`, lint (clean), `npm run build`, and 14 Playwright e2e all pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 10    | T10.1 Schematic engine               | DONE          | Auto-layout schematic: `js/schematic.js` symbol library (IEEE symbols, consistent pin anchors, full leads) + `js/schematic-layout.js` flow placement, channel-based orthogonal net routing (no stacked trunks), junction dots, GND/VCC flags, netlist-accurate. Rendered in `#layerSch`; symbols selectable; auto-fit; round-trips with breadboard view. Tests: circuit-test N (11) + e2e schematic                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 11    | 11.1 Component fidelity              | DONE          | LED/RGB burn at per-colour continuous forward-current limits (red/orange/yellow 50 mA, green/cyan/pink 30 mA, blue/purple/white 25 mA) instead of only when no resistor is present; LED panel gains a hue slider + hex field + live Vf/wavelength/max-current readout; battery gains a charge slider (alkaline discharge curve) + voltage presets + charge bar; multimeter warns when a voltmeter is wired in series or an ammeter across the supply; Arduino Uno output pins burn out above the ATmega328P's 40 mA absolute maximum (bare LED, short to ground/rail, or too-small resistor), stop driving their net, and raise a board error that clears on rebuild; plus the chip-total 200 mA VCC/GND budget and the ~500 mA 5 V rail budget, both surfaced as live "used / limit" meters in the circuit inspector. Tests: components-test W (15) + X (16) + e2e parts-panel (2) |
 
 ### 0.7 Recommended fast path
 
@@ -183,95 +182,95 @@ That gives you: a verified baseline, a versioned settings store, accessibility f
 
 #### Batch 0 — Safety net and foundations (1–14)
 
-| # | Task | Purpose |
-|---|---|---|
-| 1 | T0.1 | Verify baseline and record test status |
-| 2 | T0.2 | Add `package.json` and test scripts |
-| 3 | T0.3 | Add editor/repository config files |
-| 4 | T0.5 | Add CI running the Node suites |
-| 5 | T0.6 | Add Playwright smoke test before UI changes |
-| 6 | T0.4 | Add `defer` and a permissive baseline CSP |
-| 7 | T5.3 | Version settings to v2 and migrate storage |
-| 8 | T1.1 | Focus-visible styles and contrast fixes |
-| 9 | T1.2 | Load fonts or remove font names |
-| 10 | T1.3 | Dynamic viewport units and safe areas |
-| 11 | T1.6 | Keyboard activation in the parts palette |
-| 12 | T1.4 | ARIA live regions and roles |
-| 13 | T1.7 | Global reduced-motion support |
-| 14 | T1.5 | Native `<dialog>` modals |
+| #   | Task | Purpose                                     |
+| --- | ---- | ------------------------------------------- |
+| 1   | T0.1 | Verify baseline and record test status      |
+| 2   | T0.2 | Add `package.json` and test scripts         |
+| 3   | T0.3 | Add editor/repository config files          |
+| 4   | T0.5 | Add CI running the Node suites              |
+| 5   | T0.6 | Add Playwright smoke test before UI changes |
+| 6   | T0.4 | Add `defer` and a permissive baseline CSP   |
+| 7   | T5.3 | Version settings to v2 and migrate storage  |
+| 8   | T1.1 | Focus-visible styles and contrast fixes     |
+| 9   | T1.2 | Load fonts or remove font names             |
+| 10  | T1.3 | Dynamic viewport units and safe areas       |
+| 11  | T1.6 | Keyboard activation in the parts palette    |
+| 12  | T1.4 | ARIA live regions and roles                 |
+| 13  | T1.7 | Global reduced-motion support               |
+| 14  | T1.5 | Native `<dialog>` modals                    |
 
 #### Batch 1 — Design system, theme, and density (15–24)
 
-| # | Task | Purpose |
-|---|---|---|
-| 15 | T2.1 | Tokenize colors, spacing, and radii |
-| 16 | T2.2 | Unify control heights |
-| 17 | T2.5 | Density mode: CSS + setting key (control in T5.2) |
-| 18 | T3.1 | Theme infrastructure and no-flash init |
-| 19 | T3.2 | Dark theme tokens and component audit |
-| 20 | T3.3 | Theme toggle, system mode, persistence |
-| 21 | T3.5 | Editor theme: CSS + setting key (control in T5.2) |
-| 22 | T3.4 | High-contrast theme |
-| 23 | T2.4 | Canvas workbench/mat polish in both themes |
-| 24 | T3.6 | Theme QA matrix |
+| #   | Task | Purpose                                           |
+| --- | ---- | ------------------------------------------------- |
+| 15  | T2.1 | Tokenize colors, spacing, and radii               |
+| 16  | T2.2 | Unify control heights                             |
+| 17  | T2.5 | Density mode: CSS + setting key (control in T5.2) |
+| 18  | T3.1 | Theme infrastructure and no-flash init            |
+| 19  | T3.2 | Dark theme tokens and component audit             |
+| 20  | T3.3 | Theme toggle, system mode, persistence            |
+| 21  | T3.5 | Editor theme: CSS + setting key (control in T5.2) |
+| 22  | T3.4 | High-contrast theme                               |
+| 23  | T2.4 | Canvas workbench/mat polish in both themes        |
+| 24  | T3.6 | Theme QA matrix                                   |
 
 #### Batch 2 — Panel workflow (25–29)
 
-| # | Task | Purpose |
-|---|---|---|
-| 25 | T4.1 | Splitter markup and CSS |
-| 26 | T4.2 | Splitter dragging, keyboard, persistence |
-| 27 | T4.3 | Layout presets and panel shortcuts |
-| 28 | T4.4 | Tab ARIA and keyboard navigation |
-| 29 | T4.5 | Mobile drawer backdrop and focus handling |
+| #   | Task | Purpose                                   |
+| --- | ---- | ----------------------------------------- |
+| 25  | T4.1 | Splitter markup and CSS                   |
+| 26  | T4.2 | Splitter dragging, keyboard, persistence  |
+| 27  | T4.3 | Layout presets and panel shortcuts        |
+| 28  | T4.4 | Tab ARIA and keyboard navigation          |
+| 29  | T4.5 | Mobile drawer backdrop and focus handling |
 
 #### Batch 3 — Settings and project (30–34)
 
-| # | Task | Purpose |
-|---|---|---|
-| 30 | T5.1 | Settings dialog shell |
-| 31 | T2.3 | Topbar overflow and settings gear (needs T5.1) |
-| 32 | T5.2 | Settings sections (split into T5.2a–T5.2f) |
-| 33 | T5.4 | Project-level settings |
-| 34 | T5.5 | Settings export/import/reset |
+| #   | Task | Purpose                                        |
+| --- | ---- | ---------------------------------------------- |
+| 30  | T5.1 | Settings dialog shell                          |
+| 31  | T2.3 | Topbar overflow and settings gear (needs T5.1) |
+| 32  | T5.2 | Settings sections (split into T5.2a–T5.2f)     |
+| 33  | T5.4 | Project-level settings                         |
+| 34  | T5.5 | Settings export/import/reset                   |
 
 #### Batch 4 — Product UX and quick performance wins (35–44)
 
-| # | Task | Purpose |
-|---|---|---|
-| 35 | T7.1 | Debounce palette search and cache thumbnails |
-| 36 | T7.3 | CSS containment and content visibility |
-| 37 | T6.1 | Command palette |
-| 38 | T6.2 | Multi-project library (split into T6.2a–T6.2c) |
-| 39 | T6.4 | BOM, netlist, and “check circuit” |
-| 40 | T6.3 | Serial plotter (split into T6.3a–T6.3c) |
-| 41 | T6.5 | Wiring UX improvements |
-| 42 | T6.8 | Example thumbnails |
-| 43 | T6.6 | Onboarding tour |
-| 44 | T6.7 | i18n foundation |
+| #   | Task | Purpose                                        |
+| --- | ---- | ---------------------------------------------- |
+| 35  | T7.1 | Debounce palette search and cache thumbnails   |
+| 36  | T7.3 | CSS containment and content visibility         |
+| 37  | T6.1 | Command palette                                |
+| 38  | T6.2 | Multi-project library (split into T6.2a–T6.2c) |
+| 39  | T6.4 | BOM, netlist, and “check circuit”              |
+| 40  | T6.3 | Serial plotter (split into T6.3a–T6.3c)        |
+| 41  | T6.5 | Wiring UX improvements                         |
+| 42  | T6.8 | Example thumbnails                             |
+| 43  | T6.6 | Onboarding tour                                |
+| 44  | T6.7 | i18n foundation                                |
 
 #### Batch 5 — Performance, security, and delivery (45–52)
 
-| # | Task | Purpose |
-|---|---|---|
-| 45 | T7.2 | Optimize editor highlighting |
-| 46 | T7.4 | Performance mode |
-| 47 | T7.5 | Document artwork loading strategy |
-| 48 | T8.2 | Harden CSP and security headers |
-| 49 | T8.1 | PWA manifest and service worker |
-| 50 | T8.3 | Production build |
-| 51 | T8.4 | Cache busting |
-| 52 | T8.5 | Deployment documentation |
+| #   | Task | Purpose                           |
+| --- | ---- | --------------------------------- |
+| 45  | T7.2 | Optimize editor highlighting      |
+| 46  | T7.4 | Performance mode                  |
+| 47  | T7.5 | Document artwork loading strategy |
+| 48  | T8.2 | Harden CSP and security headers   |
+| 49  | T8.1 | PWA manifest and service worker   |
+| 50  | T8.3 | Production build                  |
+| 51  | T8.4 | Cache busting                     |
+| 52  | T8.5 | Deployment documentation          |
 
 #### Batch 6 — QA and release (53–57)
 
-| # | Task | Purpose |
-|---|---|---|
-| 53 | T9.1 | Expand automated test coverage |
-| 54 | T9.2 | Visual regression coverage |
-| 55 | T9.3 | Accessibility audit |
-| 56 | T9.4 | Manual QA matrix |
-| 57 | T9.5 | Release checklist |
+| #   | Task | Purpose                        |
+| --- | ---- | ------------------------------ |
+| 53  | T9.1 | Expand automated test coverage |
+| 54  | T9.2 | Visual regression coverage     |
+| 55  | T9.3 | Accessibility audit            |
+| 56  | T9.4 | Manual QA matrix               |
+| 57  | T9.5 | Release checklist              |
 
 #### Dependency corrections made by this order
 
@@ -285,15 +284,15 @@ That gives you: a verified baseline, a versioned settings store, accessibility f
 
 #### Milestones and stop points
 
-| Milestone | Tasks | Result |
-|---|---|---|
-| **M1 — Foundation** | 1–14 | Safe baseline, settings schema, accessibility fixes, native dialogs |
-| **M2 — Modern UI** | 15–24 | Design tokens, dark/system/high-contrast themes, density, theme QA |
-| **M3 — Workspace** | 25–29 | Resizable panels, layout presets, tab/mobile accessibility |
-| **M4 — Configurable** | 30–34 | Settings UI, project metadata, settings import/export |
-| **M5 — Product** | 35–44 | Command palette, project library, plotter, BOM, wiring UX, i18n |
-| **M6 — Production** | 45–52 | Performance, security, PWA, build, deployment |
-| **M7 — Release** | 53–57 | Tests, visual regression, a11y audit, QA, release |
+| Milestone             | Tasks | Result                                                              |
+| --------------------- | ----- | ------------------------------------------------------------------- |
+| **M1 — Foundation**   | 1–14  | Safe baseline, settings schema, accessibility fixes, native dialogs |
+| **M2 — Modern UI**    | 15–24 | Design tokens, dark/system/high-contrast themes, density, theme QA  |
+| **M3 — Workspace**    | 25–29 | Resizable panels, layout presets, tab/mobile accessibility          |
+| **M4 — Configurable** | 30–34 | Settings UI, project metadata, settings import/export               |
+| **M5 — Product**      | 35–44 | Command palette, project library, plotter, BOM, wiring UX, i18n     |
+| **M6 — Production**   | 45–52 | Performance, security, PWA, build, deployment                       |
+| **M7 — Release**      | 53–57 | Tests, visual regression, a11y audit, QA, release                   |
 
 Good stopping points: after **#14** (safe but visually unchanged), after **#24** (modern look), and after **#34** (complete workspace + settings). If you stop after #34, the app is already a coherent, shippable improvement.
 
@@ -327,6 +326,7 @@ If more than one agent/developer is available:
 **Goal:** Confirm the project is healthy before changes.
 
 **Steps**
+
 1. Run all three test suites and record the output.
 2. Open `index.html` from `file://` and via `npx serve .`.
 3. Check the browser console for errors.
@@ -334,6 +334,7 @@ If more than one agent/developer is available:
 5. Create `docs/baseline.md` with the test counts, browser versions, and screenshots list.
 
 **Acceptance**
+
 - [x] 295 tests pass.
 - [x] App loads from `file://`.
 - [x] App loads from HTTP.
@@ -348,6 +349,7 @@ If more than one agent/developer is available:
 **Goal:** One command for tests and a place for dev tooling.
 
 **Create `package.json`**
+
 ```json
 {
   "name": "circuitlab",
@@ -372,12 +374,14 @@ If more than one agent/developer is available:
 ```
 
 **Notes**
+
 - Do not add a runtime dependency.
 - Add a `.prettierrc` with `singleQuote: true`, `printWidth: 110`, `trailingComma: "es5"`.
 - Add an ESLint flat config that targets browser globals plus Node globals for `tests/` and `tools/`.
 - If ESLint is too noisy on the existing code, start with `eslint:recommended` and disable only the rules that block progress; do not reformat the whole codebase in this task.
 
 **Acceptance**
+
 - [x] `npm test` runs all three suites.
 - [x] `npm run format:check` passes or has a documented baseline exception list.
 - [x] No runtime dependency added.
@@ -389,6 +393,7 @@ If more than one agent/developer is available:
 **Priority:** P1 · **Effort:** S · **Depends on:** T0.2
 
 **Create**
+
 - `.editorconfig`:
   ```ini
   root = true
@@ -407,6 +412,7 @@ If more than one agent/developer is available:
 - `CHANGELOG.md`: start with `## Unreleased`.
 
 **Acceptance**
+
 - [x] Files exist and are referenced from `README.md`.
 - [x] No license conflict with `assets/ATTRIBUTION.md`.
 
@@ -419,6 +425,7 @@ If more than one agent/developer is available:
 **Goal:** Faster parsing and a safer default.
 
 **Steps**
+
 1. In `index.html`, add `defer` to every classic script at the bottom:
    ```html
    <script src="js/core.js" defer></script>
@@ -426,12 +433,15 @@ If more than one agent/developer is available:
    Keep the existing order. `defer` preserves execution order for classic scripts.
 2. Add a CSP meta tag in `<head>`:
    ```html
-   <meta http-equiv="Content-Security-Policy"
-         content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self';">
+   <meta
+     http-equiv="Content-Security-Policy"
+     content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self';"
+   />
    ```
 3. Document in `docs/security.md` why `'unsafe-inline'` is currently needed (inline SVG and, later, the theme no-flash script). Replace it with hashes in T8.2.
 
 **Acceptance**
+
 - [x] App still loads from `file://` and HTTP.
 - [x] No CSP violations in the console.
 - [x] Script order preserved.
@@ -443,6 +453,7 @@ If more than one agent/developer is available:
 **Priority:** P2 · **Effort:** S · **Depends on:** T0.2
 
 **Create `.github/workflows/ci.yml`**
+
 ```yaml
 name: ci
 on:
@@ -463,6 +474,7 @@ jobs:
 ```
 
 **Acceptance**
+
 - [x] Workflow runs on push and PR.
 - [x] All three suites pass in CI.
 
@@ -475,6 +487,7 @@ jobs:
 **Goal:** Catch browser-only regressions that Node tests cannot see.
 
 **Steps**
+
 1. Add `@playwright/test` as a dev dependency.
 2. Create `tests/e2e/smoke.spec.js`:
    - Load the app via `npx serve .` (use Playwright's `webServer` config).
@@ -485,6 +498,7 @@ jobs:
 3. Add `playwright.config.js` with `webServer: { command: 'npx serve .', port: 3000, reuseExistingServer: true }`.
 
 **Acceptance**
+
 - [x] `npx playwright test` passes.
 - [x] Screenshot artifact is produced.
 - [x] CI job added or documented as a follow-up.
@@ -500,6 +514,7 @@ jobs:
 **Files:** `css/app.css`
 
 **Steps**
+
 1. Add near the top of the stylesheet:
    ```css
    :focus-visible {
@@ -513,6 +528,7 @@ jobs:
 5. If `--faint` is used on dark backgrounds later, define a separate `--faint-on-dark` token.
 
 **Acceptance**
+
 - [x] Every interactive element has a visible keyboard focus ring.
 - [x] Small text meets 4.5:1 contrast on its background.
 - [x] No visual regression in the existing layout.
@@ -528,18 +544,21 @@ jobs:
 **Current problem:** `--sans` names Inter and `--mono` names JetBrains Mono, but neither is loaded.
 
 **Option A (recommended): self-host**
+
 1. Add `assets/fonts/inter-var.woff2` and `assets/fonts/jetbrains-mono-var.woff2` (SIL/OFL licensed).
 2. Add `@font-face` blocks in `css/app.css` with `font-display: swap`.
 3. Preload the two files in `<head>`:
    ```html
-   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
    ```
 4. Add the font licenses to `assets/ATTRIBUTION.md` or a `assets/fonts/LICENSE` file.
 
 **Option B (simpler): system stack**
+
 - Remove `"Inter"` and `"JetBrains Mono"` from the variables and use a deliberate system stack.
 
 **Acceptance**
+
 - [x] No invisible text while fonts load.
 - [x] Fonts work from `file://`.
 - [x] Licenses documented.
@@ -554,6 +573,7 @@ jobs:
 **Files:** `css/app.css`
 
 **Steps**
+
 1. Replace `100vh` in `.workspace` and mobile drawers with `100dvh`, keeping `100vh` as a fallback:
    ```css
    .workspace {
@@ -563,12 +583,17 @@ jobs:
    ```
 2. Add safe-area padding to the topbar, statusbar, and mobile drawers:
    ```css
-   .topbar { padding-left: max(16px, env(safe-area-inset-left)); }
-   .statusbar { padding-bottom: env(safe-area-inset-bottom); }
+   .topbar {
+     padding-left: max(16px, env(safe-area-inset-left));
+   }
+   .statusbar {
+     padding-bottom: env(safe-area-inset-bottom);
+   }
    ```
 3. Check the mobile browser chrome (iOS Safari, Android Chrome).
 
 **Acceptance**
+
 - [x] No content hidden behind the browser UI on mobile.
 - [x] Desktop layout unchanged.
 - [x] Drawers still fit the viewport.
@@ -582,6 +607,7 @@ jobs:
 **Files:** `index.html`, `js/app.js`
 
 **Steps**
+
 1. Add `role="status" aria-live="polite"` to `#toasts`.
 2. Add `aria-live="polite"` to `#statusText` and `#saveState`.
 3. Add `role="alert"` for error toasts by setting it dynamically in `toast()`.
@@ -590,6 +616,7 @@ jobs:
 6. Ensure the serial output region has `aria-live="polite"` only when autoscroll is on; avoid announcing every character. Prefer a throttled announcement or a separate visually hidden status.
 
 **Acceptance**
+
 - [x] Screen readers announce run/stop, save state, errors, and new serial output without flooding.
 - [x] No duplicate announcements.
 
@@ -604,16 +631,16 @@ jobs:
 **Why:** Native dialogs give focus trapping, Escape handling, and a backdrop with less custom code.
 
 **Steps**
+
 1. Change:
    ```html
    <div class="modal-backdrop" id="examplesModal">
-     <div class="modal" role="dialog" ...>
+     <div class="modal" role="dialog" ...></div>
+   </div>
    ```
    to:
    ```html
-   <dialog class="modal" id="examplesModal" aria-labelledby="examplesTitle">
-     ...
-   </dialog>
+   <dialog class="modal" id="examplesModal" aria-labelledby="examplesTitle">...</dialog>
    ```
    Remove the `.modal-backdrop` wrapper. Do the same for `#helpModal` and the future settings dialog.
 2. Add CSS:
@@ -638,6 +665,7 @@ jobs:
 5. Keep the existing open/close animations via `[open]` or a class.
 
 **Acceptance**
+
 - [x] Focus moves into the dialog on open and returns to the trigger on close.
 - [x] Escape closes the dialog.
 - [x] Clicking the backdrop closes it.
@@ -654,6 +682,7 @@ jobs:
 **Problem:** `.part-item` is a `<button>`, but only `pointerdown` is handled (`onPaletteDown`). Pressing Enter/Space does not add the part.
 
 **Steps**
+
 1. In `buildPalette`, add a keyboard/click path:
    ```js
    item.addEventListener('click', (e) => {
@@ -670,6 +699,7 @@ jobs:
 4. Add `aria-label="Add <part name> to the canvas"` to each item.
 
 **Acceptance**
+
 - [x] Tab to a part, press Enter, and the part is added.
 - [x] Drag-and-drop still works.
 - [x] No duplicate part on a single activation.
@@ -683,6 +713,7 @@ jobs:
 **Files:** `css/app.css`
 
 **Steps**
+
 1. Add a global block:
    ```css
    @media (prefers-reduced-motion: reduce) {
@@ -700,6 +731,7 @@ jobs:
 3. Add a `reduceMotion` setting later in T5.2 that applies a `data-reduce-motion="true"` attribute for users who want it without an OS setting.
 
 **Acceptance**
+
 - [x] OS reduced-motion disables pulse, toast, modal, and chip animations.
 - [x] Burn/fault overlays remain understandable without motion.
 
@@ -716,6 +748,7 @@ jobs:
 **Goal:** Make themes and density modes possible without hunting for hex values.
 
 **Steps**
+
 1. Extend `:root` with:
    ```css
    --space-1: 4px;
@@ -743,6 +776,7 @@ jobs:
 4. Do not change the visual result in this task. It is a pure refactor. Compare screenshots before/after.
 
 **Acceptance**
+
 - [x] No visual change in light mode.
 - [x] New tokens are used by the main chrome.
 - [x] Tests pass.
@@ -758,6 +792,7 @@ jobs:
 **Current inconsistency:** 34 px buttons, 28 px small buttons, 38 px Run, 32 px inputs, 30 px speed select.
 
 **Steps**
+
 1. Define:
    ```css
    --control-sm: 28px;
@@ -769,6 +804,7 @@ jobs:
 4. Add a compact variant via `[data-density="compact"]` (implemented in T2.5).
 
 **Acceptance**
+
 - [x] Controls align on the same baseline in the topbar, properties, and serial panels.
 - [x] No clipped text.
 - [x] Mobile layout still fits.
@@ -784,6 +820,7 @@ jobs:
 **Problem:** At `max-width: 1230px` the topbar is crowded; Examples/Save/undo/redo/menu/speed/Run compete for space.
 
 **Steps**
+
 1. Add a `#topbarOverflow` menu or reuse `#menu`.
 2. At `max-width: 1230px`, hide `#examplesBtn` and `#saveBtn` from the topbar and show them in the overflow menu.
 3. Keep Run, undo/redo, and the menu visible at all widths.
@@ -791,6 +828,7 @@ jobs:
 5. Add tooltips with `title` or a small custom tooltip.
 
 **Acceptance**
+
 - [x] No topbar overflow at 1040 px and 860 px.
 - [x] All actions remain reachable.
 - [x] Keyboard order is logical.
@@ -806,11 +844,11 @@ jobs:
 **Goal:** Make the breadboard artwork feel physical rather than floating on a flat background.
 
 **Steps**
+
 1. Add a subtle radial gradient or vignette to `.stage`:
    ```css
    .stage {
-     background:
-       radial-gradient(1200px 700px at 50% 40%, #ffffff 0%, var(--stage-bg) 70%);
+     background: radial-gradient(1200px 700px at 50% 40%, #ffffff 0%, var(--stage-bg) 70%);
    }
    ```
 2. Add a soft shadow behind the breadboard/parts. Prefer a CSS `filter: drop-shadow()` on `.part` or a dedicated backdrop element so wires stay crisp.
@@ -819,6 +857,7 @@ jobs:
 5. Test with the largest breadboard and the Arduino Uno.
 
 **Acceptance**
+
 - [x] Parts remain readable.
 - [x] Wires and pins remain crisp.
 - [x] Schematic mode still looks like a schematic.
@@ -833,12 +872,14 @@ jobs:
 **Files:** `css/app.css`, `js/app.js`, `index.html`
 
 **Steps**
+
 1. Add `[data-density="comfortable"]` (default) and `[data-density="compact"]` on `<html>`.
 2. Compact mode reduces topbar height, panel padding, palette row height, and editor line height.
 3. Add the `density` setting key now; the control is added in T5.2a (Appearance).
 4. Persist it in settings.
 
 **Acceptance**
+
 - [x] Compact mode fits more content without clipping.
 - [x] All controls remain usable at 860 px.
 - [x] Default look is unchanged.
@@ -856,6 +897,7 @@ jobs:
 **Goal:** A theme switch that works without a flash of the wrong theme.
 
 **Steps**
+
 1. Add a small inline script in `<head>` **before** the stylesheet:
    ```html
    <script>
@@ -864,7 +906,8 @@ jobs:
          var raw = localStorage.getItem('circuitlab:v2') || localStorage.getItem('circuitlab:v1');
          var data = raw ? JSON.parse(raw) : {};
          var theme = (data.settings && data.settings.theme) || 'system';
-         var dark = theme === 'dark' ||
+         var dark =
+           theme === 'dark' ||
            (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
        } catch (e) {}
@@ -878,6 +921,7 @@ jobs:
 6. Add a `data-theme` transition on `body` only if `prefers-reduced-motion` is not set.
 
 **Acceptance**
+
 - [x] No flash of light theme on reload.
 - [x] Theme persists.
 - [x] System changes are picked up live.
@@ -894,8 +938,9 @@ jobs:
 **Recommended model:** dark chrome + light “paper” canvas. The Fritzing artwork is light-oriented; darkening it looks muddy.
 
 **Add dark tokens**
+
 ```css
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0b1220;
   --panel: #111a2b;
@@ -927,6 +972,7 @@ jobs:
 ```
 
 **Audit checklist**
+
 - [x] Topbar, brand, project name, save state.
 - [x] Undo/redo, Examples, Save, menu, speed, Run.
 - [x] Palette search, group headings, part rows, thumbnails, footer.
@@ -941,11 +987,13 @@ jobs:
 - [x] Disabled states and hover states.
 
 **Canvas rules**
+
 - Keep the canvas mat light (`#f7f9fc` or a warm paper tone) in dark mode, or add a “dim canvas” option.
 - Increase wire contrast with a subtle outline or glow if needed.
 - Do not apply a global `filter: invert()` to artwork.
 
 **Acceptance**
+
 - [x] All chrome is legible in dark mode.
 - [x] No white flashes or white panels.
 - [x] Text contrast is at least 4.5:1 for body text.
@@ -961,6 +1009,7 @@ jobs:
 **Files:** `index.html`, `js/app.js`, `css/app.css`
 
 **Steps**
+
 1. Add a sun/moon icon button in the topbar or menu.
 2. Clicking cycles `system → light → dark` or opens a small menu with the three options.
 3. Show the current mode in the button tooltip.
@@ -970,6 +1019,7 @@ jobs:
 7. Add a `theme` command to the future command palette (T6.1).
 
 **Acceptance**
+
 - [x] Toggle works with mouse and keyboard.
 - [x] Setting survives reload.
 - [x] System mode reacts to OS changes.
@@ -986,6 +1036,7 @@ jobs:
 **Goal:** A classroom/projector-friendly theme.
 
 **Steps**
+
 1. Add `[data-theme="contrast"]` with near-black background, white text, and strong accent.
 2. Increase border widths and focus ring thickness.
 3. Disable subtle shadows and gradients.
@@ -993,6 +1044,7 @@ jobs:
 5. Verify all states (hover, active, disabled, error).
 
 **Acceptance**
+
 - [x] Text contrast is at least 7:1 where possible.
 - [x] Focus is unmistakable.
 - [x] Color is not the only signal for wires or states.
@@ -1008,6 +1060,7 @@ jobs:
 **Goal:** The code editor can stay light while the app chrome is dark, or match it.
 
 **Steps**
+
 1. Add `settings.editorTheme`: `auto | light | dark`.
 2. Add `.editor-dark` overrides for `.editor-wrap`, `.gutter`, `.editor-highlight`, token colors, selection, and error line.
 3. Keep the textarea transparent/caret visible in both themes.
@@ -1015,6 +1068,7 @@ jobs:
 5. Ensure syntax token colors meet contrast.
 
 **Acceptance**
+
 - [x] Editor is readable in both themes.
 - [x] Selection and caret are visible.
 - [x] Error markers are visible.
@@ -1026,6 +1080,7 @@ jobs:
 **Priority:** P2 · **Effort:** S · **Depends on:** T2.4, T2.5, T3.2–T3.5
 
 **Steps**
+
 1. Test every panel, modal, menu, toast, and state in light/dark/high-contrast.
 2. Test at 1440, 1040, 860, and 390 px.
 3. Test with keyboard only and with reduced motion.
@@ -1033,6 +1088,7 @@ jobs:
 5. Add screenshots to `docs/theme-qa.md`.
 
 **Acceptance**
+
 - [x] No unreadable text.
 - [x] No hard-coded white/black leftovers.
 - [x] All themes documented.
@@ -1050,6 +1106,7 @@ jobs:
 **Recommended approach:** Keep the existing CSS grid and add absolutely positioned splitters at the panel edges. This is the least invasive change.
 
 **Steps**
+
 1. Add to `.workspace`:
    ```css
    .workspace {
@@ -1076,9 +1133,14 @@ jobs:
    ```
 3. Add splitter elements inside `.workspace`:
    ```html
-   <div class="splitter" data-splitter="palette"
-        role="separator" aria-orientation="vertical"
-        aria-label="Resize parts panel" tabindex="0"></div>
+   <div
+     class="splitter"
+     data-splitter="palette"
+     role="separator"
+     aria-orientation="vertical"
+     aria-label="Resize parts panel"
+     tabindex="0"
+   ></div>
    ```
    Add a second one for `side`.
 4. Style them:
@@ -1092,10 +1154,14 @@ jobs:
      cursor: col-resize;
      background: transparent;
    }
-   .splitter[data-splitter="palette"] { left: calc(var(--palette-w) - 3px); }
-   .splitter[data-splitter="side"] { right: calc(var(--side-w) - 3px); }
+   .splitter[data-splitter='palette'] {
+     left: calc(var(--palette-w) - 3px);
+   }
+   .splitter[data-splitter='side'] {
+     right: calc(var(--side-w) - 3px);
+   }
    .splitter::after {
-     content: "";
+     content: '';
      position: absolute;
      inset: 0 2px;
      background: var(--accent);
@@ -1103,16 +1169,23 @@ jobs:
      transition: opacity 0.15s;
    }
    .splitter:hover::after,
-   .splitter:focus-visible::after { opacity: 0.55; }
-   .workspace.palette-hidden .splitter[data-splitter="palette"],
-   .workspace.side-hidden .splitter[data-splitter="side"] { display: none; }
+   .splitter:focus-visible::after {
+     opacity: 0.55;
+   }
+   .workspace.palette-hidden .splitter[data-splitter='palette'],
+   .workspace.side-hidden .splitter[data-splitter='side'] {
+     display: none;
+   }
    @media (max-width: 860px) {
-     .splitter { display: none; }
+     .splitter {
+       display: none;
+     }
    }
    ```
 5. Update the `@media (max-width: 1230px)` and `1040px` grid overrides to use the variables.
 
 **Acceptance**
+
 - [x] Splitters appear at the panel edges on desktop.
 - [x] Hidden panels hide their splitter.
 - [x] Mobile drawers are unaffected.
@@ -1126,6 +1199,7 @@ jobs:
 **Files:** `js/app.js`, `css/app.css`
 
 **Steps**
+
 1. Add `paletteWidth` and `sideWidth` to settings, with defaults 238 and 432.
 2. Apply them on init:
    ```js
@@ -1144,6 +1218,7 @@ jobs:
 7. Do not allow the stage to become narrower than ~320 px.
 
 **Acceptance**
+
 - [x] Dragging is smooth and does not select text.
 - [x] Widths persist across reload.
 - [x] Keyboard resizing works.
@@ -1159,6 +1234,7 @@ jobs:
 **Files:** `js/app.js`, `index.html`, `css/app.css`
 
 **Steps**
+
 1. Add a “Layout” section in the menu or settings:
    - **Build:** palette + canvas + side.
    - **Code:** canvas + side, palette hidden.
@@ -1173,6 +1249,7 @@ jobs:
 5. Persist the last layout.
 
 **Acceptance**
+
 - [x] Presets produce the expected layout.
 - [x] Shortcuts do not fire while typing in the editor or an input.
 - [x] Help lists the shortcuts.
@@ -1186,6 +1263,7 @@ jobs:
 **Files:** `index.html`, `js/app.js`, `css/app.css`
 
 **Steps**
+
 1. Add `aria-controls` to each `.tab` and `aria-labelledby` to each `.panel`.
 2. Add `id` values to tabs and panels.
 3. Implement arrow-key navigation between tabs (Left/Right, Home/End).
@@ -1193,6 +1271,7 @@ jobs:
 5. Ensure `aria-selected` is updated.
 
 **Acceptance**
+
 - [x] Tabs are usable with a screen reader.
 - [x] Arrow keys switch tabs.
 - [x] Focus is visible.
@@ -1206,6 +1285,7 @@ jobs:
 **Files:** `index.html`, `css/app.css`, `js/app.js`
 
 **Steps**
+
 1. Add a `.drawer-backdrop` element that appears when either drawer is open on `max-width: 860px`.
 2. Clicking the backdrop closes the drawers.
 3. Add `inert` or `aria-hidden` to the rest of the app while a drawer is open, if practical.
@@ -1213,6 +1293,7 @@ jobs:
 5. Keep Escape closing the drawers.
 
 **Acceptance**
+
 - [x] Tapping outside closes the drawer.
 - [x] Focus does not escape behind the drawer.
 - [x] Desktop is unaffected.
@@ -1228,6 +1309,7 @@ jobs:
 **Files:** `index.html`, `css/app.css`, `js/app.js`
 
 **Steps**
+
 1. Add a native `<dialog id="settingsModal" class="modal settings-modal">`.
 2. Add a header with a title and close button.
 3. Add a left navigation column with sections: Appearance, Editor, Simulation, Canvas, Panels, Storage, About.
@@ -1237,6 +1319,7 @@ jobs:
 7. Keep the dialog scrollable on small screens.
 
 **Acceptance**
+
 - [x] Opens and closes with mouse, keyboard, and Escape.
 - [x] Focus is trapped.
 - [x] Layout works at 390 px.
@@ -1253,6 +1336,7 @@ jobs:
 **Controls to add**
 
 **Appearance**
+
 - Theme: System / Light / Dark / High contrast.
 - Density: Comfortable / Compact.
 - Reduce motion: on/off.
@@ -1260,6 +1344,7 @@ jobs:
 - Canvas mat: light / dim.
 
 **Editor**
+
 - Font size: 11–18 px.
 - Tab size: 2 / 4.
 - Word wrap: on/off.
@@ -1267,6 +1352,7 @@ jobs:
 - Show line numbers: on/off.
 
 **Simulation**
+
 - Default speed: 0.5× / 1× / 2× / 4×.
 - Buzzer volume: 0–100%.
 - Pause on error: on/off.
@@ -1274,16 +1360,19 @@ jobs:
 - Show pin states: on/off.
 
 **Canvas**
+
 - Snap to grid: on/off.
 - Wire style: Jumper / Schematic.
 - Auto-color wires: on/off.
 - Show pin labels: on/off.
 
 **Panels**
+
 - Palette width, side width.
 - Reset layout button.
 
 **Storage**
+
 - Autosave: on/off.
 - Autosave delay: 300–3000 ms.
 - Export settings.
@@ -1292,6 +1381,7 @@ jobs:
 - Reset all settings.
 
 **Acceptance**
+
 - [ ] Every control is wired to state.
 - [ ] Changes apply immediately or on “Apply”, consistently.
 - [ ] Settings persist.
@@ -1307,6 +1397,7 @@ jobs:
 **Files:** `js/app.js`
 
 **Steps**
+
 1. Introduce a settings version:
    ```js
    const SETTINGS_VERSION = 2;
@@ -1343,6 +1434,7 @@ jobs:
 5. Handle corrupt JSON and quota errors gracefully with a toast.
 
 **Acceptance**
+
 - [x] Existing users keep their project and settings.
 - [x] Corrupt storage does not break startup.
 - [x] New defaults apply when a key is missing.
@@ -1359,6 +1451,7 @@ jobs:
 **Goal:** Make the project feel like a real project, not just a circuit.
 
 **Add a “Project” section or dialog**
+
 - Name (already exists in the topbar).
 - Description.
 - Board: Arduino Uno R3 (only option for now, but keep the field).
@@ -1368,12 +1461,14 @@ jobs:
 - Created/updated timestamps.
 
 **Steps**
+
 1. Add the fields to the project object.
 2. Sanitize them on load.
 3. Show the board and baud in the status bar or properties.
 4. Do not break the existing exported JSON; add fields as optional.
 
 **Acceptance**
+
 - [ ] Project metadata persists and exports.
 - [ ] Older project files still open.
 - [ ] No simulator behavior change.
@@ -1387,6 +1482,7 @@ jobs:
 **Files:** `js/app.js`
 
 **Steps**
+
 1. Export settings as JSON:
    ```json
    { "type": "circuitlab-settings", "version": 2, "settings": { ... } }
@@ -1397,6 +1493,7 @@ jobs:
 5. Toast on success/failure.
 
 **Acceptance**
+
 - [ ] Export downloads a valid file.
 - [ ] Import applies settings and persists.
 - [ ] Reset restores defaults.
@@ -1413,6 +1510,7 @@ jobs:
 **Files:** `index.html`, `css/app.css`, `js/app.js`
 
 **Steps**
+
 1. Add `Ctrl+K` / `Cmd+K` to open a command palette dialog.
 2. Commands:
    - Add part (search catalog).
@@ -1428,6 +1526,7 @@ jobs:
 5. Ensure `Ctrl+K` works even when the editor is focused, unless it conflicts with an editor shortcut.
 
 **Acceptance**
+
 - [ ] Opens from anywhere.
 - [ ] Search and keyboard navigation work.
 - [ ] Commands execute correctly.
@@ -1444,6 +1543,7 @@ jobs:
 **Goal:** Replace the single-project limitation.
 
 **Steps**
+
 1. Create an IndexedDB database `circuitlab` with an object store `projects` (`keyPath: "id"`, index on `updatedAt`).
 2. Functions: `list()`, `get(id)`, `put(project)`, `remove(id)`, `duplicate(id)`.
 3. Add a “Projects” modal with:
@@ -1455,6 +1555,7 @@ jobs:
 7. Handle quota errors with a clear message.
 
 **Acceptance**
+
 - [ ] Create/open/duplicate/rename/delete work.
 - [ ] Projects persist across reload.
 - [ ] Existing autosave project is migrated.
@@ -1472,6 +1573,7 @@ jobs:
 **Goal:** Visualize numeric serial output for teaching and debugging.
 
 **Steps**
+
 1. Add a “Plotter” view in the Serial panel (tab or toggle).
 2. Parse numeric values from each serial line. Support:
    - Comma-separated values: `1,2,3`.
@@ -1486,6 +1588,7 @@ jobs:
 6. Do not plot while the panel is hidden unless needed; throttle to ~30 fps.
 
 **Acceptance**
+
 - [ ] Numeric output plots correctly.
 - [ ] Multiple series work.
 - [ ] Pause/clear/export work.
@@ -1500,6 +1603,7 @@ jobs:
 **Files:** `js/app.js`, `js/netlist.js`, `index.html`, `css/app.css`
 
 **Steps**
+
 1. Add a “Circuit” or “Inspect” tab/section with:
    - Parts list (type, quantity, properties).
    - Net list (connected pins, nets).
@@ -1509,6 +1613,7 @@ jobs:
 4. Reuse the simulator’s existing warning data where possible.
 
 **Acceptance**
+
 - [ ] BOM matches the canvas.
 - [ ] Netlist matches `js/netlist.js`.
 - [ ] Clicking a warning selects/highlights the relevant part.
@@ -1523,6 +1628,7 @@ jobs:
 **Files:** `js/canvas.js`, `js/app.js`, `css/app.css`
 
 **Features**
+
 - Draggable bend points for wires.
 - Right-click context menu for parts and wires (rotate, delete, duplicate, color).
 - Copy/paste and multi-select (Shift-click, marquee).
@@ -1532,6 +1638,7 @@ jobs:
 - Show wire color names in the properties panel.
 
 **Acceptance**
+
 - [ ] Existing wiring behavior is preserved.
 - [ ] New interactions are discoverable and documented.
 - [ ] Undo/redo covers new actions.
@@ -1546,6 +1653,7 @@ jobs:
 **Files:** `js/app.js`, `index.html`, `css/app.css`
 
 **Steps**
+
 1. Show a first-run tour only if `localStorage` has no `tourDone` flag.
 2. Steps:
    - Palette: drag a part.
@@ -1558,6 +1666,7 @@ jobs:
 5. Add a “Replay tour” button in Help.
 
 **Acceptance**
+
 - [ ] Tour appears once.
 - [ ] Can be skipped.
 - [ ] Replayable.
@@ -1572,6 +1681,7 @@ jobs:
 **Files:** new `js/i18n.js`, `index.html`, `js/app.js`, `js/examples.js`
 
 **Steps**
+
 1. Create a dictionary structure:
    ```js
    AC.i18n = {
@@ -1586,6 +1696,7 @@ jobs:
 6. Keep code identifiers and Arduino API names untranslated.
 
 **Acceptance**
+
 - [ ] Language switch updates the UI without reload.
 - [ ] Missing keys fall back to English.
 - [ ] Layout still fits French strings.
@@ -1600,12 +1711,14 @@ jobs:
 **Files:** `js/app.js`, `js/examples.js`, `css/app.css`
 
 **Steps**
+
 1. For each example, render a small preview of its circuit into an SVG thumbnail.
 2. Cache the thumbnails so the examples modal opens quickly.
 3. Use them in the example cards instead of generic icons.
 4. Add a fallback icon if rendering fails.
 
 **Acceptance**
+
 - [ ] Example cards show recognizable previews.
 - [ ] Modal remains fast.
 - [ ] No layout shift.
@@ -1623,6 +1736,7 @@ jobs:
 **Problem:** `buildPalette()` rebuilds the whole palette on every keystroke and calls `getBBox()` on every thumbnail.
 
 **Steps**
+
 1. Debounce the search input by 120 ms.
 2. Cache thumbnail markup per part type:
    ```js
@@ -1633,6 +1747,7 @@ jobs:
 5. Add `content-visibility: auto` to `.palette-group` (see T7.3).
 
 **Acceptance**
+
 - [ ] Typing in search feels instant.
 - [ ] Thumbnails do not flicker.
 - [ ] No layout regression.
@@ -1648,6 +1763,7 @@ jobs:
 **Problem:** The whole document is re-highlighted and the gutter rebuilt on every input.
 
 **Steps**
+
 1. Batch refreshes with `requestAnimationFrame`.
 2. Skip re-highlighting if the value did not change.
 3. Only rebuild the gutter when the line count changes.
@@ -1655,6 +1771,7 @@ jobs:
 5. Do not replace the editor with CodeMirror in this task; keep the dependency-free approach.
 
 **Acceptance**
+
 - [ ] Typing remains smooth at 1,000+ lines.
 - [ ] Highlighting and error markers still work.
 - [ ] No visual regressions.
@@ -1668,16 +1785,25 @@ jobs:
 **Files:** `css/app.css`
 
 **Steps**
+
 1. Add:
    ```css
-   .palette-group { content-visibility: auto; contain-intrinsic-size: 200px; }
-   .panel { contain: layout paint; }
-   .part { contain: layout style; }
+   .palette-group {
+     content-visibility: auto;
+     contain-intrinsic-size: 200px;
+   }
+   .panel {
+     contain: layout paint;
+   }
+   .part {
+     contain: layout style;
+   }
    ```
 2. Measure before/after with the largest example.
 3. Remove any rule that causes visual glitches.
 
 **Acceptance**
+
 - [ ] Large examples scroll smoothly.
 - [ ] No clipped popovers or shadows.
 
@@ -1690,6 +1816,7 @@ jobs:
 **Files:** `js/app.js`, `css/app.css`, `js/canvas.js`
 
 **Steps**
+
 1. Add `settings.performanceMode`.
 2. When enabled:
    - Disable smoke/embers and heavy filters.
@@ -1700,6 +1827,7 @@ jobs:
 4. Respect `prefers-reduced-motion` automatically.
 
 **Acceptance**
+
 - [ ] Performance mode visibly improves low-end devices.
 - [ ] The app remains understandable.
 - [ ] It can be turned off.
@@ -1715,6 +1843,7 @@ jobs:
 **Context:** `js/parts-art.js` is ~585 KB and must stay inlined for `file://`.
 
 **Options**
+
 1. **Keep inlined** and rely on `defer` + HTTP compression. Simplest and safest.
 2. **Split by part** into `parts-art-core.js` and `parts-art-advanced.js`, loaded on demand only for HTTP builds. This breaks `file://` unless the advanced file is also included.
 3. **Generate a compressed build** for HTTP: gzip/brotli at the server; keep the source as-is.
@@ -1722,6 +1851,7 @@ jobs:
 **Recommendation:** Do option 1 now. Document option 3 for deployment. Revisit option 2 only if startup time becomes a measured problem.
 
 **Acceptance**
+
 - [ ] Startup time documented.
 - [ ] `file://` still works.
 - [ ] No artwork missing.
@@ -1737,6 +1867,7 @@ jobs:
 **Files:** `manifest.webmanifest`, `sw.js`, `index.html`, icons
 
 **Steps**
+
 1. Add a manifest with name, short name, theme color, background color, display `standalone`, and icons.
 2. Add a service worker that caches:
    - `index.html`
@@ -1749,6 +1880,7 @@ jobs:
 6. Test offline reload.
 
 **Acceptance**
+
 - [ ] App is installable over HTTPS.
 - [ ] Offline reload works.
 - [ ] `file://` is unaffected.
@@ -1763,11 +1895,12 @@ jobs:
 **Files:** `index.html`, docs
 
 **Steps**
+
 1. Replace `'unsafe-inline'` with hashes or nonces where possible.
 2. Move inline scripts to external files if it does not cause a theme flash.
 3. Add `referrer` policy:
    ```html
-   <meta name="referrer" content="no-referrer">
+   <meta name="referrer" content="no-referrer" />
    ```
 4. Document recommended server headers:
    - `Content-Security-Policy`
@@ -1777,6 +1910,7 @@ jobs:
 5. Verify the app still works with the CSP.
 
 **Acceptance**
+
 - [ ] No CSP violations.
 - [ ] No inline script without a hash/nonce.
 - [ ] Deployment headers documented.
@@ -1792,6 +1926,7 @@ jobs:
 **Goal:** Keep the no-build dev path, but produce a minified, cache-friendly `dist/`.
 
 **Steps**
+
 1. Add `esbuild` as a dev dependency.
 2. Write `tools/build.js` that:
    - Reads the script order from `index.html`.
@@ -1804,6 +1939,7 @@ jobs:
 5. Verify `dist/index.html` works over HTTP.
 
 **Acceptance**
+
 - [ ] `npm run build` produces a working `dist/`.
 - [ ] Source development still works from `file://`.
 - [ ] No behavior change.
@@ -1816,12 +1952,14 @@ jobs:
 **Priority:** P3 · **Effort:** S · **Depends on:** T8.3
 
 **Steps**
+
 1. Hash `app.min.js` and `app.min.css` filenames in the production build.
 2. Update the HTML references.
 3. Keep source filenames unchanged.
 4. Document cache headers for the deployment.
 
 **Acceptance**
+
 - [ ] Deploys pick up new assets.
 - [ ] Long-term caching is safe.
 
@@ -1832,6 +1970,7 @@ jobs:
 **Priority:** P3 · **Effort:** S · **Depends on:** T8.1–T8.4
 
 **Create `docs/deploy.md`**
+
 - Static hosting options (GitHub Pages, Netlify, Cloudflare Pages, S3).
 - Required headers.
 - Cache strategy.
@@ -1840,6 +1979,7 @@ jobs:
 - How to verify offline mode.
 
 **Acceptance**
+
 - [ ] A new contributor can deploy from the docs.
 - [ ] The docs match the actual build.
 
@@ -1852,6 +1992,7 @@ jobs:
 **Priority:** P2 · **Effort:** L · **Depends on:** T0.2
 
 **Steps**
+
 1. Add tests for:
    - Settings migration and defaults.
    - Theme resolution (`system`, `light`, `dark`).
@@ -1863,6 +2004,7 @@ jobs:
 3. Add `npm test` as the single entry point.
 
 **Acceptance**
+
 - [ ] New logic has tests.
 - [ ] Existing tests remain green.
 - [ ] `npm test` is the documented command.
@@ -1874,6 +2016,7 @@ jobs:
 **Priority:** P3 · **Effort:** M · **Depends on:** T0.6
 
 **Steps**
+
 1. Capture screenshots for:
    - Light and dark themes.
    - Desktop and mobile.
@@ -1885,6 +2028,7 @@ jobs:
 4. Review changes manually before updating baselines.
 
 **Acceptance**
+
 - [ ] Visual changes are caught.
 - [ ] Baselines are easy to update.
 - [ ] CI is not flaky.
@@ -1896,6 +2040,7 @@ jobs:
 **Priority:** P2 · **Effort:** M · **Depends on:** T1.1–T1.7
 
 **Steps**
+
 1. Run Lighthouse/axe on the main page.
 2. Test with keyboard only.
 3. Test with a screen reader (NVDA/VoiceOver) for:
@@ -1908,6 +2053,7 @@ jobs:
 5. Document known limitations (the SVG canvas is inherently visual).
 
 **Acceptance**
+
 - [ ] No critical axe violations.
 - [ ] Keyboard path covers all actions.
 - [ ] Known limitations documented.
@@ -1927,6 +2073,7 @@ jobs:
 **States:** idle, running, error, burned, fault.
 
 **Checklist**
+
 - [ ] Load from `file://`.
 - [ ] Load from HTTP.
 - [ ] Drag a part.
@@ -1950,6 +2097,7 @@ jobs:
 **Priority:** P2 · **Effort:** S · **Depends on:** T9.1–T9.4
 
 **Steps**
+
 1. Bump the version in `package.json` and `CHANGELOG.md`.
 2. Run `npm test`.
 3. Run the Playwright smoke test.
@@ -1960,6 +2108,7 @@ jobs:
 8. Update `README.md` with new features and shortcuts.
 
 **Acceptance**
+
 - [ ] All checks pass.
 - [ ] Release notes are written.
 - [ ] `README.md` is current.
@@ -2034,30 +2183,30 @@ chore(T9.5): prepare release
 
 # Appendix B — CSS token reference
 
-| Token | Light | Dark | Used by |
-|---|---|---|---|
-| `--bg` | `#eef1f6` | `#0b1220` | App background |
-| `--panel` | `#ffffff` | `#111a2b` | Panels, topbar |
-| `--panel-soft` | `#f7f9fc` | `#0f172a` | Inputs, subtle areas |
-| `--panel-raised` | `#ffffff` | `#16223a` | Menus, popovers |
-| `--panel-hover` | `#f2f5f9` | `#1a2944` | Hover states |
-| `--line` | `#dfe4ec` | `#22304a` | Borders |
-| `--line-strong` | `#c9d2e0` | `#2e4060` | Strong borders |
-| `--ink` | `#1b2430` | `#e8eef7` | Primary text |
-| `--ink-soft` | `#3c4859` | `#c3cede` | Secondary text |
-| `--muted` | `#68758a` | `#93a2b8` | Muted text |
-| `--faint` | `#64748b` | `#7b8aa3` | Labels, hints |
-| `--accent` | `#0f766e` | `#2dd4bf` | Primary accent |
-| `--accent-strong` | `#0b5a54` | `#5eead4` | Accent hover |
-| `--accent-soft` | `#e4f4f1` | `#0f2f2c` | Accent background |
-| `--accent-line` | `#b9e2dc` | `#1d5b55` | Accent border |
-| `--warn` | `#b45309` | `#fbbf24` | Warnings |
-| `--danger` | `#c2410c` | `#fb7185` | Errors |
-| `--code-bg` | `#fbfcfe` | `#0d1524` | Editor background |
-| `--stage-bg` | `#f6f8fc` | `#0a101c` | Canvas background |
-| `--grid-dot` | `#d5ddea` | `#1e2b40` | Dot grid |
-| `--grid-line` | `#d7dee8` | `#1b2740` | Schematic grid |
-| `--selection` | `#bfe6e0` | `#134e4a` | Text selection |
+| Token             | Light     | Dark      | Used by              |
+| ----------------- | --------- | --------- | -------------------- |
+| `--bg`            | `#eef1f6` | `#0b1220` | App background       |
+| `--panel`         | `#ffffff` | `#111a2b` | Panels, topbar       |
+| `--panel-soft`    | `#f7f9fc` | `#0f172a` | Inputs, subtle areas |
+| `--panel-raised`  | `#ffffff` | `#16223a` | Menus, popovers      |
+| `--panel-hover`   | `#f2f5f9` | `#1a2944` | Hover states         |
+| `--line`          | `#dfe4ec` | `#22304a` | Borders              |
+| `--line-strong`   | `#c9d2e0` | `#2e4060` | Strong borders       |
+| `--ink`           | `#1b2430` | `#e8eef7` | Primary text         |
+| `--ink-soft`      | `#3c4859` | `#c3cede` | Secondary text       |
+| `--muted`         | `#68758a` | `#93a2b8` | Muted text           |
+| `--faint`         | `#64748b` | `#7b8aa3` | Labels, hints        |
+| `--accent`        | `#0f766e` | `#2dd4bf` | Primary accent       |
+| `--accent-strong` | `#0b5a54` | `#5eead4` | Accent hover         |
+| `--accent-soft`   | `#e4f4f1` | `#0f2f2c` | Accent background    |
+| `--accent-line`   | `#b9e2dc` | `#1d5b55` | Accent border        |
+| `--warn`          | `#b45309` | `#fbbf24` | Warnings             |
+| `--danger`        | `#c2410c` | `#fb7185` | Errors               |
+| `--code-bg`       | `#fbfcfe` | `#0d1524` | Editor background    |
+| `--stage-bg`      | `#f6f8fc` | `#0a101c` | Canvas background    |
+| `--grid-dot`      | `#d5ddea` | `#1e2b40` | Dot grid             |
+| `--grid-line`     | `#d7dee8` | `#1b2740` | Schematic grid       |
+| `--selection`     | `#bfe6e0` | `#134e4a` | Text selection       |
 
 ---
 
@@ -2068,6 +2217,7 @@ chore(T9.5): prepare release
 **Recommended key:** `circuitlab:v2` for settings + last project, with a one-time migration from v1.
 
 **Settings object (target)**
+
 ```js
 {
   version: 2,
@@ -2102,6 +2252,7 @@ chore(T9.5): prepare release
 ```
 
 **Project object (target, optional fields)**
+
 ```js
 {
   id: 'p_...',
@@ -2118,6 +2269,7 @@ chore(T9.5): prepare release
 ```
 
 **IndexedDB**
+
 - Database: `circuitlab`
 - Store: `projects`
 - Key path: `id`

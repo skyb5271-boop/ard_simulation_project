@@ -90,39 +90,46 @@
      contained so it can be unit-tested on its own. */
   function formatPrintf(fmt, args, toStr) {
     let ai = 0;
-    return String(fmt).replace(/%(?:%|([-+ 0#]*)(\d+)?(?:\.(\d+))?(?:l{1,2}|h{1,2})?([diuoxXcsf]))/g, (m, flags, width, prec, conv) => {
-      if (m === '%%') return '%';
-      const arg = args[ai++];
-      const f = flags || '';
-      const minW = width ? parseInt(width, 10) : 0;
-      const precN = prec == null ? null : parseInt(prec, 10);
-      let out;
-      if (conv === 'c') out = String.fromCharCode(Math.trunc(num(arg)) & 0xffff);
-      else if (conv === 's') out = toStr(arg);
-      else if (conv === 'f') out = num(arg).toFixed(precN == null ? 6 : precN);
-      else {
-        const n = conv === 'u' || conv === 'o' || conv === 'x' || conv === 'X' ? Math.trunc(num(arg)) >>> 0 : Math.trunc(num(arg));
-        if (conv === 'd' || conv === 'i' || conv === 'u') out = String(Math.abs(n));
-        else if (conv === 'o') out = n.toString(8);
-        else if (conv === 'x') out = n.toString(16);
-        else out = n.toString(16).toUpperCase();
-        if ((conv === 'o' || conv === 'x' || conv === 'X') && f.indexOf('#') >= 0 && n !== 0) {
-          out = (conv === 'o' ? '0' : conv).length && (conv === 'o' ? '0' : conv === 'x' ? '0x' : '0X') + out;
+    return String(fmt).replace(
+      /%(?:%|([-+ 0#]*)(\d+)?(?:\.(\d+))?(?:l{1,2}|h{1,2})?([diuoxXcsf]))/g,
+      (m, flags, width, prec, conv) => {
+        if (m === '%%') return '%';
+        const arg = args[ai++];
+        const f = flags || '';
+        const minW = width ? parseInt(width, 10) : 0;
+        const precN = prec == null ? null : parseInt(prec, 10);
+        let out;
+        if (conv === 'c') out = String.fromCharCode(Math.trunc(num(arg)) & 0xffff);
+        else if (conv === 's') out = toStr(arg);
+        else if (conv === 'f') out = num(arg).toFixed(precN == null ? 6 : precN);
+        else {
+          const n =
+            conv === 'u' || conv === 'o' || conv === 'x' || conv === 'X'
+              ? Math.trunc(num(arg)) >>> 0
+              : Math.trunc(num(arg));
+          if (conv === 'd' || conv === 'i' || conv === 'u') out = String(Math.abs(n));
+          else if (conv === 'o') out = n.toString(8);
+          else if (conv === 'x') out = n.toString(16);
+          else out = n.toString(16).toUpperCase();
+          if ((conv === 'o' || conv === 'x' || conv === 'X') && f.indexOf('#') >= 0 && n !== 0) {
+            out =
+              (conv === 'o' ? '0' : conv).length && (conv === 'o' ? '0' : conv === 'x' ? '0x' : '0X') + out;
+          }
+          if (precN != null && out.length < precN) out = out.padStart(precN, '0');
+          const neg = (conv === 'd' || conv === 'i') && n < 0;
+          const sign = neg ? '-' : f.indexOf('+') >= 0 ? '+' : f.indexOf(' ') >= 0 ? ' ' : '';
+          out = sign + out;
         }
-        if (precN != null && out.length < precN) out = out.padStart(precN, '0');
-        const neg = (conv === 'd' || conv === 'i') && n < 0;
-        const sign = neg ? '-' : f.indexOf('+') >= 0 ? '+' : f.indexOf(' ') >= 0 ? ' ' : '';
-        out = sign + out;
+        if (minW && out.length < minW) {
+          if (f.indexOf('-') >= 0) out = out.padEnd(minW, ' ');
+          else if (f.indexOf('0') >= 0 && /^[-+ ]?\d/.test(out)) {
+            const s = out[0] === '-' || out[0] === '+' || out[0] === ' ' ? out[0] : '';
+            out = s + out.slice(s.length).padStart(minW - s.length, '0');
+          } else out = out.padStart(minW, ' ');
+        }
+        return out;
       }
-      if (minW && out.length < minW) {
-        if (f.indexOf('-') >= 0) out = out.padEnd(minW, ' ');
-        else if (f.indexOf('0') >= 0 && /^[-+ ]?\d/.test(out)) {
-          const s = out[0] === '-' || out[0] === '+' || out[0] === ' ' ? out[0] : '';
-          out = s + out.slice(s.length).padStart(minW - s.length, '0');
-        } else out = out.padStart(minW, ' ');
-      }
-      return out;
-    });
+    );
   }
   AC.formatPrintf = formatPrintf;
 
@@ -197,6 +204,7 @@
       }
       this.program = program;
       this.functions = {};
+      this.structDefs = {};
       this.statics = new Map();
       this.globals = new Env(null);
       this.installConstants(this.globals);
@@ -207,7 +215,10 @@
 
       /* global variable initialisation, in source order */
       for (const item of program.items) {
-        if (item.type === 'Enum') {
+        if (item.type === 'StructDef') {
+          this.structDefs[item.name] = item.fields || [];
+          if (item.decl) yield* this.execDecl(item.decl, this.globals);
+        } else if (item.type === 'Enum') {
           this.installEnum(item, this.globals);
         } else if (item.type === 'Decl') {
           yield* this.execDecl(item, this.globals);
@@ -245,19 +256,47 @@
 
     installConstants(env) {
       const C = {
-        HIGH: 1, LOW: 0, INPUT: 0, OUTPUT: 1, INPUT_PULLUP: 2,
-        LED_BUILTIN: 13, true: 1, false: 0, NULL: 0,
-        PI: Math.PI, HALF_PI: Math.PI / 2, TWO_PI: Math.PI * 2,
-        DEG_TO_RAD: Math.PI / 180, RAD_TO_DEG: 180 / Math.PI,
-        DEC: 10, HEX: 16, OCT: 8, BIN: 2,
-        A0: 14, A1: 15, A2: 16, A3: 17, A4: 18, A5: 19,
-        CHANGE: 1, RISING: 2, FALLING: 3,
-        LSBFIRST: 0, MSBFIRST: 1,
-        DEFAULT: 0, EXTERNAL: 0, INTERNAL: 1, INTERNAL1V1: 1, INTERNAL2V56: 2,
-        NOT_A_PIN: 0, NOT_AN_INTERRUPT: -1,
-        SERIAL_8N1: 0, SERIAL_5N1: 1,
+        HIGH: 1,
+        LOW: 0,
+        INPUT: 0,
+        OUTPUT: 1,
+        INPUT_PULLUP: 2,
+        LED_BUILTIN: 13,
+        true: 1,
+        false: 0,
+        NULL: 0,
+        PI: Math.PI,
+        HALF_PI: Math.PI / 2,
+        TWO_PI: Math.PI * 2,
+        DEG_TO_RAD: Math.PI / 180,
+        RAD_TO_DEG: 180 / Math.PI,
+        DEC: 10,
+        HEX: 16,
+        OCT: 8,
+        BIN: 2,
+        A0: 14,
+        A1: 15,
+        A2: 16,
+        A3: 17,
+        A4: 18,
+        A5: 19,
+        CHANGE: 1,
+        RISING: 2,
+        FALLING: 3,
+        LSBFIRST: 0,
+        MSBFIRST: 1,
+        DEFAULT: 0,
+        EXTERNAL: 0,
+        INTERNAL: 1,
+        INTERNAL1V1: 1,
+        INTERNAL2V56: 2,
+        NOT_A_PIN: 0,
+        NOT_AN_INTERRUPT: -1,
+        SERIAL_8N1: 0,
+        SERIAL_5N1: 1,
         PROGMEM: 0,
-        LED_BUILTIN_RX: 0, LED_BUILTIN_TX: 1,
+        LED_BUILTIN_RX: 0,
+        LED_BUILTIN_TX: 1,
       };
       for (const k in C) env.declare(k, C[k], 'int');
       env.declare('Serial', { __obj: 'Serial' }, 'Serial');
@@ -288,11 +327,11 @@
       const n = num(value);
       switch (base) {
         case 'int':
-          return isUnsigned(type) ? Math.trunc(n) & 0xffff : ((Math.trunc(n) << 16) >> 16);
+          return isUnsigned(type) ? Math.trunc(n) & 0xffff : (Math.trunc(n) << 16) >> 16;
         case 'long':
           return isUnsigned(type) ? Math.trunc(n) >>> 0 : Math.trunc(n) | 0;
         case 'short':
-          return isUnsigned(type) ? Math.trunc(n) & 0xffff : ((Math.trunc(n) << 16) >> 16);
+          return isUnsigned(type) ? Math.trunc(n) & 0xffff : (Math.trunc(n) << 16) >> 16;
         case 'byte':
         case 'uint8_t':
           return Math.trunc(n) & 0xff;
@@ -340,8 +379,14 @@
 
     makeLCD(pins) {
       return {
-        __obj: 'LCD', pins: pins || [], partId: null, col: 0, row: 0,
-        cols: 16, rows: 2, buffer: Array.from({ length: 2 }, () => ' '.repeat(16)),
+        __obj: 'LCD',
+        pins: pins || [],
+        partId: null,
+        col: 0,
+        row: 0,
+        cols: 16,
+        rows: 2,
+        buffer: Array.from({ length: 2 }, () => ' '.repeat(16)),
         display: true,
       };
     }
@@ -365,7 +410,11 @@
         return v.toFixed(digits);
       }
       if (v.__array) {
-        if (v.charArray) return v.elems.map((c) => String.fromCharCode(num(c))).join('').replace(/\0+$/, '');
+        if (v.charArray)
+          return v.elems
+            .map((c) => String.fromCharCode(num(c)))
+            .join('')
+            .replace(/\0+$/, '');
         return '[array]';
       }
       return String(v);
@@ -417,7 +466,8 @@
           let list = [];
           if (iter && iter.__array) list = iter.elems.slice();
           else if (typeof iter === 'string') list = Array.from(iter, (ch) => new Char(ch.charCodeAt(0)));
-          else if (iter && iter.__obj === 'String') list = Array.from(iter.value, (ch) => new Char(ch.charCodeAt(0)));
+          else if (iter && iter.__obj === 'String')
+            list = Array.from(iter.value, (ch) => new Char(ch.charCodeAt(0)));
           else throw this.err('Range-based for expects an array or String', node.line);
           const loopEnv = new Env(env);
           loopEnv.declare(node.name, this.defaultValue(node.declType), node.declType);
@@ -554,6 +604,42 @@
 
     *execDecl(node, env) {
       const rawType = node.declType;
+      const cleanBase = rawType.replace(/^(struct|class|enum)\s+/, '');
+      if (node.ref) {
+        for (const item of node.items) {
+          let entry = null;
+          if (item.init && item.init.type === 'Ident') entry = env.find(item.init.name);
+          else if (item.init && item.init.type === 'Unary' && item.init.op === '&') {
+            const pv = yield* this.evalExpr(item.init, env);
+            if (pv && pv.__ptr && pv.entry) entry = pv.entry;
+          }
+          if (!entry) throw this.err('Reference must bind to a variable', item.line);
+          env.vars.set(item.name, entry);
+        }
+        return;
+      }
+      if (this.structDefs && this.structDefs[cleanBase]) {
+        const fields = this.structDefs[cleanBase];
+        for (const item of node.items) {
+          const obj = { __struct: true, type: cleanBase, fields: {} };
+          fields.forEach((f) => {
+            obj.fields[f.name] = this.defaultValue(f.type);
+          });
+          if (item.init) {
+            if (item.init.type === 'InitList') {
+              const elems = item.init.elements;
+              for (let i = 0; i < elems.length && i < fields.length; i++) {
+                obj.fields[fields[i].name] = this.coerce(fields[i].type, yield* this.evalExpr(elems[i], env));
+              }
+            } else {
+              const v = yield* this.evalExpr(item.init, env);
+              if (v && v.__struct) Object.assign(obj.fields, v.fields);
+            }
+          }
+          env.declare(item.name, obj, cleanBase);
+        }
+        return;
+      }
       const type = node.pointer ? rawType + '*' : rawType;
       const base = BASE(rawType);
       for (const item of node.items) {
@@ -574,7 +660,8 @@
             const elems = [];
             if (item.init) {
               if (item.init.type === 'String' && charArray) {
-                for (let i = 0; i < item.init.value.length; i++) elems.push(new Char(item.init.value.charCodeAt(i)));
+                for (let i = 0; i < item.init.value.length; i++)
+                  elems.push(new Char(item.init.value.charCodeAt(i)));
                 if (size == null) size = item.init.value.length;
               } else if (item.init.type === 'InitList') {
                 for (const e of item.init.elements) elems.push(coerceElem(yield* this.evalExpr(e, env)));
@@ -614,8 +701,20 @@
           }
         } else if (item.init) {
           const initVal = yield* this.evalExpr(item.init, env);
-          if ((base === 'int' || base === 'long' || base === 'short' || base === 'float' || base === 'double' || base === 'byte' || base === 'unsigned int') && (typeof initVal === 'string' || (initVal && initVal.__obj === 'String'))) {
-            throw this.err("Cannot assign a string to '" + type + "' variable '" + item.name + "'", item.line);
+          if (
+            (base === 'int' ||
+              base === 'long' ||
+              base === 'short' ||
+              base === 'float' ||
+              base === 'double' ||
+              base === 'byte' ||
+              base === 'unsigned int') &&
+            (typeof initVal === 'string' || (initVal && initVal.__obj === 'String'))
+          ) {
+            throw this.err(
+              "Cannot assign a string to '" + type + "' variable '" + item.name + "'",
+              item.line
+            );
           }
           value = this.coerce(type, initVal);
         } else {
@@ -672,6 +771,10 @@
           if (obj && obj.__array && node.prop === 'length') return obj.elems.length;
           if (typeof obj === 'string' && node.prop === 'length') return obj.length;
           if (obj && obj.__obj === 'String' && node.prop === 'length') return obj.value.length;
+          if (obj && obj.__struct) {
+            if (Object.prototype.hasOwnProperty.call(obj.fields, node.prop)) return obj.fields[node.prop];
+            throw this.err("Struct '" + obj.type + "' has no field '" + node.prop + "'", node.line);
+          }
           throw this.err("Unknown property '" + node.prop + "'", node.line);
         }
         case 'Index': {
@@ -687,7 +790,8 @@
           throw this.err('Value is not indexable', node.line);
         }
         case 'Unary': {
-          if (node.op === '++' || node.op === '--') return yield* this.applyUpdate(node.argument, node.op === '++' ? 1 : -1, true, env, node.line);
+          if (node.op === '++' || node.op === '--')
+            return yield* this.applyUpdate(node.argument, node.op === '++' ? 1 : -1, true, env, node.line);
           if (node.op === '&') {
             const arg = node.argument;
             if (arg && arg.type === 'Ident') {
@@ -724,7 +828,13 @@
           }
         }
         case 'Update':
-          return yield* this.applyUpdate(node.argument, node.op === '++' ? 1 : -1, node.prefix, env, node.line);
+          return yield* this.applyUpdate(
+            node.argument,
+            node.op === '++' ? 1 : -1,
+            node.prefix,
+            env,
+            node.line
+          );
         case 'Cast': {
           const v = yield* this.evalExpr(node.argument, env);
           return this.coerce(node.to, v);
@@ -755,7 +865,8 @@
         case 'InitList': {
           const arr = [];
           for (const e of node.elements) {
-            if (e.type === 'InitList') throw this.err('Nested initialiser lists are not supported', node.line);
+            if (e.type === 'InitList')
+              throw this.err('Nested initialiser lists are not supported', node.line);
             arr.push(yield* this.evalExpr(e, env));
           }
           return { __array: true, elems: arr, charArray: false, type: 'int' };
@@ -787,7 +898,8 @@
         const e = env.find(node.name);
         return !!(e && /\bunsigned\b|\buint/.test(e.type || ''));
       }
-      if (node.type === 'Binary') return this.exprIsUnsigned(node.left, env) || this.exprIsUnsigned(node.right, env);
+      if (node.type === 'Binary')
+        return this.exprIsUnsigned(node.left, env) || this.exprIsUnsigned(node.right, env);
       if (node.type === 'Unary') return this.exprIsUnsigned(node.argument, env);
       return false;
     }
@@ -854,7 +966,7 @@
       const wrap16 = (v) => {
         if (op === '==' || op === '!=' || op === '<' || op === '>' || op === '<=' || op === '>=') return v;
         if (longOp || !Number.isInteger(v)) return v;
-        return unsignedOp ? v & 0xffff : ((v << 16) >> 16);
+        return unsignedOp ? v & 0xffff : (v << 16) >> 16;
       };
       switch (op) {
         case '+':
@@ -865,7 +977,12 @@
           return wrap16(x * y);
         case '/':
           if (y === 0) return 0;
-          if (!this.exprIsFloat(node.left, env) && !this.exprIsFloat(node.right, env) && Number.isInteger(x) && Number.isInteger(y)) {
+          if (
+            !this.exprIsFloat(node.left, env) &&
+            !this.exprIsFloat(node.right, env) &&
+            Number.isInteger(x) &&
+            Number.isInteger(y)
+          ) {
             return wrap16(Math.trunc(x / y));
           }
           return x / y;
@@ -886,7 +1003,7 @@
         case '&':
           return (Math.trunc(x) & Math.trunc(y)) | 0;
         case '|':
-          return (Math.trunc(x) | Math.trunc(y)) | 0;
+          return Math.trunc(x) | Math.trunc(y) | 0;
         case '^':
           return (Math.trunc(x) ^ Math.trunc(y)) | 0;
         case '<<':
@@ -899,6 +1016,22 @@
     }
 
     *applyUpdate(target, delta, prefix, env, line) {
+      if (target.type === 'Member') {
+        const obj = yield* this.evalExpr(target.object, env);
+        if (!obj || !obj.__struct) throw this.err('Member update needs a struct value', line);
+        const old = num(obj.fields[target.prop]);
+        const nv = old + delta;
+        obj.fields[target.prop] = nv;
+        return prefix ? nv : old;
+      }
+      if (target.type === 'Unary' && target.op === '*') {
+        const pv = yield* this.evalExpr(target.argument, env);
+        if (!pv || !pv.__ptr) throw this.err('Dereference of a non-pointer value', line);
+        const old = num(this.derefPtr(pv));
+        const nv = old + delta;
+        this.setPtr(pv, nv);
+        return prefix ? nv : old;
+      }
       if (target.type === 'Ident') {
         const entry = env.find(target.name);
         if (!entry) throw this.err("'" + target.name + "' was not declared in this scope", line);
@@ -908,17 +1041,12 @@
         entry.value = nv;
         return prefix ? nv : old;
       }
-      if (target.type === 'Unary' && target.op === '*') {
-        const pv = yield* this.evalExpr(target.argument, env);
-        if (!pv || !pv.__ptr) throw this.err('Dereference of a non-pointer value', node.line);
-        this.setPtr(pv, result);
-        return result;
-      }
       if (target.type === 'Index') {
         const obj = yield* this.evalExpr(target.object, env);
         const idx = Math.trunc(num(yield* this.evalExpr(target.index, env)));
         if (!obj || !obj.__array) throw this.err('Value is not indexable', line);
-        if (idx < 0 || idx >= obj.elems.length) throw this.err('Array index ' + idx + ' is out of bounds (size ' + obj.elems.length + ')', line);
+        if (idx < 0 || idx >= obj.elems.length)
+          throw this.err('Array index ' + idx + ' is out of bounds (size ' + obj.elems.length + ')', line);
         const old = num(obj.elems[idx] || 0);
         const nv = obj.charArray ? new Char(old + delta) : old + delta;
         obj.elems[idx] = nv;
@@ -955,7 +1083,7 @@
         else if (op === '/') result = num(value) === 0 ? 0 : Math.trunc(num(old) / num(value));
         else if (op === '%') result = num(value) === 0 ? 0 : Math.trunc(num(old)) % Math.trunc(num(value));
         else if (op === '&') result = (num(old) & num(value)) | 0;
-        else if (op === '|') result = (num(old) | num(value)) | 0;
+        else if (op === '|') result = num(old) | num(value) | 0;
         else if (op === '^') result = (num(old) ^ num(value)) | 0;
         else if (op === '<<') result = (num(old) << num(value)) | 0;
         else if (op === '>>') result = (num(old) >> num(value)) | 0;
@@ -964,11 +1092,30 @@
         const entry = env.find(target.name);
         if (!entry) throw this.err("'" + target.name + "' was not declared in this scope", node.line);
         if (entry.isConst) throw this.err("Cannot assign to const variable '" + target.name + "'", node.line);
-        if ((entry.type === 'int' || entry.type === 'long' || entry.type === 'short' || entry.type === 'float' || entry.type === 'double' || entry.type === 'byte') && (typeof result === 'string' || (result && result.__obj === 'String'))) {
-          throw this.err("Cannot assign a string to '" + entry.type + "' variable '" + target.name + "'", node.line);
+        if (
+          (entry.type === 'int' ||
+            entry.type === 'long' ||
+            entry.type === 'short' ||
+            entry.type === 'float' ||
+            entry.type === 'double' ||
+            entry.type === 'byte') &&
+          (typeof result === 'string' || (result && result.__obj === 'String'))
+        ) {
+          throw this.err(
+            "Cannot assign a string to '" + entry.type + "' variable '" + target.name + "'",
+            node.line
+          );
         }
         entry.value = this.coerce(entry.type, result);
         return entry.value;
+      }
+      if (target.type === 'Member') {
+        const obj = yield* this.evalExpr(target.object, env);
+        if (!obj || !obj.__struct) throw this.err('Member assignment needs a struct value', node.line);
+        if (!Object.prototype.hasOwnProperty.call(obj.fields, target.prop))
+          throw this.err("Struct '" + obj.type + "' has no field '" + target.prop + "'", node.line);
+        obj.fields[target.prop] = result;
+        return result;
       }
       if (target.type === 'Unary' && target.op === '*') {
         const pv = yield* this.evalExpr(target.argument, env);
@@ -980,7 +1127,11 @@
         const obj = yield* this.evalExpr(target.object, env);
         const idx = Math.trunc(num(yield* this.evalExpr(target.index, env)));
         if (!obj || !obj.__array) throw this.err('Value is not indexable', node.line);
-        if (idx < 0 || idx >= obj.elems.length) throw this.err('Array index ' + idx + ' is out of bounds (size ' + obj.elems.length + ')', node.line);
+        if (idx < 0 || idx >= obj.elems.length)
+          throw this.err(
+            'Array index ' + idx + ' is out of bounds (size ' + obj.elems.length + ')',
+            node.line
+          );
         obj.elems[idx] = obj.charArray ? new Char(num(result)) : result;
         return result;
       }
@@ -993,9 +1144,24 @@
       if (callee.type === 'Ident') {
         const name = callee.name;
         if (this.functions[name]) {
+          const fn = this.functions[name];
           const args = [];
-          for (const a of node.args) args.push(yield* this.evalExpr(a, env));
-          return yield* this.callUser(this.functions[name], args);
+          for (let ai = 0; ai < node.args.length; ai++) {
+            const a = node.args[ai];
+            const pdef = fn.params[ai];
+            if (pdef && pdef.ref && a && (a.type === 'Ident' || a.type === 'Index')) {
+              if (a.type === 'Ident') {
+                const ent = env.find(a.name);
+                if (!ent) throw this.err("'" + a.name + "' was not declared in this scope", node.line);
+                args.push({ __ptr: true, entry: ent });
+              } else {
+                const obj = yield* this.evalExpr(a.object, env);
+                const idx = Math.trunc(num(yield* this.evalExpr(a.index, env)));
+                args.push({ __ptr: true, array: obj, index: idx });
+              }
+            } else args.push(yield* this.evalExpr(a, env));
+          }
+          return yield* this.callUser(fn, args);
         }
         const args = [];
         for (const a of node.args) args.push(yield* this.evalExpr(a, env));
@@ -1016,6 +1182,19 @@
       fn.params.forEach((p, i) => {
         let v = argVals[i];
         if (v === undefined) v = 0;
+        if (p.ref) {
+          if (v && v.__ptr && v.entry) {
+            env.vars.set(p.name, v.entry);
+            return;
+          }
+          if (v && v.__ptr && v.array) {
+            const arr = v.array;
+            const idx = v.index;
+            const entry = { value: arr.elems[idx], type: p.type, __refArray: arr, __refIndex: idx };
+            env.vars.set(p.name, entry);
+            return;
+          }
+        }
         env.declare(p.name, p.pointer ? v : this.coerce(p.type, v), p.type + (p.pointer ? '*' : ''));
       });
       this.depth++;
@@ -1097,8 +1276,10 @@
           S().noTone(self.pinId(a[0]));
           return 0;
         },
-        pulseIn: (a) => S().pulseIn(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0, a.length > 2 ? num(a[2]) : 1000000),
-        pulseInLong: (a) => S().pulseIn(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0, a.length > 2 ? num(a[2]) : 1000000),
+        pulseIn: (a) =>
+          S().pulseIn(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0, a.length > 2 ? num(a[2]) : 1000000),
+        pulseInLong: (a) =>
+          S().pulseIn(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0, a.length > 2 ? num(a[2]) : 1000000),
         shiftOut: (a) => {
           /* shiftOut(dataPin, clockPin, bitOrder, value)
              Bit-banged: MSBFIRST (1) sends bit 7 first, LSBFIRST (0) bit 0. */
@@ -1147,7 +1328,11 @@
         noInterrupts: () => 0,
         digitalPinToInterrupt: (a) => num(a[0]),
         map: (a) => {
-          const x = num(a[0]), inMin = num(a[1]), inMax = num(a[2]), outMin = num(a[3]), outMax = num(a[4]);
+          const x = num(a[0]),
+            inMin = num(a[1]),
+            inMax = num(a[2]),
+            outMin = num(a[3]),
+            outMax = num(a[4]);
           if (inMax === inMin) return outMin;
           return Math.trunc(((x - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin);
         },
@@ -1181,7 +1366,8 @@
           return 0;
         },
         random: (a) => {
-          let lo = 0, hi = 100;
+          let lo = 0,
+            hi = 100;
           if (a.length >= 2) {
             lo = Math.trunc(num(a[0]));
             hi = Math.trunc(num(a[1]));
@@ -1198,7 +1384,7 @@
           const b = self.truthy(a[2]) ? 1 : 0;
           return (x & ~(1 << n)) | (b << n);
         },
-        bitSet: (a) => (Math.trunc(num(a[0])) | (1 << Math.trunc(num(a[1])))) | 0,
+        bitSet: (a) => Math.trunc(num(a[0])) | (1 << Math.trunc(num(a[1]))) | 0,
         bitClear: (a) => (Math.trunc(num(a[0])) & ~(1 << Math.trunc(num(a[1])))) | 0,
         bit: (a) => 1 << Math.trunc(num(a[0])),
         lowByte: (a) => Math.trunc(num(a[0])) & 0xff,
@@ -1213,7 +1399,9 @@
         toLowerCase: (a) => String.fromCharCode(num(a[0])).toLowerCase(),
         yield: () => 0,
         dtostrf: (a) => {
-          const v = num(a[0]), width = num(a[1]), prec = num(a[2]);
+          const v = num(a[0]),
+            width = num(a[1]),
+            prec = num(a[2]);
           return v.toFixed(Math.max(0, Math.min(10, prec))).padStart(width, ' ');
         },
         sprintf: (a) => {
@@ -1482,7 +1670,10 @@
           const code = Math.trunc(num(args[0]));
           const ch = args[0] && args[0].__char ? String.fromCharCode(code) : String.fromCharCode(code);
           const lineStr = obj.buffer[obj.row] || '';
-          obj.buffer[obj.row] = (lineStr.slice(0, obj.col) + ch + lineStr.slice(obj.col + 1)).slice(0, obj.cols);
+          obj.buffer[obj.row] = (lineStr.slice(0, obj.col) + ch + lineStr.slice(obj.col + 1)).slice(
+            0,
+            obj.cols
+          );
           obj.col++;
           if (obj.col >= obj.cols) {
             if (obj.autoscroll) {
@@ -1583,7 +1774,10 @@
         case 'replace':
           return new StringObj(value.split(this.toStr(args[0])).join(this.toStr(args[1])));
         case 'remove':
-          return new StringObj(value.substring(0, Math.trunc(num(args[0]))) + value.substring(Math.trunc(num(args[0])) + Math.trunc(num(args[1]))));
+          return new StringObj(
+            value.substring(0, Math.trunc(num(args[0]))) +
+              value.substring(Math.trunc(num(args[0])) + Math.trunc(num(args[1])))
+          );
         case 'c_str':
           return new StringObj(value);
         case 'reserve':

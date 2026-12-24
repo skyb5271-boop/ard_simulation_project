@@ -113,7 +113,14 @@
 
     /* classify nets: power / ground / signal, and give friendly labels */
     if (board) {
-      const powerPins = { '5V': 'power', '3V3': 'power', VIN: 'power', GND: 'ground', GND1: 'ground', GND2: 'ground' };
+      const powerPins = {
+        '5V': 'power',
+        '3V3': 'power',
+        VIN: 'power',
+        GND: 'ground',
+        GND1: 'ground',
+        GND2: 'ground',
+      };
       Object.keys(powerPins).forEach((pinId) => {
         const net = terms.get(key(board.id, pinId));
         if (!net) return;
@@ -165,7 +172,8 @@
       if (part.type !== 'resistor') return;
       const a = netOf(part.id, '1'),
         b = netOf(part.id, '2');
-      if (a && b && a !== b) resistorLinks.push({ partId: part.id, a, b, value: Number(part.props && part.props.value) || 220 });
+      if (a && b && a !== b)
+        resistorLinks.push({ partId: part.id, a, b, value: Number(part.props && part.props.value) || 220 });
     });
 
     return {
@@ -227,7 +235,9 @@
         g.values[k][v] = (g.values[k][v] || 0) + 1;
       });
     });
-    result.bom = Array.from(groups.values()).sort((a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name));
+    result.bom = Array.from(groups.values()).sort(
+      (a, b) => b.quantity - a.quantity || a.name.localeCompare(b.name)
+    );
 
     /* Nets: label power/ground/signal, list connected pins with references. */
     const refOf = (() => {
@@ -245,12 +255,17 @@
       if (!n.terminals.length) return;
       const endpoints = n.terminals.map((t) => {
         const part = project.parts.find((p) => p.id === t.partId);
-        return { partId: t.partId, pinId: t.pinId, ref: refOf(t.partId), name: part ? nameOf(part) : t.partId };
+        return {
+          partId: t.partId,
+          pinId: t.pinId,
+          ref: refOf(t.partId),
+          name: part ? nameOf(part) : t.partId,
+        };
       });
       result.nets.push({
         id: n.id,
         kind: n.kind,
-        label: n.label || ('Net ' + n.id),
+        label: n.label || 'Net ' + n.id,
         endpoints: endpoints,
       });
     });
@@ -283,13 +298,14 @@
       const anode = net.netOf(part.id, part.type === 'led' ? 'a' : 'R');
       const cathode = net.netOf(part.id, part.type === 'led' ? 'k' : 'G');
       const hasResistor = net.resistorLinks.some(
-        (rl) => (rl.a === anode || rl.b === anode || rl.a === cathode || rl.b === cathode)
+        (rl) => rl.a === anode || rl.b === anode || rl.a === cathode || rl.b === cathode
       );
       if (!hasResistor) {
         result.warnings.push({
           kind: 'no-resistor',
           partId: part.id,
-          message: refOf(part.id) + ' (' + nameOf(part) + ') has no series resistor — add ~220Ω to protect it.',
+          message:
+            refOf(part.id) + ' (' + nameOf(part) + ') has no series resistor — add ~220Ω to protect it.',
         });
       }
     });
