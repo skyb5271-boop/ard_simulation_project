@@ -8,7 +8,7 @@ async function seed(page, theme) {
     try {
       globalThis.localStorage.setItem(
         'circuitlab:v2',
-        JSON.stringify({ version: 2, theme: t, mat: 'light', density: 'comfortable' })
+        JSON.stringify({ version: 2, settings: { theme: t, mat: 'light', density: 'comfortable' } })
       );
       globalThis.localStorage.setItem('circuitlab:tourDone', '1');
     } catch (e) {
@@ -64,6 +64,7 @@ test('visual: light theme main view', async ({ page }) => {
 test('visual: dark theme main view', async ({ page }) => {
   await seed(page, 'dark');
   await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('.part-item').first()).toBeVisible();
   await settle(page);
   await expect(page).toHaveScreenshot('main-dark.png', {

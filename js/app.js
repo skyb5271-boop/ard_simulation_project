@@ -1039,7 +1039,7 @@ void loop() {
       const bb = {
         id: AC.uid('p'),
         type: 'breadboard',
-        x: 20,
+        x: 228,
         y: 520,
         rot: 0,
         props: {},
