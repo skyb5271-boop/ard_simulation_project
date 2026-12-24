@@ -666,7 +666,8 @@ section('18. simulation bug fixes: float division, String mutators, bit ops, Ser
 
 section('19. more C++ fixes: sizeof, division by zero, round, octal, Serial.write, String methods');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() {
       Serial.begin(9600);
       Serial.begin(9600);
@@ -684,12 +685,48 @@ section('19. more C++ fixes: sizeof, division by zero, round, octal, Serial.writ
       Serial.println(String("a").compareTo("b"));
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
-  ok('sizeof/round/octal/inf/Serial.write/String methods', r.sim.serial.includes('4\n4\n-3\n8\nInfinity\nok') && r.sim.serial.includes('4') && r.sim.serial.includes('aZcabc') && r.sim.serial.includes('-1'), r.sim.serial);
-  const r2 = run('void setup(){ float x = sqrt(-1.0); Serial.begin(9600); Serial.println(x); } void loop(){}', 100);
+  ok(
+    'sizeof/round/octal/inf/Serial.write/String methods',
+    r.sim.serial.includes('4\n4\n-3\n8\nInfinity\nok') &&
+      r.sim.serial.includes('4') &&
+      r.sim.serial.includes('aZcabc') &&
+      r.sim.serial.includes('-1'),
+    r.sim.serial
+  );
+  const r2 = run(
+    'void setup(){ float x = sqrt(-1.0); Serial.begin(9600); Serial.println(x); } void loop(){}',
+    100
+  );
   ok('sqrt(-1) is nan', !r2.error && /NaN/.test(r2.sim.serial), r2.sim.serial);
 }
 
+section('20. floats carry their type: printing, format digits and 32-bit precision');
+{
+  const r = run(
+    `
+    void setup() {
+      Serial.begin(9600);
+      float f = 4;
+      Serial.println(f);
+      Serial.println(25.0, 2);
+      Serial.println(0.1 + 0.2 == 0.3);
+      float g = 0.1 + 0.2;
+      Serial.println(g == 0.3);
+    }
+    void loop() {}
+  `,
+    100
+  );
+  ok('no error', !r.error, r.error && r.error.message);
+  const L = r.sim.serial.trim().split('\n');
+  ok('float prints 2 decimals and format digits work', L[0] === '4.00' && L[1] === '25.00', r.sim.serial);
+  ok('float32 makes 0.1+0.2 == 0.3', L[2] === '1' && L[3] === '1', r.sim.serial);
+}
+
+console.log('\n────────────────────────────');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

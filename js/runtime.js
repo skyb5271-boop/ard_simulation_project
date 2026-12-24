@@ -51,6 +51,19 @@
     }
   }
 
+  class FloatVal {
+    constructor(v) {
+      this.__float = true;
+      this.value = Number(v);
+    }
+    valueOf() {
+      return this.value;
+    }
+    toString() {
+      return String(this.value);
+    }
+  }
+
   class StringObj {
     constructor(v) {
       this.__obj = 'String';
@@ -140,6 +153,7 @@
       const n = parseFloat(v);
       return isNaN(n) ? 0 : n;
     }
+    if (v.__float) return v.value;
     if (v.__char) return v.code;
     if (v.__obj === 'String') {
       const n = parseFloat(v.value);
@@ -307,6 +321,7 @@
     /* ---------------- types ---------------- */
     coerce(type, value) {
       const base = BASE(type);
+      if (value && value.__float && base !== 'float' && base !== 'double') value = value.value;
       if (value && value.__char) {
         if (base === 'char') return value;
         value = value.code;
@@ -347,7 +362,7 @@
           return Math.trunc(n) | 0;
         case 'float':
         case 'double':
-          return n;
+          return new FloatVal(Math.fround(n));
         default:
           return value;
       }
@@ -395,6 +410,11 @@
       if (v == null) return '';
       if (typeof v === 'string') return v;
       if (v.__char) return String.fromCharCode(v.code);
+      if (v.__float) {
+        if (typeof format === 'number' && format >= 0 && format <= 10)
+          return v.value.toFixed(Math.trunc(format));
+        return v.value.toFixed(2);
+      }
       if (v.__obj === 'String') return v.value;
       if (typeof v === 'number') {
         /* Format argument: only DEC/HEX/OCT/BIN are base switches; every other
@@ -742,7 +762,7 @@
       if (!node) return 0;
       switch (node.type) {
         case 'Number':
-          return node.value;
+          return node.isFloat ? new FloatVal(Math.fround(node.value)) : node.value;
         case 'String':
           return node.value;
         case 'Char':
@@ -985,18 +1005,21 @@
         y = num(b);
       const longOp = this.exprIsLong(node.left, env) || this.exprIsLong(node.right, env);
       const unsignedOp = this.exprIsUnsigned(node.left, env) || this.exprIsUnsigned(node.right, env);
+      const floatOp = this.exprIsFloat(node.left, env) || this.exprIsFloat(node.right, env);
+      const wrapF = (v) => (floatOp ? new FloatVal(Math.fround(v)) : v);
       const wrap16 = (v) => {
         if (op === '==' || op === '!=' || op === '<' || op === '>' || op === '<=' || op === '>=') return v;
+        if (floatOp) return new FloatVal(Math.fround(v));
         if (longOp || !Number.isInteger(v)) return v;
         return unsignedOp ? v & 0xffff : (v << 16) >> 16;
       };
       switch (op) {
         case '+':
-          return wrap16(x + y);
+          return wrapF(x + y);
         case '-':
-          return wrap16(x - y);
+          return wrapF(x - y);
         case '*':
-          return wrap16(x * y);
+          return wrapF(x * y);
         case '/':
           if (y === 0) return x === 0 ? NaN : x > 0 ? Infinity : -Infinity;
           if (
@@ -1007,7 +1030,7 @@
           ) {
             return wrap16(Math.trunc(x / y));
           }
-          return x / y;
+          return wrapF(x / y);
         case '%':
           return y === 0 ? 0 : Math.trunc(x) % Math.trunc(y);
         case '==':
@@ -1387,8 +1410,8 @@
         abs: (a) => Math.abs(num(a[0])),
         fabs: (a) => Math.abs(num(a[0])),
         sq: (a) => num(a[0]) * num(a[0]),
-        sqrt: (a) => Math.sqrt(num(a[0])),
-        pow: (a) => Math.pow(num(a[0]), num(a[1])),
+        sqrt: (a) => new FloatVal(Math.fround(Math.sqrt(num(a[0])))),
+        pow: (a) => new FloatVal(Math.fround(Math.pow(num(a[0]), num(a[1])))),
         exp: (a) => Math.exp(num(a[0])),
         log: (a) => Math.log(Math.max(1e-12, num(a[0]))),
         log10: (a) => Math.log10(Math.max(1e-12, num(a[0]))),
@@ -1897,5 +1920,6 @@
   AC.Runtime = Runtime;
   AC.Env = Env;
   AC.Char = Char;
+  AC.FloatVal = FloatVal;
   AC.StringObj = StringObj;
 })(typeof window !== 'undefined' ? window : globalThis);
