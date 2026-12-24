@@ -4033,6 +4033,25 @@
             }
             break;
           }
+          case 'resistor': {
+            const ra = this.nets.netOf(part.id, '1');
+            const rb = this.nets.netOf(part.id, '2');
+            if (ra && rb && solvedCurrents && solvedCurrents.nodeVoltage) {
+              const rv = Math.abs(Number(part.props && part.props.value != null ? part.props.value : 220));
+              const v = Math.abs(solvedCurrents.nodeVoltage(ra) - solvedCurrents.nodeVoltage(rb));
+              if (isFinite(v) && rv > 0) {
+                const p = (v * v) / rv;
+                st.power = p;
+                if (p > 0.25) {
+                  st.warning =
+                    'Resistor is dissipating ' +
+                    (p >= 1 ? p.toFixed(1) + ' W' : Math.round(p * 1000) + ' mW') +
+                    ' — well beyond a typical 1/4 W resistor. Use a higher wattage part.';
+                }
+              }
+            }
+            break;
+          }
           case 'multimeter':
             st.meter = this.meterReading(part);
             break;
