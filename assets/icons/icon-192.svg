@@ -1,1 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192"><rect width="192" height="192" rx="44" fill="#0f766e"/><path d="M52 120h21l12-48 12 48h21" fill="none" stroke="#eafffb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="120" r="7" fill="#eafffb"/><circle cx="118" cy="72" r="7" fill="#eafffb"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="192" height="192">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14a394"/>
+      <stop offset="0.55" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#0a4f4a"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2b36"/>
+      <stop offset="1" stop-color="#0d1821"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- circuit traces -->
+  <g fill="none" stroke="#d8fff8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
+    <path d="M112 176 H176"/>
+    <path d="M112 256 H176"/>
+    <path d="M112 336 H176"/>
+    <path d="M336 176 H400 V128"/>
+    <path d="M336 256 H416"/>
+    <path d="M336 336 H400 V384"/>
+    <path d="M176 400 V432 H256"/>
+    <path d="M336 400 V432 H280"/>
+  </g>
+  <!-- trace terminals -->
+  <g fill="#ffd166">
+    <circle cx="112" cy="176" r="16"/>
+    <circle cx="112" cy="256" r="16"/>
+    <circle cx="112" cy="336" r="16"/>
+  </g>
+  <g fill="#d8fff8">
+    <circle cx="400" cy="128" r="16"/>
+    <circle cx="416" cy="256" r="16"/>
+    <circle cx="400" cy="384" r="16"/>
+    <circle cx="256" cy="432" r="14"/>
+  </g>
+  <!-- chip body -->
+  <rect x="176" y="136" width="160" height="240" rx="24" fill="url(#chip)" stroke="#d8fff8" stroke-width="14"/>
+  <!-- chip pins -->
+  <g fill="#d8fff8">
+    <rect x="156" y="164" width="20" height="24" rx="5"/>
+    <rect x="156" y="244" width="20" height="24" rx="5"/>
+    <rect x="156" y="324" width="20" height="24" rx="5"/>
+    <rect x="336" y="164" width="20" height="24" rx="5"/>
+    <rect x="336" y="244" width="20" height="24" rx="5"/>
+    <rect x="336" y="324" width="20" height="24" rx="5"/>
+  </g>
+  <!-- chip core -->
+  <rect x="212" y="196" width="88" height="88" rx="16" fill="#0f766e" stroke="#6fe7d8" stroke-width="10"/>
+  <circle cx="256" cy="240" r="18" fill="#ffd166"/>
+  <!-- LED dot accent -->
+  <circle cx="256" cy="100" r="18" fill="#ffd166"/>
+</svg>
