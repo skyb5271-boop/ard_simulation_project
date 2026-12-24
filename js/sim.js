@@ -476,7 +476,19 @@
       const v = Math.abs(sol.nodeVoltage(a) - sol.nodeVoltage(b));
       const current =
         sol.testSourceExternalCurrent != null ? Math.abs(sol.testSourceExternalCurrent) : TEST_I;
-      if (!isFinite(v) || v <= 1e-9 || !isFinite(current) || current <= 1e-12) return Infinity;
+      if (!isFinite(v) || v <= 1e-9 || !isFinite(current) || current <= 1e-12) {
+        /* A capacitor sitting directly on an output pin: the pin driver has a
+           real ~25 ohm output resistance, so it charges; when the pin becomes
+           INPUT there is no path and the capacitor keeps its charge. */
+        for (const board of this.boards) {
+          for (const pinId of Object.keys(this.modes)) {
+            if (this.modes[pinId] !== MODE_OUTPUT) continue;
+            const pn = this.nets.netOf(board.id, pinId);
+            if (pn && (pn === a || pn === b)) return 25;
+          }
+        }
+        return Infinity;
+      }
       const rExt = v / current;
       return isFinite(rExt) && rExt > 0 ? rExt : Infinity;
     }
