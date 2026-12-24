@@ -37,6 +37,9 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-run.js'), 
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-panels.js'), 'utf8'), ctx, {
   filename: 'app-panels.js',
 });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-tools.js'), 'utf8'), ctx, {
+  filename: 'app-tools.js',
+});
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8'), ctx, {
   filename: 'app.js',
 });
