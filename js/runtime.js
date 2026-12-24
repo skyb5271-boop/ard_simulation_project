@@ -1202,6 +1202,10 @@
       const callee = node.callee;
       if (callee.type === 'Ident') {
         const name = callee.name;
+        if (name !== 'String' && AC.CPP_TYPES && AC.CPP_TYPES.has(name) && node.args.length === 1) {
+          const cv = yield* this.evalExpr(node.args[0], env);
+          return this.coerce(name, cv);
+        }
         if (this.functions[name]) {
           const fn = this.functions[name];
           if (node.args.length !== fn.params.length) {
@@ -1356,6 +1360,11 @@
       const self = this;
       const S = () => self.sim;
       return {
+        analogReference: (a) => {
+          const ref = Math.trunc(num(a[0]));
+          S().analogRefVolts = ref === 1 || ref === 3 ? 1.1 : 5;
+          return 0;
+        },
         pgm_read_byte: (a) => {
           const v = a[0];
           if (v && v.__ptr) return self.derefPtr(v);
@@ -1390,7 +1399,6 @@
           return 0;
         },
         analogRead: (a) => S().readAnalog(self.analogChannel(a[0])),
-        analogReference: () => 0,
         analogReadResolution: () => 0,
         analogWriteResolution: () => 0,
         millis: () => Math.floor(S().now()),

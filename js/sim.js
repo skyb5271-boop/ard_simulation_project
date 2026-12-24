@@ -1313,7 +1313,7 @@
       }
       if (sol) {
         const v = gnd ? sol.nodeVoltage(net) - sol.nodeVoltage(gnd) : sol.nodeVoltage(net);
-        if (isFinite(v)) return Math.round(AC.clamp((v / 5) * 1023, 0, 1023));
+        if (isFinite(v)) return Math.round(AC.clamp((v / (this.analogRefVolts || 5)) * 1023, 0, 1023));
       }
       /* Fallback for a completely un-driven project: preserve the old logic
          level mapping rather than inventing a voltage. */

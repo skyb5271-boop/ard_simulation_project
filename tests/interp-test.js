@@ -752,5 +752,23 @@ section('21. mistakes are reported: arity, duplicate variables, missing setup/lo
   ok('missing loop() errors', !!r4.error && /loop\(\)/.test(r4.error.message), r4.error && r4.error.message);
 }
 
+section('22. function-style casts int(x), float(x), byte(x)');
+{
+  const r = run(`
+    void setup() {
+      Serial.begin(9600);
+      float x = 3.9;
+      Serial.println(int(x));
+      Serial.println(float(4));
+      Serial.println(byte(300));
+    }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  const L = r.sim.serial.trim().split('
+');
+  ok('function-style casts work', L[0] === '3' && L[1] === '4.00' && L[2] === '44', r.sim.serial);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
