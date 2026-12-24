@@ -1100,7 +1100,14 @@
     }
 
     readDigital(pinId) {
-      if (this.modes[pinId] === MODE_OUTPUT) return (this.outputs[pinId] || 0) > 127 ? 1 : 0;
+      if (this.modes[pinId] === MODE_OUTPUT) {
+        const raw = this.outputs[pinId] || 0;
+        if (this.isPwmPin(pinId) && raw > 0 && raw < 255) {
+          const phase = (this.time * 490) % 1;
+          return phase < raw / 255 ? 1 : 0;
+        }
+        return raw > 127 ? 1 : 0;
+      }
       /* AC sources are time-varying and the DC solve only sees their average;
          use the AC-aware logic levels for them. */
       if (this.project.parts.some((p) => p.type === 'ac-source')) return this.levelOfPin(pinId) > 127 ? 1 : 0;
