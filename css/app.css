@@ -2229,6 +2229,7 @@ body.resizing {
 .gutter {
   flex: none;
   width: 46px;
+  margin: 0;
   padding: 12px 8px 24px 0;
   text-align: right;
   color: var(--editor-gutter-fg);

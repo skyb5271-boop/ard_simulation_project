@@ -84,6 +84,7 @@ function copyFile(from, to) {
 }
 
 function main() {
+  fs.rmSync(DIST, { recursive: true, force: true });
   ensureDir(DIST);
 
   const scripts = readScriptOrder();
