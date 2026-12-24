@@ -4208,6 +4208,30 @@
           boardSt.error = true;
         }
 
+        /* Two output pins fighting each other on the same net (e.g. D8 HIGH
+           wired to D9 LOW) short the drivers together. */
+        if (!boardSt.warning) {
+          const byNet = new Map();
+          Object.keys(this.modes).forEach((pinId) => {
+            if (this.modes[pinId] !== MODE_OUTPUT) return;
+            const net = this.nets.netOf(board.id, pinId);
+            if (!net) return;
+            const high = (this.outputs[pinId] || 0) > 127;
+            if (!byNet.has(net.id)) byNet.set(net.id, { pins: [], high });
+            byNet.get(net.id).pins.push({ pinId, high });
+          });
+          for (const [, info] of byNet) {
+            if (info.pins.length > 1 && info.pins.some((p) => p.high !== info.pins[0].high)) {
+              boardSt.warning =
+                'Output pins ' +
+                info.pins.map((p) => this.pinName(p.pinId)).join(' and ') +
+                ' are driving against each other — one HIGH and one LOW on the same wire is a short.';
+              boardSt.error = true;
+              break;
+            }
+          }
+        }
+
         /* The board's 5 V regulator and USB supply also have a budget; powering
            a servo or many loads from 5V can brown the board out. */
         const MAX_RAIL_A = 0.5;
@@ -4219,6 +4243,17 @@
             Math.round(rail5 * 1000) +
             ' mA drawn, above the ~500 mA the board can supply. Power heavy loads (servos, motors) separately.';
           boardSt.error = true;
+        }
+        if (!boardSt.warning) {
+          const rail33 = this.railCurrent('3V3', board.id, solvedCurrents);
+          boardSt.rail3v3 = rail33;
+          if (rail33 > 0.15) {
+            boardSt.warning =
+              'The 3.3 V pin is overloaded — ' +
+              Math.round(rail33 * 1000) +
+              ' mA drawn, above what the onboard regulator can supply.';
+            boardSt.error = true;
+          }
         }
       });
       return out;
