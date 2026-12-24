@@ -609,17 +609,11 @@
           /* sizeof(type) or sizeof(expr) */
           const save = this.i;
           if (this.peek().type === 'id' && TYPES.has(this.peek().value)) {
-            let depth = 0;
-            while (this.i < this.t.length) {
-              if (this.isOp('(')) depth++;
-              else if (this.isOp(')')) {
-                if (depth === 0) break;
-                depth--;
-              }
-              this.next();
-            }
+            const words = [];
+            while (this.peek().type === 'id' && TYPES.has(this.peek().value)) words.push(this.next().value);
+            if (this.isOp('*')) return { type: 'Sizeof', typeName: 'char*', line: t.line };
             this.expectOp(')');
-            return { type: 'Sizeof', line: t.line };
+            return { type: 'Sizeof', typeName: words.join(' '), line: t.line };
           }
           this.i = save;
           const arg = this.parseExpression();

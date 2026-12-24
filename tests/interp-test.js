@@ -664,5 +664,32 @@ section('18. simulation bug fixes: float division, String mutators, bit ops, Ser
   );
 }
 
+section('19. more C++ fixes: sizeof, division by zero, round, octal, Serial.write, String methods');
+{
+  const r = run(`
+    void setup() {
+      Serial.begin(9600);
+      Serial.begin(9600);
+      Serial.println(sizeof(long));
+      Serial.println(sizeof(float));
+      Serial.println(round(-2.5));
+      Serial.println(010);
+      Serial.println(1.0 / 0.0);
+      Serial.write("ok");
+      Serial.println();
+      String s = "abcabc";
+      Serial.println(s.lastIndexOf("bc"));
+      s.setCharAt(1, 'Z');
+      Serial.println(s);
+      Serial.println(String("a").compareTo("b"));
+    }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('sizeof/round/octal/inf/Serial.write/String methods', r.sim.serial.includes('4\n4\n-3\n8\nInfinity\nok') && r.sim.serial.includes('4') && r.sim.serial.includes('aZcabc') && r.sim.serial.includes('-1'), r.sim.serial);
+  const r2 = run('void setup(){ float x = sqrt(-1.0); Serial.begin(9600); Serial.println(x); } void loop(){}', 100);
+  ok('sqrt(-1) is nan', !r2.error && /NaN/.test(r2.sim.serial), r2.sim.serial);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

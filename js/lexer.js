@@ -459,7 +459,10 @@
           while (i < n && isDigit(code[i])) i++;
         }
         const text = code.slice(start, i);
-        push('num', isFloat ? parseFloat(text) : parseInt(text, 10), line);
+        /* Octal literals: 010 is 8, like the C++ compiler on the Uno. */
+        let intVal = parseInt(text, 10);
+        if (!isFloat && /^0[0-7]+$/.test(text)) intVal = parseInt(text, 8);
+        push('num', isFloat ? parseFloat(text) : intVal, line);
         if (isFloat) tokens[tokens.length - 1].isFloat = true;
         while (i < n && /[uUlLfF]/.test(code[i])) i++;
         continue;

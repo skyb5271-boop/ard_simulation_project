@@ -841,11 +841,32 @@
           return this.coerce(node.to, v);
         }
         case 'Sizeof': {
-          if (!node.argument) return 2;
-          const base = node.typeName ? BASE(node.typeName) : null;
-          if (base) return base === 'char' || base === 'byte' ? 1 : 2;
+          if (!node.argument) {
+            if (node.typeName) {
+              const b = BASE(node.typeName);
+              if (b === 'char' || b === 'byte' || b === 'uint8_t' || b === 'int8_t') return 1;
+              if (
+                b === 'long' ||
+                b === 'float' ||
+                b === 'double' ||
+                b === 'uint32_t' ||
+                b === 'int32_t' ||
+                /\*/.test(node.typeName)
+              )
+                return 4;
+              return 2;
+            }
+            return 2;
+          }
           const v = yield* this.evalExpr(node.argument, env);
-          if (v && v.__array) return v.elems.length * (v.charArray ? 1 : 2);
+          if (v && v.__array) {
+            let width = 2;
+            const t = BASE(v.type || 'int');
+            if (t === 'char' || t === 'byte') width = 1;
+            else if (t === 'long' || t === 'float' || t === 'double' || t === 'uint32_t' || t === 'int32_t')
+              width = 4;
+            return v.elems.length * width;
+          }
           if (v && v.__obj === 'String') return v.value.length;
           return 2;
         }
@@ -977,7 +998,7 @@
         case '*':
           return wrap16(x * y);
         case '/':
-          if (y === 0) return 0;
+          if (y === 0) return x === 0 ? NaN : x > 0 ? Infinity : -Infinity;
           if (
             !this.exprIsFloat(node.left, env) &&
             !this.exprIsFloat(node.right, env) &&
@@ -1366,7 +1387,7 @@
         abs: (a) => Math.abs(num(a[0])),
         fabs: (a) => Math.abs(num(a[0])),
         sq: (a) => num(a[0]) * num(a[0]),
-        sqrt: (a) => Math.sqrt(Math.max(0, num(a[0]))),
+        sqrt: (a) => Math.sqrt(num(a[0])),
         pow: (a) => Math.pow(num(a[0]), num(a[1])),
         exp: (a) => Math.exp(num(a[0])),
         log: (a) => Math.log(Math.max(1e-12, num(a[0]))),
@@ -1380,7 +1401,10 @@
         atan2: (a) => Math.atan2(num(a[0]), num(a[1])),
         floor: (a) => Math.floor(num(a[0])),
         ceil: (a) => Math.ceil(num(a[0])),
-        round: (a) => Math.round(num(a[0])),
+        round: (a) => {
+          const x = num(a[0]);
+          return x < 0 ? -Math.floor(-x + 0.5) : Math.floor(x + 0.5);
+        },
         fmod: (a) => (num(a[1]) === 0 ? 0 : num(a[0]) % num(a[1])),
         hypot: (a) => Math.hypot(num(a[0]), num(a[1])),
         isnan: (a) => (isNaN(num(a[0])) ? 1 : 0),
@@ -1574,9 +1598,19 @@
           sim.serialWrite(text);
           return 0;
         }
-        case 'write':
-          sim.serialWrite(String.fromCharCode(Math.trunc(num(args[0])) & 0xff));
-          return 0;
+        case 'write': {
+          const a0 = args[0];
+          if (typeof a0 === 'string') {
+            sim.serialWrite(a0);
+            return a0.length;
+          }
+          if (a0 && a0.__obj === 'String') {
+            sim.serialWrite(a0.value);
+            return a0.value.length;
+          }
+          sim.serialWrite(String.fromCharCode(Math.trunc(num(a0)) & 0xff));
+          return 1;
+        }
         case 'available':
           return sim.serialAvailable();
         case 'read':
@@ -1791,6 +1825,21 @@
           return new StringObj(value.trim());
         case 'indexOf':
           return value.indexOf(this.toStr(args[0]), args.length > 1 ? Math.trunc(num(args[1])) : 0);
+        case 'lastIndexOf':
+          return value.lastIndexOf(
+            this.toStr(args[0]),
+            args.length > 1 ? Math.trunc(num(args[1])) : value.length
+          );
+        case 'setCharAt': {
+          const at = Math.trunc(num(args[0]));
+          if (at >= 0 && at < value.length)
+            obj.value = value.substring(0, at) + this.toStr(args[1]) + value.substring(at + 1);
+          return 0;
+        }
+        case 'compareTo': {
+          const other = this.toStr(args[0]);
+          return value < other ? -1 : value > other ? 1 : 0;
+        }
         case 'startsWith':
           return value.startsWith(this.toStr(args[0])) ? 1 : 0;
         case 'endsWith':
