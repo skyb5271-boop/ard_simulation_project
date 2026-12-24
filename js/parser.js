@@ -196,7 +196,7 @@
         break;
       }
       this.expectOp(';');
-      return { type: 'Decl', declType: type, items, line: nameTok.line };
+      return { type: 'Decl', declType: type, items, static: /\bstatic\b/.test(type), line: nameTok.line };
     }
 
     parseInitList() {
@@ -371,7 +371,7 @@
         item.init = this.parseAssignment();
       }
       this.expectOp(';');
-      return { type: 'Decl', declType: type, items: [item], line: name.line };
+      return { type: 'Decl', declType: type, items: [item], static: /\bstatic\b/.test(type), line: name.line };
     }
 
     /* ---------- expressions ---------- */

@@ -197,6 +197,7 @@
       }
       this.program = program;
       this.functions = {};
+      this.statics = new Map();
       this.globals = new Env(null);
       this.installConstants(this.globals);
 
@@ -546,7 +547,16 @@
         } else {
           value = this.defaultValue(type);
         }
-        env.declare(item.name, value, type);
+        if (node.static) {
+          let entry = this.statics.get(item);
+          if (!entry) {
+            entry = { value, type };
+            this.statics.set(item, entry);
+          }
+          env.vars.set(item.name, entry);
+        } else {
+          env.declare(item.name, value, type);
+        }
       }
     }
 

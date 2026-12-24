@@ -296,5 +296,71 @@ section('10. globals persist across loop calls, static-ish');
 }
 
 console.log('\n────────────────────────────');
+section('11. static local variables keep their value across calls');
+{
+  const r = run(`
+    void counter() {
+      static int n = 0;
+      n++;
+      Serial.print(n);
+    }
+    void setup() { Serial.begin(9600); }
+    void loop() { counter(); delay(10); }
+  `, 200);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('static counter prints 1234...', /^1234/.test(r.sim.serial), r.sim.serial.slice(0, 20));
+  const r2 = run(`
+    void c() { static int n; n++; Serial.print(n); }
+    void setup() { Serial.begin(9600); }
+    void loop() { c(); delay(10); }
+  `, 100);
+  ok('static without initialiser starts at 0', /^1/.test(r2.sim.serial), r2.sim.serial.slice(0, 10));
+}
+
+section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
+{
+  const r = run(`
+    #define DEBUG 1
+    #ifdef DEBUG
+    int value = 7;
+    #else
+    int value = 9;
+    #endif
+    void setup() { Serial.begin(9600); Serial.println(value); }
+    void loop() {}
+  `, 100);
+  ok('ifdef keeps first branch', /^7/.test(r.sim.serial), r.sim.serial);
+  const r2 = run(`
+    #ifndef FEATURE
+    int x = 3;
+    #else
+    int x = 4;
+    #endif
+    #if defined(A) && !defined(B)
+    int y = 1;
+    #elif (2 + 2 == 4)
+    int y = 2;
+    #else
+    int y = 3;
+    #endif
+    void setup() { Serial.begin(9600); Serial.println(x); Serial.println(y); }
+    void loop() {}
+  `, 100);
+  ok('ifndef/#if/#elif/#else select correctly', r2.sim.serial.trim() === '3\n2', r2.sim.serial);
+  const r3 = run(`
+    // #ifdef NOPE
+    /* #ifdef NOPE */
+    #ifdef NOPE
+    int bad = 1;
+    #endif
+    void setup() { Serial.begin(9600); Serial.println(5); }
+    void loop() {}
+  `, 100);
+  ok('directives inside comments are ignored', /5/.test(r3.sim.serial), r3.sim.serial);
+  const r4 = run('#ifdef X\n    void setup() {}', 100);
+  ok('missing #endif is reported', !!r4.error && /#endif/.test(r4.error.message), r4.error && r4.error.message);
+}
+
+console.log('\n────────────────────────────');
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

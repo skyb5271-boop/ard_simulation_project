@@ -974,6 +974,10 @@
         return;
       }
       case 'Decl': {
+        if (/\bstatic\b/.test(node.declType || '')) {
+          out.push(rawBlock(stmtToCpp(node, ''), stats));
+          return;
+        }
         const items = node.items || [];
         const simple =
           scalarType(node.declType) &&

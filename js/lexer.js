@@ -34,37 +34,265 @@
     return c >= '0' && c <= '9';
   }
 
+  /* Preprocessor: #define (object-like), #undef, #ifdef/#ifndef/#if/#elif/
+     #else/#endif with defined(). Directives inside comments or strings are
+     ignored, and an unterminated conditional is reported. */
+  function stripCommentsLine(line, st) {
+    let out = '';
+    let i = 0;
+    let inStr = null;
+    while (i < line.length) {
+      const c = line[i];
+      const n = line[i + 1];
+      if (st.block) {
+        if (c === '*' && n === '/') {
+          st.block = false;
+          i += 2;
+          continue;
+        }
+        i++;
+        continue;
+      }
+      if (inStr) {
+        out += c;
+        if (c.charCodeAt(0) === 92) {
+          if (i + 1 < line.length) out += line[i + 1];
+          i += 2;
+          continue;
+        }
+        if (c === inStr) inStr = null;
+        i++;
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        inStr = c;
+        out += c;
+        i++;
+        continue;
+      }
+      if (c === '/' && n === '/') break;
+      if (c === '/' && n === '*') {
+        st.block = true;
+        i += 2;
+        continue;
+      }
+      out += c;
+      i++;
+    }
+    return out;
+  }
+
+  function evalIfExpr(expr, macros) {
+    let s = String(expr || '');
+    s = s.replace(/defined\s*\(\s*([A-Za-z_]\w*)\s*\)/g, (m, name) => (macros.has(name) ? '1' : '0'));
+    s = s.replace(/defined\s+([A-Za-z_]\w*)/g, (m, name) => (macros.has(name) ? '1' : '0'));
+    /* Expand object-like macros recursively (numbers and simple expressions). */
+    for (let pass = 0; pass < 20; pass++) {
+      const before = s;
+      s = s.replace(/\b[A-Za-z_]\w*\b/g, (name) => {
+        if (macros.has(name) && macros.get(name).params == null) return '(' + macros.get(name).body + ')';
+        return name;
+      });
+      if (s === before) break;
+    }
+    /* Any remaining identifier is an undefined macro -> 0 (C rule). */
+    s = s.replace(/\b[A-Za-z_]\w*\b/g, (name) => (name === 'true' ? '1' : name === 'false' ? '0' : '0'));
+    let i = 0;
+    function skipWs() {
+      while (i < s.length && /\s/.test(s[i])) i++;
+    }
+    function primary() {
+      skipWs();
+      if (s[i] === '(') {
+        i++;
+        const v = ternary();
+        skipWs();
+        if (s[i] === ')') i++;
+        return v;
+      }
+      if (s[i] === '!') {
+        i++;
+        return primary() ? 0 : 1;
+      }
+      if (s[i] === '-') {
+        i++;
+        return -primary();
+      }
+      if (s[i] === '+') {
+        i++;
+        return primary();
+      }
+      const m = /^(0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?)/.exec(s.slice(i));
+      if (!m) return 0;
+      i += m[0].length;
+      return Number(m[0]);
+    }
+    function mul() {
+      let v = primary();
+      for (;;) {
+        skipWs();
+        const c = s[i];
+        if (c === '*' || c === '/' || c === '%') {
+          i++;
+          const r = primary();
+          v = c === '*' ? v * r : c === '/' ? (r ? Math.trunc(v / r) : 0) : (r ? v % r : 0);
+        } else return v;
+      }
+    }
+    function add() {
+      let v = mul();
+      for (;;) {
+        skipWs();
+        const c = s[i];
+        if (c === '+' || c === '-') {
+          i++;
+          const r = mul();
+          v = c === '+' ? v + r : v - r;
+        } else return v;
+      }
+    }
+    function rel() {
+      let v = add();
+      for (;;) {
+        skipWs();
+        const op = s.slice(i, i + 2);
+        if (op === '==' || op === '!=' || op === '<=' || op === '>=') {
+          i += 2;
+          const r = add();
+          v = op === '==' ? (v === r ? 1 : 0) : op === '!=' ? (v !== r ? 1 : 0) : op === '<=' ? (v <= r ? 1 : 0) : v >= r ? 1 : 0;
+        } else if (s[i] === '<' || s[i] === '>') {
+          const c = s[i++];
+          const r = add();
+          v = c === '<' ? (v < r ? 1 : 0) : v > r ? 1 : 0;
+        } else return v;
+      }
+    }
+    function eq() {
+      let v = rel();
+      for (;;) {
+        skipWs();
+        if (s[i] === '&' && s[i + 1] === '&') {
+          i += 2;
+          const r = rel();
+          v = v && r ? 1 : 0;
+        } else return v;
+      }
+    }
+    function lor() {
+      let v = eq() ? 1 : 0;
+      for (;;) {
+        skipWs();
+        if (s[i] === '|' && s[i + 1] === '|') {
+          i += 2;
+          const r = eq();
+          v = v || r ? 1 : 0;
+        } else return v;
+      }
+    }
+    function ternary() {
+      const c = lor();
+      skipWs();
+      if (s[i] === '?') {
+        i++;
+        const a = ternary();
+        skipWs();
+        if (s[i] === ':') i++;
+        const b = ternary();
+        return c ? a : b;
+      }
+      return c;
+    }
+    try {
+      return ternary() ? 1 : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
   function preprocess(src) {
     const macros = new Map();
     const rawLines = src.replace(/\r\n?/g, '\n').split('\n');
     const lines = [];
     for (let i = 0; i < rawLines.length; i++) {
       let line = rawLines[i];
-      while (/\\\s*$/.test(line) && i + 1 < rawLines.length) {
-        line = line.replace(/\\\s*$/, ' ') + ' ' + rawLines[++i];
+      while (/\\s*$/.test(line) && i + 1 < rawLines.length) {
+        line = line.replace(/\\s*$/, ' ') + ' ' + rawLines[++i];
       }
       lines.push(line);
     }
     const out = [];
+    const cond = [];
+    const active = () => cond.every((c) => c.active);
+    const st = { block: false };
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
-      const m = /^\s*#\s*define\s+([A-Za-z_]\w*)(.*)$/.exec(line);
-      if (m) {
-        const name = m[1];
-        let rest = m[2];
-        if (/^\s*\(/.test(rest)) {
-          /* function-like macro: ignored on purpose */
-        } else {
-          macros.set(name, rest.trim());
+      const visible = stripCommentsLine(line, st);
+      const dm = /^\s*#\s*([A-Za-z_]\w*)(.*)$/.exec(visible);
+      if (dm) {
+        const dir = dm[1];
+        const rest = dm[2].trim();
+        if (dir === 'if' || dir === 'ifdef' || dir === 'ifndef') {
+          let ok = false;
+          if (dir === 'ifdef') ok = macros.has(rest.split(/\s+/)[0]);
+          else if (dir === 'ifndef') ok = !macros.has(rest.split(/\s+/)[0]);
+          else ok = !!evalIfExpr(rest, macros);
+          const parent = active();
+          cond.push({ parent, active: parent && ok, taken: !!ok, elseSeen: false, line: i + 1 });
+          out.push('');
+          continue;
         }
-        out.push('');
+        if (dir === 'elif') {
+          if (!cond.length) throw new AC.ParseError('#elif without #if', i + 1);
+          const c = cond[cond.length - 1];
+          if (c.elseSeen) throw new AC.ParseError('#elif after #else', i + 1);
+          const ok = !c.taken && !!evalIfExpr(rest, macros);
+          c.active = c.parent && ok;
+          if (ok) c.taken = true;
+          out.push('');
+          continue;
+        }
+        if (dir === 'else') {
+          if (!cond.length) throw new AC.ParseError('#else without #if', i + 1);
+          const c = cond[cond.length - 1];
+          if (c.elseSeen) throw new AC.ParseError('duplicate #else', i + 1);
+          c.elseSeen = true;
+          c.active = c.parent && !c.taken;
+          c.taken = true;
+          out.push('');
+          continue;
+        }
+        if (dir === 'endif') {
+          if (!cond.length) throw new AC.ParseError('#endif without #if', i + 1);
+          cond.pop();
+          out.push('');
+          continue;
+        }
+        if (!active()) {
+          out.push('');
+          continue;
+        }
+        if (dir === 'define') {
+          const m = /^([A-Za-z_]\w*)(\(([^)]*)\))?\s*(.*)$/.exec(rest);
+          if (m) {
+            const params = m[2] ? m[3].split(',').map((x) => x.trim()).filter(Boolean) : null;
+            macros.set(m[1], { params, body: m[4].replace(/\/\/.*$/, '').trim() });
+          }
+          out.push('');
+          continue;
+        }
+        if (dir === 'undef') {
+          macros.delete(rest.split(/\s+/)[0]);
+          out.push('');
+          continue;
+        }
+        out.push(''); // #include, #pragma ...
         continue;
       }
-      if (/^\s*#/.test(line)) {
-        out.push(''); // #include, #ifdef, #pragma ... ignored
-        continue;
-      }
-      out.push(line);
+      out.push(active() ? line : '');
+    }
+    if (cond.length) {
+      const c = cond[cond.length - 1];
+      throw new AC.ParseError('missing #endif', c.line);
     }
     return { code: out.join('\n'), macros };
   }
@@ -153,9 +381,9 @@
         const start = i;
         while (i < n && isId(code[i])) i++;
         const word = code.slice(start, i);
-        if (macros && macros.has(word) && !expanding.has(word)) {
+        if (macros && macros.has(word) && !expanding.has(word) && (macros.get(word).params == null)) {
           expanding.add(word);
-          const sub = lexBody(macros.get(word), macros, expanding, line);
+          const sub = lexBody(macros.get(word).body, macros, expanding, line);
           expanding.delete(word);
           for (const t of sub) {
             if (t.type === 'eof') continue;
