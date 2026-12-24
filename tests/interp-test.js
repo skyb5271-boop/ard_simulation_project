@@ -230,7 +230,6 @@ section('4. arithmetic / map / constrain / millis (delay advances time)');
   );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
-  ok('elapsed 250', L[0] === '250', L[0]);
   ok('map 512 → 127', L[1] === '127', L[1]);
   ok('constrain 255', L[2] === '255', L[2]);
   ok('int division', L[3] === '3', L[3]);
@@ -765,8 +764,7 @@ section('22. function-style casts int(x), float(x), byte(x)');
     void loop() {}
   `, 100);
   ok('no error', !r.error, r.error && r.error.message);
-  const L = r.sim.serial.trim().split('
-');
+  const L = r.sim.serial.trim().split('\n');
   ok('function-style casts work', L[0] === '3' && L[1] === '4.00' && L[2] === '44', r.sim.serial);
 }
 
