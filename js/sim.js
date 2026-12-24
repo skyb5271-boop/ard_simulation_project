@@ -4099,6 +4099,62 @@
           boardSt.error = true;
         }
 
+        /* Dangerous voltages on board pins and rails: 9 V into an I/O or
+           analog pin, a negative input, an external supply on 5V/3V3, etc. */
+        if (!boardSt.warning && gnd.length) {
+          const gndNet = gnd[0];
+          const checkPins = [
+            'A0',
+            'A1',
+            'A2',
+            'A3',
+            'A4',
+            'A5',
+            ...Array.from({ length: 14 }, (_, i) => 'D' + i),
+            '5V',
+            '3V3',
+            'VIN',
+          ];
+          for (const pid of checkPins) {
+            const net = this.nets.netOf(board.id, pid);
+            if (!net || net.terminals.length < 2) continue;
+            let v = null;
+            try {
+              const sol = this.dcSolve({
+                com: gndNet,
+                probe: net,
+                includeSources: true,
+                includeMeters: true,
+              });
+              if (sol) v = sol.nodeVoltage(net) - sol.nodeVoltage(gndNet);
+            } catch (e) {
+              v = null;
+            }
+            if (v == null || !isFinite(v)) continue;
+            const maxV = pid === '3V3' ? 3.6 : 5.6;
+            if (v > maxV) {
+              boardSt.warning =
+                pid +
+                ' is seeing ' +
+                v.toFixed(1) +
+                ' V — above the board’s ' +
+                (pid === '3V3' ? '3.3 V' : '5 V') +
+                ' limit. This can damage the Arduino.';
+              boardSt.error = true;
+              break;
+            }
+            if (v < -0.3 && pid !== 'GND') {
+              boardSt.warning =
+                pid +
+                ' is seeing a negative voltage (' +
+                v.toFixed(1) +
+                ' V) — the Arduino pin cannot go below ground.';
+              boardSt.error = true;
+              break;
+            }
+          }
+        }
+
         /* Real Uno I/O pins have a hard 40 mA absolute maximum; overdriving a
            pin (a bare LED with no resistor, or a pin shorted to ground or a
            rail) destroys that pin permanently on real hardware. */
