@@ -203,6 +203,7 @@ void loop() {
         </div>
       </div>
     </div>`;
+  AC.HELP_HTML = HELP_HTML;
 
   const App = {
     /* -------------------------------------------------------------- init */
