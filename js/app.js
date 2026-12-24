@@ -467,6 +467,7 @@ void loop() {
             <li><code>map</code>, <code>constrain</code>, <code>min/max</code>, <code>random</code></li>
             <li><code>sprintf</code> (printf subset), <code>dtostrf</code></li>
             <li>Serial (print/println/read/available/parseInt), Servo, LiquidCrystal</li>
+            <li>Pointers to variables and array elements: <code>int *p = &amp;a;</code>, <code>*p = 5;</code></li>
           </ul>
         </div>
         <div class="scope-no">
@@ -474,7 +475,7 @@ void loop() {
           <ul>
             <li>Interrupts fire <em>between</em> <code>loop()</code> iterations, not preemptively</li>
             <li>Timing is cooperative: no real-time deadlines, no clock-speed accuracy</li>
-            <li>Pointers, references, classes, typedefs, templates, multi-dimensional arrays</li>
+            <li>References, classes, typedefs, templates, multi-dimensional arrays</li>
             <li>Non-blocking/advanced libraries (Wire/I²C, SPI, EEPROM, SD, WiFi)</li>
             <li>Analog input noise, ADC settling and input impedance</li>
             <li>Timer hardware, <code>analogReference()</code> values other than 5 V</li>
@@ -1619,7 +1620,7 @@ void loop() {
         this.runner.tick(dt * scale, 6);
       }
 
-      if (this.running || ts - this._clockTick > 120) {
+      if (this.running) {
         this._clockTick = ts;
         this.canvas.update();
         this.updateMeterProps();
@@ -1627,6 +1628,10 @@ void loop() {
         this.refreshLiveReading();
         this.updateClock();
         this.syncSerial();
+      } else if (ts - this._clockTick > 1000) {
+        /* Idle: no redraw, just the clock text once a second. */
+        this._clockTick = ts;
+        this.updateClock();
       }
 
       /* Feed the 3D board its LEDs and pin levels (~20 fps). */

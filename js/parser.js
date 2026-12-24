@@ -55,12 +55,38 @@
           this.eatOp(';');
           continue;
         }
-        if (this.isId('struct') || this.isId('class') || this.isId('enum') || this.isId('typedef') || this.isId('using') || this.isId('namespace')) {
+        if (this.isId('enum')) {
+          items.push(this.parseEnum());
+          continue;
+        }
+        if (this.isId('struct') || this.isId('class') || this.isId('typedef') || this.isId('using') || this.isId('namespace')) {
           this.fail('custom struct/class definitions are not supported by this simulator');
         }
         items.push(this.parseTopItem());
       }
       return { type: 'Program', items };
+    }
+
+    parseEnum() {
+      const t = this.next();
+      if (this.isId()) this.next();
+      this.expectOp('{');
+      const items = [];
+      let nextVal = 0;
+      while (!this.isOp('}')) {
+        const id = this.expectId();
+        let value = null;
+        if (this.isOp('=')) {
+          this.next();
+          value = this.parseAssignment();
+        }
+        items.push({ name: id.value, value, nextVal, line: id.line });
+        nextVal++;
+        if (!this.eatOp(',')) break;
+      }
+      this.expectOp('}');
+      if (this.isOp(';')) this.next();
+      return { type: 'Enum', items, line: t.line };
     }
 
     parseTopItem() {
@@ -69,6 +95,11 @@
         /* forward declaration of a type: ignore */
         this.next();
         return { type: 'Empty', line: this.peek().line };
+      }
+      let pointer = false;
+      while (this.isOp('*')) {
+        this.next();
+        pointer = true;
       }
       const nameTok = this.expectId();
       if (this.isOp('(')) {
@@ -90,7 +121,7 @@
           body, line: nameTok.line,
         };
       }
-      return this.finishVarDecl(type, nameTok, true);
+      return this.finishVarDecl(type, nameTok, true, pointer);
     }
 
     parseTypeWords() {
@@ -152,7 +183,7 @@
       return params;
     }
 
-    finishVarDecl(type, nameTok, topLevel) {
+    finishVarDecl(type, nameTok, topLevel, pointer) {
       const items = [];
       let tok = nameTok;
       while (true) {
@@ -195,8 +226,9 @@
         }
         break;
       }
+      if (this.isId('PROGMEM')) this.next();
       this.expectOp(';');
-      return { type: 'Decl', declType: type, items, static: /\bstatic\b/.test(type), line: nameTok.line };
+      return { type: 'Decl', declType: type, items, pointer: !!pointer, static: type.indexOf('static') >= 0, line: nameTok.line };
     }
 
     parseInitList() {
@@ -280,7 +312,20 @@
             if (!this.isOp(';')) {
               if (this.isDeclStart()) {
                 const type = this.parseTypeWords();
-                init = this.finishVarDeclInFor(type);
+                let pointer = false;
+                while (this.isOp('*')) {
+                  this.next();
+                  pointer = true;
+                }
+                if (this.peek().type === 'id' && this.isOp(':', 1)) {
+                  const vr = this.next();
+                  this.next();
+                  const iterable = this.parseExpression();
+                  this.expectOp(')');
+                  const body = this.parseStatement();
+                  return { type: 'ForRange', declType: type, name: vr.value, iterable, body, line: vr.line };
+                }
+                init = this.finishVarDeclInFor(type, pointer);
               } else {
                 init = { type: 'ExprStmt', expr: this.parseExpression(), line: t.line };
                 this.expectOp(';');
@@ -344,8 +389,13 @@
         }
         if (this.isDeclStart()) {
           const type = this.parseTypeWords();
+          let pointer = false;
+          while (this.isOp('*')) {
+            this.next();
+            pointer = true;
+          }
           const name = this.expectId();
-          return this.finishVarDecl(type, name, false);
+          return this.finishVarDecl(type, name, false, pointer);
         }
       }
       const expr = this.parseExpression();
@@ -353,7 +403,7 @@
       return { type: 'ExprStmt', expr, line: t.line };
     }
 
-    finishVarDeclInFor(type) {
+    finishVarDeclInFor(type, pointer) {
       const name = this.expectId();
       const item = { name: name.value, dims: [], init: null, ctorArgs: null, line: name.line };
       while (this.isOp('[')) {
@@ -371,7 +421,7 @@
         item.init = this.parseAssignment();
       }
       this.expectOp(';');
-      return { type: 'Decl', declType: type, items: [item], static: /\bstatic\b/.test(type), line: name.line };
+      return { type: "Decl", declType: type, items: [item], pointer: !!pointer, static: type.indexOf("static") >= 0, line: name.line };
     }
 
     /* ---------- expressions ---------- */
@@ -443,10 +493,6 @@
       if (t.type === 'op' && ['!', '~', '-', '+', '++', '--', '&', '*'].indexOf(t.value) >= 0) {
         this.next();
         const argument = this.parseUnary();
-        if ((t.value === '&' || t.value === '*')) {
-          /* pointers are not part of the supported subset; treat as no-op */
-          return argument;
-        }
         return { type: 'Unary', op: t.value, argument, prefix: true, line: t.line };
       }
       if (t.type === 'id' && t.value === 'sizeof') {

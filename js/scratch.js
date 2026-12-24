@@ -980,6 +980,7 @@
         }
         const items = node.items || [];
         const simple =
+          !node.pointer &&
           scalarType(node.declType) &&
           items.every(
             (it) => (!it.dims || !it.dims.length) && !it.ctorArgs && (!it.init || it.init.type !== 'InitList')
@@ -1107,7 +1108,7 @@
       }
       if (item.type === 'Decl' && scalarType(item.declType)) {
         const items = item.items || [];
-        const simple = items.every(
+        const simple = !item.pointer && items.every(
           (it) => (!it.dims || !it.dims.length) && !it.ctorArgs && (!it.init || it.init.type !== 'InitList')
         );
         if (simple) {

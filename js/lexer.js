@@ -7,7 +7,7 @@
     'void', 'int', 'float', 'double', 'char', 'bool', 'boolean', 'byte', 'word',
     'long', 'short', 'unsigned', 'signed', 'const', 'static', 'volatile', 'String',
     'size_t', 'uint8_t', 'uint16_t', 'uint32_t', 'uint64_t', 'int8_t', 'int16_t',
-    'int32_t', 'int64_t', 'auto', 'register',
+    'int32_t', 'int64_t', 'auto', 'register', 'PROGMEM',
   ]);
   AC.CPP_TYPES = TYPES;
 
@@ -381,17 +381,64 @@
         const start = i;
         while (i < n && isId(code[i])) i++;
         const word = code.slice(start, i);
-        if (macros && macros.has(word) && !expanding.has(word) && (macros.get(word).params == null)) {
-          expanding.add(word);
-          const sub = lexBody(macros.get(word).body, macros, expanding, line);
-          expanding.delete(word);
-          for (const t of sub) {
-            if (t.type === 'eof') continue;
-            tokens.push({ type: t.type, value: t.value, line: line });
+        if (macros && macros.has(word) && !expanding.has(word)) {
+          const mac = macros.get(word);
+          if (mac.params == null) {
+            expanding.add(word);
+            const sub = lexBody(mac.body, macros, expanding, line);
+            expanding.delete(word);
+            for (const t of sub) {
+              if (t.type === 'eof') continue;
+              tokens.push({ type: t.type, value: t.value, line: line });
+            }
+            continue;
           }
-        } else {
-          push('id', word, line);
+          let j = i;
+          while (j < n && /\s/.test(code[j])) j++;
+          if (code[j] === '(') {
+            j++;
+            let depth = 1;
+            let cur = '';
+            const args = [];
+            while (j < n && depth > 0) {
+              const ch = code[j];
+              if (ch === '"' || ch === "'") {
+                const q = ch;
+                cur += ch;
+                j++;
+                while (j < n && code[j] !== q) {
+                  cur += code[j++];
+                }
+                if (j < n) cur += code[j++];
+                continue;
+              }
+              if (ch === '(') depth++;
+              if (ch === ')') {
+                depth--;
+                if (depth === 0) { j++; break; }
+              }
+              if (ch === ',' && depth === 1) { args.push(cur); cur = ''; j++; continue; }
+              cur += ch;
+              j++;
+            }
+            args.push(cur);
+            i = j;
+            let body = mac.body;
+            mac.params.forEach((pn, idx) => {
+              const re = new RegExp(String.fromCharCode(92) + "b" + pn + String.fromCharCode(92) + "b", "g");
+              body = body.replace(re, (args[idx] || '').trim());
+            });
+            expanding.add(word);
+            const sub = lexBody(body, macros, expanding, line);
+            expanding.delete(word);
+            for (const t of sub) {
+              if (t.type === 'eof') continue;
+              tokens.push({ type: t.type, value: t.value, line: line });
+            }
+            continue;
+          }
         }
+        push('id', word, line);
         continue;
       }
 

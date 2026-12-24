@@ -362,5 +362,88 @@ section('12. conditionals: #ifdef/#ifndef/#if/#elif/#else/#endif');
 }
 
 console.log('\n────────────────────────────');
+section('13. pointers to variables and array elements');
+{
+  const r = run(`
+    void f(int *p) { *p = 5; }
+    void setup() {
+      Serial.begin(9600);
+      int a = 0;
+      f(&a);
+      Serial.println(a);
+      int arr[3] = {1, 2, 3};
+      int *q = &arr[1];
+      *q = 9;
+      Serial.println(arr[1]);
+      int *r = &a;
+      *r = *r + 1;
+      Serial.println(a);
+    }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok("call through pointer, array element pointer, deref read", r.sim.serial.trim() === "5\n9\n6", r.sim.serial);
+  const r2 = run(`
+    void setup() { int a = 0; int *p = &a; int *q = p + 1; }
+    void loop() {}
+  `, 100);
+  ok('pointer arithmetic gives a clear error', !!r2.error && /Pointer arithmetic/.test(r2.error.message), r2.error && r2.error.message);
+}
+
+section('14. Arduino Uno integer widths and wrapping');
+{
+  const r = run(`
+    void setup() {
+      Serial.begin(9600);
+      int x = 200 * 200;
+      unsigned int u = 65535;
+      u = u + 1;
+      long big = 200 * 200L;
+      Serial.println(x);
+      Serial.println(u);
+    }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('signed int wraps at 16 bits and unsigned int wraps at 65536', r.sim.serial.trim() === '-25536\n0', r.sim.serial);
+}
+
+section('15. silent mistakes become errors');
+{
+  const r1 = run(`void setup(){ const int x = 1; x = 2; } void loop(){}`, 100);
+  ok('assigning to const is an error', !!r1.error && /const/.test(r1.error.message), r1.error && r1.error.message);
+  const r2 = run(`void setup(){ int x = "hi"; } void loop(){}`, 100);
+  ok('string into int is an error', !!r2.error && /string/.test(r2.error.message), r2.error && r2.error.message);
+  const r3 = run(`void setup(){ int a[3]; a[3] = 1; } void loop(){}`, 100);
+  ok('array write out of bounds is an error', !!r3.error && /out of bounds/.test(r3.error.message), r3.error && r3.error.message);
+}
+
+section('16. C++ extras: enum, 2D arrays, range-for, macros, EEPROM/Wire');
+{
+  const r = run(`
+    enum Color { RED, GREEN = 5, BLUE };
+    #define SQ(x) ((x) * (x))
+    void setup() {
+      Serial.begin(9600);
+      int a[2][3] = {{1, 2, 3}, {4, 5, 6}};
+      Serial.println(a[1][2]);
+      Serial.println(BLUE);
+      int s = 0;
+      for (int x : a[0]) s += x;
+      Serial.println(s);
+      Serial.println(SQ(3 + 1));
+      EEPROM.write(1, 7);
+      Serial.println(EEPROM.read(1));
+      Wire.begin();
+      Wire.beginTransmission(0x20);
+      Wire.write(9);
+      Wire.endTransmission();
+    }
+    void loop() {}
+  `, 100);
+  ok('no error', !r.error, r.error && r.error.message);
+  ok('enum values, 2D index, range-for, macro, EEPROM', r.sim.serial.trim() === '6\n6\n6\n16\n7', r.sim.serial);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
