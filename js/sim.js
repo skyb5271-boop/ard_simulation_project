@@ -3348,8 +3348,18 @@
       if (mode === 'resistance') {
         /* Only a supply that is actually connected to this measurement can
            corrupt it; one sitting unconnected beside it cannot. */
-        if (supplies.length && this.sourceTouchesProbes(com, probe)) {
-          out.warning = 'The circuit is powered — switch it off for an accurate resistance reading.';
+        const powered = supplies.some((p) => {
+          const pins = p.type === 'battery-9v' ? ['+', '-'] : ['1', '2'];
+          const a = this.nets.netOf(p.id, pins[0]);
+          const b = this.nets.netOf(p.id, pins[1]);
+          return a && b && a.terminals.length > 1 && b.terminals.length > 1;
+        });
+        if (powered || (supplies.length && this.sourceTouchesProbes(com, probe))) {
+          out.warning = 'The circuit is powered — remove power before measuring resistance.';
+          out.overload = true;
+          out.display = '---';
+          out.unit = '';
+          return out;
         }
         if (com === probe) {
           out.value = 0;
