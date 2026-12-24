@@ -728,5 +728,29 @@ section('20. floats carry their type: printing, format digits and 32-bit precisi
 }
 
 console.log('\n────────────────────────────');
+section('21. mistakes are reported: arity, duplicate variables, missing setup/loop');
+{
+  const r1 = run('int f(int a, int b){return a+b;} void setup(){ f(1); } void loop(){}', 100);
+  ok(
+    'wrong user-function argument count errors',
+    !!r1.error && /Wrong number/.test(r1.error.message),
+    r1.error && r1.error.message
+  );
+  const r2 = run('void setup(){ pinMode(13); } void loop(){}', 100);
+  ok(
+    'wrong builtin argument count errors',
+    !!r2.error && /Wrong number/.test(r2.error.message),
+    r2.error && r2.error.message
+  );
+  const r3 = run('void setup(){ int a=1; int a=2; } void loop(){}', 100);
+  ok(
+    'duplicate local variable errors',
+    !!r3.error && /already declared/.test(r3.error.message),
+    r3.error && r3.error.message
+  );
+  const r4 = run('void setup(){}', 100);
+  ok('missing loop() errors', !!r4.error && /loop\(\)/.test(r4.error.message), r4.error && r4.error.message);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

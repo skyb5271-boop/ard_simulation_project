@@ -241,8 +241,11 @@
 
       const setup = this.functions['setup'];
       const loop = this.functions['loop'];
-      if (!setup && !loop) {
-        throw this.err('No setup() or loop() function found in the sketch', 1);
+      if (!setup) {
+        throw this.err('Sketch is missing setup()', 1);
+      }
+      if (!loop) {
+        throw this.err('Sketch is missing loop()', 1);
       }
       if (setup) yield* this.callUser(setup, []);
       if (!loop) return;
@@ -741,6 +744,9 @@
         } else {
           value = this.defaultValue(type);
         }
+        if (!node.static && env.vars.has(item.name)) {
+          throw this.err("'" + item.name + "' is already declared in this scope", item.line);
+        }
         if (node.static) {
           let entry = this.statics.get(item);
           if (!entry) {
@@ -1198,6 +1204,18 @@
         const name = callee.name;
         if (this.functions[name]) {
           const fn = this.functions[name];
+          if (node.args.length !== fn.params.length) {
+            throw this.err(
+              'Wrong number of arguments to ' +
+                name +
+                '() (expected ' +
+                fn.params.length +
+                ', got ' +
+                node.args.length +
+                ')',
+              node.line
+            );
+          }
           const args = [];
           for (let ai = 0; ai < node.args.length; ai++) {
             const a = node.args[ai];
@@ -1296,6 +1314,29 @@
 
     *invokeBuiltin(name, args, line) {
       this.currentLine = line || this.currentLine;
+      const ARITY = {
+        delay: 1,
+        delayMicroseconds: 1,
+        pinMode: 2,
+        digitalWrite: 2,
+        digitalRead: 1,
+        analogRead: 1,
+        analogWrite: 2,
+        millis: 0,
+        micros: 0,
+      };
+      if (Object.prototype.hasOwnProperty.call(ARITY, name) && args.length !== ARITY[name]) {
+        throw this.err(
+          'Wrong number of arguments to ' +
+            name +
+            '() (expected ' +
+            ARITY[name] +
+            ', got ' +
+            args.length +
+            ')',
+          line
+        );
+      }
       if (name === 'delay') {
         const ms = Math.max(0, num(args[0]));
         if (ms > 0) yield { type: 'delay', ms };
