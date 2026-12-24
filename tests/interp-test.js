@@ -853,14 +853,29 @@ section('25. overloaded functions and const char* strings (E7/F4)');
 
 section('26. default arguments (F5)');
 {
-  const r = run(`
+  const r = run(
+    `
     int add(int a, int b = 10) { return a + b; }
     void setup() { Serial.begin(9600); Serial.println(add(5)); Serial.println(add(5, 2)); }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
   ok('default arguments fill missing values', L[0] === '15' && L[1] === '7', r.sim.serial);
+}
+
+section('27. using the result of a void function is an error (G2)');
+{
+  const r = run('void f(){} void setup(){ int x = f(); } void loop(){}', 100);
+  ok(
+    'void result in declaration errors',
+    !!r.error && /void function/.test(r.error.message),
+    r.error && r.error.message
+  );
+  const r2 = run('void f(){} void g(int x){} void setup(){ f(); g(1); } void loop(){}', 100);
+  ok('calling void as a statement is fine', !r2.error, r2.error && r2.error.message);
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');

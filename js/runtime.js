@@ -515,9 +515,16 @@
           }
           return;
         }
-        case 'ExprStmt':
-          yield* this.evalExpr(node.expr, env);
+        case 'ExprStmt': {
+          const prevVoid = this._voidOk;
+          this._voidOk = true;
+          try {
+            yield* this.evalExpr(node.expr, env);
+          } finally {
+            this._voidOk = prevVoid;
+          }
           return;
+        }
         case 'If': {
           if (this.truthy(yield* this.evalExpr(node.test, env))) {
             yield* this.execStmt(node.consequent, env);
@@ -1242,6 +1249,11 @@
             });
             if (typed) fn = typed;
           }
+          if (/^\s*void\s*$/.test(fn.returnType || '') && !this._voidOk) {
+            throw this.err("Cannot use the result of void function '" + name + "()'", node.line);
+          }
+          const prevVoidArg = this._voidOk;
+          this._voidOk = false;
           const args = [];
           for (let ai = 0; ai < node.args.length; ai++) {
             const a = node.args[ai];
@@ -1262,6 +1274,7 @@
             const pdef = fn.params[ai];
             args.push(pdef.default ? yield* this.evalExpr(pdef.default, env) : 0);
           }
+          this._voidOk = prevVoidArg;
           return yield* this.callUser(fn, args);
         }
         if (
