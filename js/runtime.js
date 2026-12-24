@@ -1562,6 +1562,81 @@
           }
           return text.length;
         },
+        snprintf: (a) => {
+          const buf = a[0];
+          const size = Math.max(0, Math.trunc(num(a[1])));
+          const text = formatPrintf(this.toStr(a[2]), a.slice(3), (v, f) => this.toStr(v, f));
+          if (buf && buf.__array) {
+            const lim = Math.min(size > 0 ? size - 1 : 0, buf.elems.length - 1);
+            for (let i = 0; i < lim; i++)
+              buf.elems[i] = buf.charArray ? new Char(text.charCodeAt(i) || 0) : text.charCodeAt(i) || 0;
+            if (buf.elems.length) buf.elems[Math.max(0, lim)] = buf.charArray ? new Char(0) : 0;
+          }
+          return text.length;
+        },
+        radians: (a) => new FloatVal(Math.fround((num(a[0]) * Math.PI) / 180)),
+        degrees: (a) => new FloatVal(Math.fround((num(a[0]) * 180) / Math.PI)),
+        toupper: (a) => String.fromCharCode(num(a[0])).toUpperCase().charCodeAt(0),
+        tolower: (a) => String.fromCharCode(num(a[0])).toLowerCase().charCodeAt(0),
+        strlen: (a) => {
+          const v = a[0];
+          if (typeof v === 'string') return v.length;
+          if (v && v.__obj === 'String') return v.value.length;
+          if (v && v.__array) {
+            let n = 0;
+            while (n < v.elems.length && num(v.elems[n]) !== 0) n++;
+            return n;
+          }
+          return this.toStr(v).length;
+        },
+        itoa: (a) => {
+          const val = Math.trunc(num(a[0]));
+          const buf = a[1];
+          const base = Math.trunc(num(a[2])) || 10;
+          const text = val.toString(base);
+          if (buf && buf.__array) {
+            for (let i = 0; i < text.length && i < buf.elems.length; i++)
+              buf.elems[i] = buf.charArray ? new Char(text.charCodeAt(i)) : text.charCodeAt(i);
+            if (text.length < buf.elems.length) buf.elems[text.length] = buf.charArray ? new Char(0) : 0;
+          }
+          return 0;
+        },
+        strcpy: (a) => {
+          const dest = a[0];
+          const text = this.toStr(a[1]);
+          if (dest && dest.__array)
+            for (let i = 0; i <= text.length && i < dest.elems.length; i++)
+              dest.elems[i] = dest.charArray
+                ? new Char(i < text.length ? text.charCodeAt(i) : 0)
+                : i < text.length
+                  ? text.charCodeAt(i)
+                  : 0;
+          return dest;
+        },
+        strcat: (a) => {
+          const dest = a[0];
+          const text = this.toStr(a[1]);
+          if (dest && dest.__array) {
+            let len = 0;
+            while (len < dest.elems.length && num(dest.elems[len]) !== 0) len++;
+            for (let i = 0; i < text.length && len + i < dest.elems.length - 1; i++) {
+              dest.elems[len + i] = dest.charArray ? new Char(text.charCodeAt(i)) : text.charCodeAt(i);
+            }
+            const end = Math.min(dest.elems.length - 1, len + text.length);
+            dest.elems[end] = dest.charArray ? new Char(0) : 0;
+          }
+          return dest;
+        },
+        strcmp: (a) => {
+          const x = this.toStr(a[0]),
+            y = this.toStr(a[1]);
+          return x < y ? -1 : x > y ? 1 : 0;
+        },
+        strncmp: (a) => {
+          const x = this.toStr(a[0]).slice(0, num(a[2])),
+            y = this.toStr(a[1]).slice(0, num(a[2]));
+          return x < y ? -1 : x > y ? 1 : 0;
+        },
       };
     }
 

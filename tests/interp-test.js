@@ -753,7 +753,8 @@ section('21. mistakes are reported: arity, duplicate variables, missing setup/lo
 
 section('22. function-style casts int(x), float(x), byte(x)');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() {
       Serial.begin(9600);
       float x = 3.9;
@@ -762,10 +763,48 @@ section('22. function-style casts int(x), float(x), byte(x)');
       Serial.println(byte(300));
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
   ok('function-style casts work', L[0] === '3' && L[1] === '4.00' && L[2] === '44', r.sim.serial);
+}
+
+section('23. Arduino string and math helpers (F2)');
+{
+  const r = run(
+    `
+    void setup() {
+      Serial.begin(9600);
+      char buf[20] = "hi";
+      strcat(buf, " there");
+      Serial.println(strlen(buf));
+      Serial.println(strcmp("a", "b"));
+      itoa(255, buf, 16);
+      Serial.println(buf);
+      char out[16];
+      snprintf(out, sizeof(out), "%d!", 42);
+      Serial.println(out);
+      Serial.println(toupper('a'));
+      Serial.println(radians(180));
+    }
+    void loop() {}
+  `,
+    100
+  );
+  ok('no error', !r.error, r.error && r.error.message);
+  const out = r.sim.serial;
+  ok(
+    'strcat/strlen/strcmp/itoa/snprintf/toupper/radians',
+    out.includes('8') &&
+      out.includes('-1') &&
+      out.includes('ff') &&
+      out.includes('42!') &&
+      out.includes('65') &&
+      out.includes('3.14'),
+    out
+  );
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');
