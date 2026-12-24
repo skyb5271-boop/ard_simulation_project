@@ -2087,9 +2087,15 @@
             }
           });
           Object.keys(this.modes).forEach((pinId) => {
-            if (this.modes[pinId] !== MODE_OUTPUT) return;
             const net = this.nets.netOf(board.id, pinId);
-            if (!net || net === gnd || driven.has(net.id)) return;
+            if (!net || net === gnd) return;
+            if (this.modes[pinId] === MODE_PULLUP) {
+              const rail = this.nets.netOf(board.id, '5V');
+              if (rail) addResistor(net, rail, 30000);
+              return;
+            }
+            if (this.modes[pinId] !== MODE_OUTPUT) return;
+            if (driven.has(net.id)) return;
             const level = this.outputs[pinId] || 0;
             if (addSource(net, gnd, shortSources ? 0 : (5 * level) / 255, 'pin')) driven.add(net.id);
           });
