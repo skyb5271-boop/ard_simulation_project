@@ -350,6 +350,8 @@
           return isUnsigned(type) ? Math.trunc(n) >>> 0 : Math.trunc(n) | 0;
         case 'short':
           return isUnsigned(type) ? Math.trunc(n) & 0xffff : (Math.trunc(n) << 16) >> 16;
+        case 'word':
+          return Math.trunc(n) & 0xffff;
         case 'byte':
         case 'uint8_t':
           return Math.trunc(n) & 0xff;
@@ -926,6 +928,7 @@
 
     exprIsLong(node, env) {
       if (!node) return false;
+      if (node.type === 'Number') return !!node.long;
       if (node.type === 'Ident') {
         const e = env.find(node.name);
         return !!(e && /(^|[ *])(long|uint32_t|int32_t)($|[ *])/.test(e.type || ''));
@@ -942,6 +945,7 @@
 
     exprIsUnsigned(node, env) {
       if (!node) return false;
+      if (node.type === 'Number') return !!node.unsigned;
       if (node.type === 'Ident') {
         const e = env.find(node.name);
         return !!(e && /\bunsigned\b|\buint/.test(e.type || ''));
@@ -1016,7 +1020,8 @@
       const wrap16 = (v) => {
         if (op === '==' || op === '!=' || op === '<' || op === '>' || op === '<=' || op === '>=') return v;
         if (floatOp) return new FloatVal(Math.fround(v));
-        if (longOp || !Number.isInteger(v)) return v;
+        if (longOp) return unsignedOp ? v >>> 0 : v | 0;
+        if (!Number.isInteger(v)) return v;
         return unsignedOp ? v & 0xffff : (v << 16) >> 16;
       };
       switch (op) {

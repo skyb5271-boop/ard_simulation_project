@@ -462,9 +462,13 @@
         /* Octal literals: 010 is 8, like the C++ compiler on the Uno. */
         let intVal = parseInt(text, 10);
         if (!isFloat && /^0[0-7]+$/.test(text)) intVal = parseInt(text, 8);
+        let suffix = '';
+        while (i < n && /[uUlLfF]/.test(code[i])) suffix += code[i++];
         push('num', isFloat ? parseFloat(text) : intVal, line);
-        if (isFloat) tokens[tokens.length - 1].isFloat = true;
-        while (i < n && /[uUlLfF]/.test(code[i])) i++;
+        const nt = tokens[tokens.length - 1];
+        nt.isFloat = isFloat || /[fF]/.test(suffix);
+        nt.isUnsigned = /[uU]/.test(suffix);
+        nt.isLong = /[lL]/.test(suffix);
         continue;
       }
 

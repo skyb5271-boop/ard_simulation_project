@@ -678,7 +678,14 @@
       const t = this.peek();
       if (t.type === 'num') {
         this.next();
-        return { type: 'Number', value: t.value, isFloat: !!t.isFloat, line: t.line };
+        return {
+          type: 'Number',
+          value: t.value,
+          isFloat: !!t.isFloat,
+          unsigned: !!t.isUnsigned,
+          long: !!t.isLong,
+          line: t.line,
+        };
       }
       if (t.type === 'str') {
         this.next();
