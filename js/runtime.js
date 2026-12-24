@@ -1443,7 +1443,18 @@
         },
         digitalWrite: (a) => {
           self.checkPin(a[0]);
-          S().writeDigital(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0);
+          const pin = self.pinId(a[0]);
+          const sim = S();
+          /* Without pinMode(pin, OUTPUT), digitalWrite only enables/disables
+             the weak internal pull-up, like a real Uno. */
+          if (sim.modes && sim.modes[pin] !== 1) {
+            sim.modes[pin] = self.truthy(a[1]) ? 2 : 0;
+            sim.outputs[pin] = 0;
+            sim._levels = null;
+            sim._states = null;
+            return 0;
+          }
+          sim.writeDigital(pin, self.truthy(a[1]) ? 1 : 0);
           return 0;
         },
         digitalRead: (a) => {
