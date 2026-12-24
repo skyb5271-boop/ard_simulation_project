@@ -339,8 +339,7 @@
     'iterations, not preemptively': 'itérations, pas de façon préemptive',
     'Timing is cooperative: no real-time deadlines, no clock-speed accuracy':
       'Le temps est coopératif : pas d’échéance temps réel, pas de précision de fréquence',
-    'References, classes, typedefs, templates, multi-dimensional arrays':
-      'Références, classes, typedefs, templates, tableaux multidimensionnels',
+    'typedefs, templates, function pointers': 'typedefs, templates, pointeurs de fonction',
     'Pointers to variables and array elements: <code>int *p = &amp;a;</code>, <code>*p = 5;</code>':
       'Pointeurs vers des variables et des éléments de tableau : <code>int *p = &amp;a;</code>, <code>*p = 5;</code>',
     'Non-blocking/advanced libraries (Wire/I²C, SPI, EEPROM, SD, WiFi)':

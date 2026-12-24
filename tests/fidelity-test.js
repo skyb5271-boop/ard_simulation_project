@@ -252,7 +252,7 @@ compiles(
 compiles('bit ops + shifts', `void setup(){ int x = (1<<3) | 0x0F & ~0x01; } void loop(){}`, true);
 compiles('float math', `void setup(){ float a = 1.5 * 2.0 / 3.0; } void loop(){}`, true);
 compiles('char literals and escapes', `void setup(){ char c = '\\n'; char d = 'A'; } void loop(){}`, true);
-compiles('struct definitions', `struct P { int x; }; void setup(){} void loop(){}`, false);
+compiles('struct definitions and fields', `struct P { int x; }; void setup(){ P p = {1}; p.x = 2; } void loop(){}`, true);
 compiles('pointers to variables work', `void setup(){ int v = 1; int *p = &v; *p = 5; } void loop(){}`, true);
 
 /* --- library objects --------------------------------------------------- */

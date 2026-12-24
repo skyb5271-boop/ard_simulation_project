@@ -195,7 +195,7 @@ void loop() {
           <ul>
             <li>Interrupts fire <em>between</em> <code>loop()</code> iterations, not preemptively</li>
             <li>Timing is cooperative: no real-time deadlines, no clock-speed accuracy</li>
-            <li>References, classes, typedefs, templates, multi-dimensional arrays</li>
+            <li>typedefs, templates, function pointers</li>
             <li>Non-blocking/advanced libraries (Wire/I²C, SPI, EEPROM, SD, WiFi)</li>
             <li>Analog input noise, ADC settling and input impedance</li>
             <li>Timer hardware, <code>analogReference()</code> values other than 5 V</li>

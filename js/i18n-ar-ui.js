@@ -328,8 +328,7 @@
     'iterations, not preemptively': 'تكرارات الحلقة، وليس استباقيًا',
     'Timing is cooperative: no real-time deadlines, no clock-speed accuracy':
       'التوقيت تعاوني: لا مواعيد نهائية فورية ولا دقة في سرعة الساعة',
-    'References, classes, typedefs, templates, multi-dimensional arrays':
-      'المراجع والأصناف وtypedefs والقوالب والمصفوفات متعددة الأبعاد',
+    'typedefs, templates, function pointers': 'typedefs والقوالب ومؤشرات الدوال',
     'Pointers to variables and array elements: <code>int *p = &amp;a;</code>, <code>*p = 5;</code>':
       'مؤشرات إلى المتغيرات وعناصر المصفوفات: <code>int *p = &amp;a;</code> و<code>*p = 5;</code>',
     'Non-blocking/advanced libraries (Wire/I²C, SPI, EEPROM, SD, WiFi)':
