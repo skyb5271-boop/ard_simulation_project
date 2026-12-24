@@ -306,8 +306,8 @@ console.log('\n#5. An ohmmeter deactivates a supply, it does not delete it');
   const powered = mkLoop(true),
     bare = mkLoop(false);
   ok(
-    'powered and unpowered loops read the same (500 ohm)',
-    near(powered.value, bare.value, 2) && near(bare.value, 500, 2),
+    'powered loop refuses resistance reading; unpowered reads 500 ohm (C10)',
+    powered.value === null && powered.overload && near(bare.value, 500, 2),
     { powered, bare }
   );
   ok('...and the powered one still warns', /powered/i.test(powered.warning || ''), powered);
