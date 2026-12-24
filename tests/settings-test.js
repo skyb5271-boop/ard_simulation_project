@@ -25,7 +25,12 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'i18n.js'), 'ut
 ['i18n-fr.js', 'i18n-fr-ui.js', 'i18n-ar.js', 'i18n-ar-ui.js'].forEach((name) => {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', name), 'utf8'), ctx, { filename: name });
 });
-vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-core.js'), 'utf8'), ctx, { filename: 'app-core.js' });
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-core.js'), 'utf8'), ctx, {
+  filename: 'app-core.js',
+});
+vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app-projects.js'), 'utf8'), ctx, {
+  filename: 'app-projects.js',
+});
 vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8'), ctx, {
   filename: 'app.js',
 });
