@@ -1281,6 +1281,19 @@
       }
     }
 
+    checkPin(p) {
+      if (p == null) return;
+      if (typeof p === 'string') {
+        if (/^(D|A)\d+$/.test(p)) return;
+        if (this.sim && this.sim.warn) this.sim.warn('Invalid pin: ' + p);
+        return;
+      }
+      const n = Math.trunc(num(p));
+      if (!(n >= 0 && n <= 19)) {
+        if (this.sim && this.sim.warn) this.sim.warn('Invalid pin ' + n + ' — the Uno has pins 0-19.');
+      }
+    }
+
     *invokeBuiltin(name, args, line) {
       this.currentLine = line || this.currentLine;
       if (name === 'delay') {
@@ -1318,14 +1331,19 @@
           return num(v) >>> 0;
         },
         pinMode: (a) => {
+          self.checkPin(a[0]);
           S().setPinMode(self.pinId(a[0]), Math.trunc(num(a[1])));
           return 0;
         },
         digitalWrite: (a) => {
+          self.checkPin(a[0]);
           S().writeDigital(self.pinId(a[0]), self.truthy(a[1]) ? 1 : 0);
           return 0;
         },
-        digitalRead: (a) => S().readDigital(self.pinId(a[0])),
+        digitalRead: (a) => {
+          self.checkPin(a[0]);
+          return S().readDigital(self.pinId(a[0]));
+        },
         analogWrite: (a) => {
           S().writeAnalog(self.pinId(a[0]), AC.clamp(Math.round(num(a[1])), 0, 255));
           return 0;
@@ -1461,7 +1479,11 @@
         lowByte: (a) => Math.trunc(num(a[0])) & 0xff,
         highByte: (a) => (Math.trunc(num(a[0])) >> 8) & 0xff,
         F: (a) => self.toStr(a[0]),
-        String: (a) => new StringObj(self.toStr(a[0], a.length > 1 ? num(a[1]) : undefined)),
+        String: (a) => {
+          if (a.length > 1 && num(a[1]) === 16)
+            return new StringObj((Math.trunc(num(a[0])) >>> 0).toString(16));
+          return new StringObj(self.toStr(a[0], a.length > 1 ? num(a[1]) : undefined));
+        },
         isDigit: (a) => (/[0-9]/.test(String.fromCharCode(num(a[0]))) ? 1 : 0),
         isAlpha: (a) => (/[a-zA-Z]/.test(String.fromCharCode(num(a[0]))) ? 1 : 0),
         isAlphaNumeric: (a) => (/[a-zA-Z0-9]/.test(String.fromCharCode(num(a[0]))) ? 1 : 0),
@@ -1737,9 +1759,9 @@
                 obj.buffer[obj.row] = (line.slice(1) + ' ').slice(0, obj.cols);
                 obj.col = obj.cols - 1;
               } else {
-                obj.col = 0;
-                obj.row++;
-                if (obj.row >= obj.rows) obj.row = 0;
+                /* HD44780 does 40 columns per DDRAM row: characters beyond
+                   the visible width stay off-screen instead of wrapping to row 2. */
+                obj.col = obj.cols - 1;
               }
             }
           }
