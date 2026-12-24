@@ -990,6 +990,7 @@
       this.time += dt;
       this.integrateCapacitors(dt);
       this.pollInterrupts();
+      this.trackPinPulses();
       if (this.project && this.project.parts.some((p) => p.type === 'ac-source')) {
         this._levels = null;
         this._states = null;
@@ -1025,6 +1026,38 @@
 
     detachInterrupt(pinId) {
       delete this.interrupts[pinId];
+    }
+
+    /* Track recent pulse widths on externally driven pins so pulseIn() can
+       report a button or other edge-driven pulse, not only sensor echoes. */
+    trackPinPulses() {
+      if (!this._pulseTrack) {
+        this._pulseTrack = {};
+        this._lastPulse = {};
+      }
+      if (!this.boards || !this.boards.length) return;
+      const board = this.boards[0];
+      const pins = [];
+      for (let i = 0; i <= 13; i++) pins.push('D' + i);
+      for (let i = 0; i <= 5; i++) pins.push('A' + i);
+      for (const pinId of pins) {
+        if (this.modes[pinId] === MODE_OUTPUT) continue;
+        const net = this.nets.netOf(board.id, pinId);
+        if (!net || net.terminals.length < 2) continue;
+        const lvl = this.readDigital(pinId) ? 1 : 0;
+        const tr = this._pulseTrack[pinId];
+        if (!tr) {
+          this._pulseTrack[pinId] = { lvl, since: this.time };
+        } else if (tr.lvl !== lvl) {
+          const width = this.time - tr.since;
+          if (width > 0) {
+            this._lastPulse[pinId] = this._lastPulse[pinId] || {};
+            this._lastPulse[pinId][tr.lvl] = width;
+          }
+          tr.lvl = lvl;
+          tr.since = this.time;
+        }
+      }
     }
 
     /* Sample every interrupt pin and record edges. `takeInterrupts` is
@@ -1777,6 +1810,10 @@
           const highUs = Math.round((periodUs * lvlOut) / 255);
           return state ? highUs : Math.round(periodUs - highUs);
         }
+      }
+      if (state === 0 || state === 1) {
+        const rec = this._lastPulse && this._lastPulse[pinId];
+        if (rec && rec[state] > 0) return Math.round(rec[state] * 1e6);
       }
       const net = this.pinNet(pinId);
       if (!net) return 0;
