@@ -1395,6 +1395,18 @@
         yield* this.runInterrupts();
         return 0;
       }
+      if (name === 'pulseIn' || name === 'pulseInLong') {
+        const pinId = this.pinId(args[0]);
+        const state = this.truthy(args[1]) ? 1 : 0;
+        const timeoutUs = args.length > 2 ? num(args[2]) : 1000000;
+        const got = this.sim.pulseIn(pinId, state, timeoutUs);
+        if (got > 0) return got;
+        /* No pulse: a real pulseIn waits for the whole timeout. */
+        const ms = Math.max(0, timeoutUs / 1000);
+        if (ms > 0) yield { type: 'delay', ms };
+        yield* this.runInterrupts();
+        return 0;
+      }
       const b = this.builtins && this.builtins[name];
       if (b) return b.call(this, args);
       throw this.err("'" + name + "' was not declared in this scope", line);
