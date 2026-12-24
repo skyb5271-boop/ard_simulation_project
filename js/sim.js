@@ -1101,6 +1101,9 @@
 
     readDigital(pinId) {
       if (this.modes[pinId] === MODE_OUTPUT) return (this.outputs[pinId] || 0) > 127 ? 1 : 0;
+      /* AC sources are time-varying and the DC solve only sees their average;
+         use the AC-aware logic levels for them. */
+      if (this.project.parts.some((p) => p.type === 'ac-source')) return this.levelOfPin(pinId) > 127 ? 1 : 0;
       const net = this.pinNet(pinId);
       if (!net) return 0;
       let v = null;
