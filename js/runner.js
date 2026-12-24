@@ -88,8 +88,26 @@
 
     /* Advance the clock and let the sketch make progress. */
     tick(dt, intensity) {
-      this.sim.update(dt);
-      this.pump(intensity == null ? 5 : intensity);
+      let remaining = dt;
+      let guard = 0;
+      while (remaining > 1e-9 && guard++ < 100000) {
+        const now = this.sim.now();
+        if (this.wakeAt > now) {
+          const adv = Math.min(remaining, this.wakeAt - now);
+          this.sim.update(adv);
+          remaining -= adv;
+          if (remaining <= 1e-9) break;
+        } else {
+          const before = this.sim.now();
+          this.pump(intensity == null ? 5 : intensity);
+          if (!this.running) break;
+          if (this.wakeAt > before) continue;
+          if (remaining > 0) {
+            this.sim.update(remaining);
+            remaining = 0;
+          }
+        }
+      }
       if (this.done && this.onDone) {
         const cb = this.onDone;
         this.onDone = null;

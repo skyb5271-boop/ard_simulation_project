@@ -422,6 +422,7 @@
 
     truthy(v) {
       if (typeof v === 'string') return v.length > 0;
+      if (v && (v.__obj || v.__struct || v.__ptr || v.__array)) return v.__array ? v.elems.length > 0 : true;
       if (v && v.__array) return v.elems.length > 0;
       if (v && v.__obj === 'String') return v.value.length > 0;
       return num(v) !== 0;
@@ -1080,7 +1081,15 @@
         else if (op === '+') result = num(old) + num(value);
         else if (op === '-') result = num(old) - num(value);
         else if (op === '*') result = num(old) * num(value);
-        else if (op === '/') result = num(value) === 0 ? 0 : Math.trunc(num(old) / num(value));
+        else if (op === '/')
+          result =
+            num(value) === 0
+              ? this.exprIsFloat(node.value, env)
+                ? Infinity
+                : 0
+              : this.exprIsFloat(node.value, env) || this.exprIsFloat(target, env)
+                ? num(old) / num(value)
+                : Math.trunc(num(old) / num(value));
         else if (op === '%') result = num(value) === 0 ? 0 : Math.trunc(num(old)) % Math.trunc(num(value));
         else if (op === '&') result = (num(old) & num(value)) | 0;
         else if (op === '|') result = num(old) | num(value) | 0;
@@ -1162,6 +1171,21 @@
             } else args.push(yield* this.evalExpr(a, env));
           }
           return yield* this.callUser(fn, args);
+        }
+        if (
+          (name === 'bitSet' || name === 'bitClear' || name === 'bitWrite') &&
+          node.args.length >= 2 &&
+          node.args[0].type === 'Ident'
+        ) {
+          const ent = env.find(node.args[0].name);
+          if (!ent) throw this.err("'" + node.args[0].name + "' was not declared in this scope", node.line);
+          const bit = Math.trunc(num(yield* this.evalExpr(node.args[1], env)));
+          let cur = num(ent.value);
+          if (name === 'bitSet') cur = cur | (1 << bit);
+          else if (name === 'bitClear') cur = cur & ~(1 << bit);
+          else cur = num(yield* this.evalExpr(node.args[2], env)) ? cur | (1 << bit) : cur & ~(1 << bit);
+          ent.value = this.coerce(ent.type, cur);
+          return ent.value;
         }
         const args = [];
         for (const a of node.args) args.push(yield* this.evalExpr(a, env));
@@ -1748,13 +1772,25 @@
         case 'toFloat':
           return parseFloat(value) || 0;
         case 'toUpperCase':
+          if (obj.__obj === 'String') {
+            obj.value = value.toUpperCase();
+            return obj;
+          }
           return new StringObj(value.toUpperCase());
         case 'toLowerCase':
+          if (obj.__obj === 'String') {
+            obj.value = value.toLowerCase();
+            return obj;
+          }
           return new StringObj(value.toLowerCase());
         case 'trim':
+          if (obj.__obj === 'String') {
+            obj.value = value.trim();
+            return obj;
+          }
           return new StringObj(value.trim());
         case 'indexOf':
-          return value.indexOf(this.toStr(args[0]));
+          return value.indexOf(this.toStr(args[0]), args.length > 1 ? Math.trunc(num(args[1])) : 0);
         case 'startsWith':
           return value.startsWith(this.toStr(args[0])) ? 1 : 0;
         case 'endsWith':
@@ -1771,18 +1807,38 @@
           }
           return next;
         }
-        case 'replace':
-          return new StringObj(value.split(this.toStr(args[0])).join(this.toStr(args[1])));
-        case 'remove':
-          return new StringObj(
-            value.substring(0, Math.trunc(num(args[0]))) +
-              value.substring(Math.trunc(num(args[0])) + Math.trunc(num(args[1])))
-          );
+        case 'replace': {
+          const repl = value.split(this.toStr(args[0])).join(this.toStr(args[1]));
+          if (obj.__obj === 'String') {
+            obj.value = repl;
+            return obj;
+          }
+          return new StringObj(repl);
+        }
+        case 'remove': {
+          const at = Math.trunc(num(args[0]));
+          const cut = Math.trunc(num(args[1]));
+          const rem = value.substring(0, at) + value.substring(at + cut);
+          if (obj.__obj === 'String') {
+            obj.value = rem;
+            return obj;
+          }
+          return new StringObj(rem);
+        }
         case 'c_str':
           return new StringObj(value);
         case 'reserve':
-        case 'toCharArray':
           return 0;
+        case 'toCharArray': {
+          const dest = args[0];
+          const maxLen = args.length > 1 ? Math.trunc(num(args[1])) : value.length + 1;
+          if (dest && dest.__array) {
+            for (let i = 0; i < dest.elems.length && i < maxLen; i++) {
+              dest.elems[i] = new Char(i < value.length ? value.charCodeAt(i) : 0);
+            }
+          }
+          return 0;
+        }
         default:
           throw this.err('String has no method ' + method + '()', line);
       }

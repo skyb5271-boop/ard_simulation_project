@@ -7,7 +7,7 @@ const ctx = { console };
 ctx.window = ctx;
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-['core', 'lexer', 'parser', 'runtime'].forEach((f) => {
+['core', 'lexer', 'parser', 'runtime', 'runner'].forEach((f) => {
   const code = fs.readFileSync(path.join(__dirname, '..', 'js', f + '.js'), 'utf8');
   vm.runInContext(code, ctx, { filename: f + '.js' });
 });
@@ -204,7 +204,7 @@ section('3. switch / strings / String class');
   ok('String length', lines[1] === '5', lines[1]);
   ok('toUpperCase', lines[2] === 'HELLO', lines[2]);
   ok('char array print', lines[3] === 'abc', lines[3]);
-  ok('concat + number', lines[4] === 'hello 7', lines[4]);
+  ok('concat + number (toUpperCase mutates in place like Arduino)', lines[4] === 'HELLO 7', lines[4]);
 }
 
 section('4. arithmetic / map / constrain / millis (delay advances time)');
@@ -606,6 +606,61 @@ section('17. struct, class and references');
     'struct field, class field, reference parameter/local',
     r.sim.serial.trim() === '7\n30\n15',
     r.sim.serial
+  );
+}
+
+section('18. simulation bug fixes: float division, String mutators, bit ops, Serial truthy, timing');
+{
+  const r = run(
+    `
+    void setup() {
+      Serial.begin(9600);
+      float total = 10;
+      total /= 4;
+      Serial.println(total);
+      String s = "  Hi there ";
+      s.trim();
+      s.toUpperCase();
+      Serial.println(s);
+      int x = 0;
+      bitSet(x, 3);
+      Serial.println(x);
+      bitClear(x, 3);
+      Serial.println(x);
+    }
+    void loop() {}
+  `,
+    100
+  );
+  ok('no error', !r.error, r.error && r.error.message);
+  ok(
+    'compound float division and String/bit mutators work',
+    r.sim.serial.includes('2.5') &&
+      r.sim.serial.includes('HI THERE') &&
+      r.sim.serial.includes('8') &&
+      r.sim.serial.includes('0'),
+    r.sim.serial
+  );
+  const r2 = run(
+    `
+    void setup() { Serial.begin(9600); while (!Serial) {} Serial.println("ready"); }
+    void loop() {}
+  `,
+    100
+  );
+  ok('while (!Serial) ends', !r2.error && /ready/.test(r2.sim.serial), r2.error && r2.error.message);
+  const ms = new MockSim();
+  ms.update = (dt) => ms.advance(dt);
+  ms.reset = () => {};
+  const runner = new AC.Runner(ms);
+  runner.start(
+    `void setup(){ Serial.begin(9600);} void loop(){ for(int i=0;i<50;i++) delay(1); Serial.print("done"); while(true) delay(1000); }`
+  );
+  for (let f = 0; f < 4; f++) runner.tick(16, 5);
+  ok(
+    '50 x delay(1) fits in about 50 ms, not one frame per delay',
+    ms.serial.includes('done') && ms.t <= 80,
+    ms.t
   );
 }
 
