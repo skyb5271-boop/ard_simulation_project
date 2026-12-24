@@ -223,8 +223,12 @@
       this.globals = new Env(null);
       this.installConstants(this.globals);
 
+      this.functionList = {};
       for (const item of program.items) {
-        if (item.type === 'Func') this.functions[item.name] = item;
+        if (item.type === 'Func') {
+          if (!this.functions[item.name]) this.functions[item.name] = item;
+          (this.functionList[item.name] = this.functionList[item.name] || []).push(item);
+        }
       }
 
       /* global variable initialisation, in source order */
@@ -324,6 +328,7 @@
     /* ---------------- types ---------------- */
     coerce(type, value) {
       const base = BASE(type);
+      if (typeof type === 'string' && type.indexOf('*') >= 0) return value;
       if (value && value.__float && base !== 'float' && base !== 'double') value = value.value;
       if (value && value.__char) {
         if (base === 'char') return value;
@@ -675,7 +680,7 @@
           for (const a of item.ctorArgs) args.push(yield* this.evalExpr(a, env));
           value = this.makeDevice(base, args);
         } else if (item.dims && item.dims.length) {
-          let charArray = base === 'char';
+          let charArray = base === 'char' && !node.pointer;
           const sizes = [];
           for (const d of item.dims) {
             sizes.push(d ? Math.max(0, Math.trunc(num(yield* this.evalExpr(d, env)))) : null);
@@ -1212,18 +1217,27 @@
           return this.coerce(name, cv);
         }
         if (this.functions[name]) {
-          const fn = this.functions[name];
-          if (node.args.length !== fn.params.length) {
+          const list = (this.functionList && this.functionList[name]) || [this.functions[name]];
+          let fn = list.find((f) => f.params.length === node.args.length);
+          if (!fn) {
             throw this.err(
               'Wrong number of arguments to ' +
                 name +
                 '() (expected ' +
-                fn.params.length +
+                list[0].params.length +
                 ', got ' +
                 node.args.length +
                 ')',
               node.line
             );
+          }
+          if (list.length > 1 && node.args.length >= 1) {
+            const floatCall = node.args.some((a) => this.exprIsFloat(a, env));
+            const typed = list.find((f) => {
+              if (f.params.length !== node.args.length) return false;
+              return f.params.some((p) => /^(float|double)$/.test(BASE(p.type))) === floatCall;
+            });
+            if (typed) fn = typed;
           }
           const args = [];
           for (let ai = 0; ai < node.args.length; ai++) {

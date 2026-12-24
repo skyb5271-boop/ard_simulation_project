@@ -809,7 +809,8 @@ section('23. Arduino string and math helpers (F2)');
 
 section('24. unsigned long wrap and word width (E4/E5)');
 {
-  const r = run(`
+  const r = run(
+    `
     void setup() {
       Serial.begin(9600);
       unsigned long x = 5UL - 10UL;
@@ -818,10 +819,37 @@ section('24. unsigned long wrap and word width (E4/E5)');
       Serial.println(w);
     }
     void loop() {}
-  `, 100);
+  `,
+    100
+  );
   ok('no error', !r.error, r.error && r.error.message);
   const L = r.sim.serial.trim().split('\n');
   ok('5UL-10UL wraps and word is 16-bit', L[0] === '4294967291' && L[1] === '4464', r.sim.serial);
+}
+
+section('25. overloaded functions and const char* strings (E7/F4)');
+{
+  const r = run(
+    `
+    void print(int x) { Serial.print("i"); Serial.println(x); }
+    void print(float x) { Serial.print("f"); Serial.println(x); }
+    void setup() {
+      Serial.begin(9600);
+      print(3);
+      print(2.5);
+      const char* msg = "hello";
+      Serial.println(msg);
+    }
+    void loop() {}
+  `,
+    100
+  );
+  ok('no error', !r.error, r.error && r.error.message);
+  ok(
+    'overloads pick int vs float and const char* works',
+    /i3/.test(r.sim.serial) && /f2\.50/.test(r.sim.serial) && /hello/.test(r.sim.serial),
+    r.sim.serial
+  );
 }
 
 console.log(pass + ' passed, ' + fail + ' failed');
