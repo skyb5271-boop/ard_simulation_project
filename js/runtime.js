@@ -243,6 +243,7 @@
         }
       }
 
+      this.staticCheck(program);
       const setup = this.functions['setup'];
       const loop = this.functions['loop'];
       if (!setup) {
@@ -262,6 +263,172 @@
         this.loopCount++;
         yield { type: 'tick' };
       }
+    }
+
+    staticCheck(program) {
+      const globalNames = new Set(Array.from((this.globals.vars && this.globals.vars.keys()) || []));
+      Object.keys(this.functions || {}).forEach((n) => globalNames.add(n));
+      Object.keys(this.builtins || {}).forEach((n) => globalNames.add(n));
+      [
+        'delay',
+        'delayMicroseconds',
+        'pinMode',
+        'digitalWrite',
+        'digitalRead',
+        'analogRead',
+        'analogWrite',
+        'tone',
+        'noTone',
+      ].forEach((n) => globalNames.add(n));
+      (program.items || []).forEach((it) => {
+        if (it.type === 'Enum') (it.items || []).forEach((e) => globalNames.add(e.name));
+        if (it.type === 'StructDef') globalNames.add(it.name);
+        if (it.type === 'Decl') (it.items || []).forEach((i) => globalNames.add(i.name));
+      });
+      const self = this;
+      function checkExpr(n, scopes) {
+        if (!n || typeof n !== 'object') return;
+        switch (n.type) {
+          case 'Ident':
+            if (!scopes.some((sc) => sc.has(n.name)) && !globalNames.has(n.name)) {
+              throw self.err("'" + n.name + "' was not declared in this scope", n.line);
+            }
+            return;
+          case 'Member':
+            checkExpr(n.object, scopes);
+            return;
+          case 'Call':
+            if (n.callee && n.callee.type === 'Member') checkExpr(n.callee.object, scopes);
+            else if (n.callee && n.callee.type === 'Ident') {
+              const nm = n.callee.name;
+              if (!globalNames.has(nm) && !TYPES_BASE.has(nm)) checkExpr(n.callee, scopes);
+            } else checkExpr(n.callee, scopes);
+            (n.args || []).forEach((a) => checkExpr(a, scopes));
+            return;
+          case 'Assign':
+            checkExpr(n.target, scopes);
+            checkExpr(n.value, scopes);
+            return;
+          case 'Unary':
+            checkExpr(n.argument, scopes);
+            return;
+          case 'Binary':
+          case 'Seq':
+            checkExpr(n.left, scopes);
+            checkExpr(n.right, scopes);
+            return;
+          case 'Conditional':
+            checkExpr(n.test, scopes);
+            checkExpr(n.consequent, scopes);
+            checkExpr(n.alternate, scopes);
+            return;
+          case 'Index':
+            checkExpr(n.object, scopes);
+            checkExpr(n.index, scopes);
+            return;
+          case 'InitList':
+            (n.elements || []).forEach((e) => checkExpr(e, scopes));
+            return;
+          case 'Cast':
+            checkExpr(n.argument, scopes);
+            return;
+          case 'Sizeof':
+            if (n.argument) checkExpr(n.argument, scopes);
+            return;
+          case 'Update':
+            checkExpr(n.argument, scopes);
+            return;
+          default:
+            return;
+        }
+      }
+      function checkStmt(n, scopes) {
+        if (!n || typeof n !== 'object') return;
+        switch (n.type) {
+          case 'Block': {
+            const sc = new Set();
+            scopes.push(sc);
+            (n.body || []).forEach((st) => checkStmt(st, scopes));
+            scopes.pop();
+            return;
+          }
+          case 'Decl': {
+            const sc = scopes[scopes.length - 1];
+            (n.items || []).forEach((it) => {
+              if (it.dims) (it.dims || []).forEach((d) => d && checkExpr(d, scopes));
+              if (it.init) checkExpr(it.init, scopes);
+              if (it.ctorArgs) it.ctorArgs.forEach((a) => checkExpr(a, scopes));
+              sc.add(it.name);
+            });
+            return;
+          }
+          case 'ExprStmt':
+            checkExpr(n.expr, scopes);
+            return;
+          case 'If':
+            checkExpr(n.test, scopes);
+            checkStmt(n.consequent, scopes);
+            checkStmt(n.alternate, scopes);
+            return;
+          case 'While':
+          case 'DoWhile':
+            checkExpr(n.test, scopes);
+            checkStmt(n.body, scopes);
+            return;
+          case 'For': {
+            const sc = new Set();
+            scopes.push(sc);
+            checkStmt(n.init, scopes);
+            checkExpr(n.test, scopes);
+            checkExpr(n.update, scopes);
+            checkStmt(n.body, scopes);
+            scopes.pop();
+            return;
+          }
+          case 'ForRange': {
+            checkExpr(n.iterable, scopes);
+            const sc = new Set([n.name]);
+            scopes.push(sc);
+            checkStmt(n.body, scopes);
+            scopes.pop();
+            return;
+          }
+          case 'Switch':
+            checkExpr(n.disc, scopes);
+            (n.cases || []).forEach((c) => {
+              checkExpr(c.test, scopes);
+              (c.body || []).forEach((st) => checkStmt(st, scopes));
+            });
+            return;
+          case 'Return':
+            checkExpr(n.argument, scopes);
+            return;
+          default:
+            return;
+        }
+      }
+      const TYPES_BASE = new Set([
+        'int',
+        'float',
+        'char',
+        'long',
+        'byte',
+        'word',
+        'String',
+        'bool',
+        'unsigned',
+        'double',
+        'short',
+      ]);
+      (program.items || []).forEach((it) => {
+        if (it.type !== 'Func') return;
+        const sc = new Set();
+        scopesPush.call(null);
+        const scopes = [sc];
+        (it.params || []).forEach((pp) => sc.add(pp.name));
+        checkStmt(it.body, scopes);
+      });
+      function scopesPush() {}
     }
 
     *runInterrupts() {

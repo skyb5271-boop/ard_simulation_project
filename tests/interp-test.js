@@ -878,5 +878,17 @@ section('27. using the result of a void function is an error (G2)');
   ok('calling void as a statement is fine', !r2.error, r2.error && r2.error.message);
 }
 
+section('28. undeclared variable in an unexecuted branch is reported (G4)');
+{
+  const r = run('void setup(){ if (false) { missingVar = 1; } } void loop(){}', 100);
+  ok(
+    'undeclared in dead branch errors',
+    !!r.error && /not declared/.test(r.error.message),
+    r.error && r.error.message
+  );
+  const r2 = run('void setup(){ int ok = 1; if (false) { ok = 2; } } void loop(){}', 100);
+  ok('declared variable in dead branch is fine', !r2.error, r2.error && r2.error.message);
+}
+
 console.log(pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
