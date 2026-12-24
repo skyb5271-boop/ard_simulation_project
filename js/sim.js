@@ -580,17 +580,33 @@
             if (!isFinite(vth)) vth = 0;
           }
           let rth = this.theveninResistance(rep);
-          if (!isFinite(rth) || rth <= 0) rth = Infinity;
-          model = { key: sig, single: true, vth, rth };
+          let ledVf = null;
+          if (!isFinite(rth) || rth <= 0) {
+            for (const p of this.project.parts) {
+              if (p.type !== 'led' || this.burned[p.id]) continue;
+              const pa = this.nets.netOf(p.id, 'A');
+              const pc = this.nets.netOf(p.id, 'C');
+              if ((pa === grp.netA && pc === grp.netB) || (pa === grp.netB && pc === grp.netA)) {
+                const spec = AC.ledSpec ? AC.ledSpec((p.props && p.props.color) || 'red') : { vf: 1.8 };
+                ledVf = spec.vf || 1.8;
+                break;
+              }
+            }
+            rth = ledVf != null ? 100 : Infinity;
+          }
+          model = { key: sig, single: true, vth, rth, ledVf };
           if (sig) this._capModelCache = model;
         }
-        const { vth, rth } = model;
+        const { vth, rth, ledVf } = model;
         const oldCanonical = grp.members[0].sign * (grp.members[0].st.v || 0);
         let nextCanonical = oldCanonical;
         if (isFinite(rth)) {
           const tau = rth * grp.farads;
           if (!isFinite(tau) || tau <= 0) nextCanonical = vth;
           else nextCanonical = vth + (oldCanonical - vth) * (step > 0 ? Math.exp(-step / tau) : 1);
+          if (ledVf != null && Math.abs(nextCanonical) < ledVf) {
+            nextCanonical = Math.sign(nextCanonical || oldCanonical || 1) * ledVf;
+          }
         }
         grp.members.forEach((m) => {
           m.st.v = m.sign * nextCanonical;
