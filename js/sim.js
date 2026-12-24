@@ -1717,8 +1717,21 @@
     }
 
     pulseIn(pinId, state, timeoutUs) {
-      /* Only a HIGH echo pulse is supported. */
-      if (state === 0) return 0;
+      /* tone()/PWM square waves: return the high or low half-period width. */
+      const tpart = this.tonePins && this.tonePins[pinId];
+      if (tpart && this.toneState && this.toneState[tpart]) {
+        const f = Number(this.toneState[tpart].freq) || 440;
+        const half = Math.round(1e6 / (2 * f));
+        return half;
+      }
+      if (this.modes[pinId] === MODE_OUTPUT && this.isPwmPin(pinId)) {
+        const lvlOut = Number(this.outputs[pinId] || 0);
+        if (lvlOut > 0 && lvlOut < 255) {
+          const periodUs = 1e6 / 490;
+          const highUs = Math.round((periodUs * lvlOut) / 255);
+          return state ? highUs : Math.round(periodUs - highUs);
+        }
+      }
       const net = this.pinNet(pinId);
       if (!net) return 0;
       /* A wire holding this node at ground or a rail means there is no edge to
