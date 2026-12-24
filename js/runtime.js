@@ -1370,11 +1370,13 @@
       if (name === 'delay') {
         const ms = Math.max(0, num(args[0]));
         if (ms > 0) yield { type: 'delay', ms };
+        yield* this.runInterrupts();
         return 0;
       }
       if (name === 'delayMicroseconds') {
         const ms = Math.max(0, num(args[0]) / 1000);
         if (ms > 0) yield { type: 'delay', ms };
+        yield* this.runInterrupts();
         return 0;
       }
       const b = this.builtins && this.builtins[name];
