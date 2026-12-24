@@ -104,5 +104,11 @@
     "eslint": "^9.0.0",
     "prettier": "^3.0.0",
     "three": "^0.160.0"
+  },
+  "overrides": {
+    "tar": "^8.2.0",
+    "semver": "^7.8.6",
+    "minimatch": "^11.0.22",
+    "cross-spawn": "^8.0.0"
   }
 }
