@@ -3,6 +3,12 @@
 A static, build-free web app for building Arduino circuits on a breadboard, wiring
 parts with jumper wires, and running real Arduino C++ sketches in the browser.
 
+## Project status
+
+This project was built with the help of AI. Its interface somewhat mimics the
+Tinkercad website. Some parts are still incomplete and need further work, testing
+and development — in particular the 3D board view and the schematic view.
+
 ## Open it
 
 Double-click `index.html`, or serve the folder over HTTP:
@@ -95,7 +101,7 @@ an example runs, serial output appears, rename works and the project persists.
 - A short **guided tour** runs on first launch and can be replayed from Help. Switch
   **Language** (English / Français) in Settings → Appearance.
 - Installable as a PWA: a manifest and service worker cache the app for offline use when it is
-  hosted over HTTP(S) (see `docs/deploy.md`).
+  hosted over HTTP(S) (see `docs/deployment.md`).
 
 ### Keyboard
 
@@ -175,8 +181,8 @@ npm run serve:dist # preview the build over HTTP
 ```
 
 Hosting, required server headers and caching are covered in
-[`docs/deploy.md`](docs/deploy.md); accessibility in [`docs/a11y.md`](docs/a11y.md);
-the manual QA matrix in [`docs/qa.md`](docs/qa.md).
+[`docs/deployment.md`](docs/deployment.md); accessibility in [`docs/accessibility.md`](docs/accessibility.md);
+the manual QA matrix in [`docs/manual-qa.md`](docs/manual-qa.md).
 
 See `CONTRIBUTING.md` for setup, tests, and the PR checklist. See `CHANGELOG.md` for unreleased notes. Editor defaults live in `.editorconfig`.
 
@@ -190,4 +196,6 @@ and licence terms. The artwork is open-licensed.
 The code (layout, simulator, editor, app shell) is original to this project and
 licensed under MIT. See `LICENSE`. Artwork remains CC BY-SA 3.0 as documented in
 `assets/ATTRIBUTION.md`. UI fonts (Inter, JetBrains Mono) are SIL OFL 1.1; see
-`assets/fonts/LICENSE`.
+`assets/fonts/LICENSE`. Third-party components used by the app are credited in
+`assets/ATTRIBUTION.md`, including three.js (MIT, license text in
+`assets/licenses/three.js-LICENSE.txt`).

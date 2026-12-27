@@ -301,7 +301,7 @@ console.log(
     check('a bend outside the pin box survives', AC.trimWaypoints(s, t, drag), drag);
   }
 
-  /* Direct lines (the Tinkercad shape the user asked for): between any two
+  /* Direct lines: between any two
      consecutive points there is ONE straight segment, and a leg may be
      diagonal. Specced on the path string so a re-introduced elbow fails. */
   {

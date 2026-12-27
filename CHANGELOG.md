@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **Wires are now direct lines, like Tinkercad.** Every leg of a wire is the straight
+- **Wires are now direct lines.** Every leg of a wire is the straight
   line between the two points that define it - a pin and a click, or two clicks - so a
   wire passes through exactly the corners you placed and can run diagonally. Before, the
   router forced a 90° elbow into every pair of points, which meant one click produced two
@@ -218,7 +218,7 @@
   stops following the pointer, and a corner keeps its side instead of flipping. Each was
   mutation-tested against a build with the fix reverted.
 
-- **Tinkercad-style component settings: click a part to edit it.** Clicking a part (as
+- **Component settings: click a part to edit it.** Clicking a part (as
   opposed to dragging it) now opens its compact settings panel, and standard values are a
   dropdown rather than a row of chips: a resistor offers 10 Ω – 1 MΩ, a capacitor 1 µF –
   4700 µF, plus "Custom…" for anything typed by hand. The Properties panel gained the same
@@ -449,7 +449,7 @@ Every finding was traced to the design error behind it and fixed there, not at t
 
 ### Documentation
 
-- `docs/artwork.md` (artwork loading strategy), `docs/deploy.md` (hosting, headers, caching), `docs/a11y.md` (audit + limitations), `docs/qa.md` (manual QA matrix)
+- `docs/artwork-strategy.md` (artwork loading strategy), `docs/deployment.md` (hosting, headers, caching), `docs/accessibility.md` (audit + limitations), `docs/manual-qa.md` (manual QA matrix)
 
 ### Testing
 

@@ -26,7 +26,7 @@ npm test
 
 That runs `tests/interp-test.js`, `tests/circuit-test.js`, `tests/components-test.js`, and `tests/settings-test.js`. The first three must stay green (baseline: 295 tests). The same suites run on push and pull request via `.github/workflows/ci.yml`.
 
-Browser smoke (not in CI yet; see `docs/playwright.md`):
+Browser smoke (not in CI yet; see `docs/browser-tests.md`):
 
 ```
 npx playwright install --with-deps chromium
@@ -38,7 +38,7 @@ npm run lint
 npm run format:check
 ```
 
-Existing source is not Prettier-clean. See `docs/tooling-baseline.md`. Do not reformat the whole tree in an unrelated PR.
+Existing source is not Prettier-clean. See `docs/tooling-setup.md`. Do not reformat the whole tree in an unrelated PR.
 
 ## Pull request checklist
 

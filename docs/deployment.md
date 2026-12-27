@@ -56,7 +56,7 @@ Notes:
 - Keep `style-src` / `script-src` `'unsafe-inline'`: the app uses an inline
   theme bootstrap script and inline style attributes throughout.
 - Serve `js/parts-art.js` (and the whole bundle) with gzip or brotli and
-  long-lived caching. See `docs/artwork.md` for why the artwork stays inlined.
+  long-lived caching. See `docs/artwork-strategy.md` for why the artwork stays inlined.
 
 ## Caching
 

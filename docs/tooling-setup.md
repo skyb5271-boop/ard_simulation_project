@@ -13,7 +13,7 @@ Baseline exception list (would change if Prettier `--write` were applied):
 - `CircuitLab_AI_Implementation_Plan.md`
 - `README.md`
 - `css/app.css`
-- `docs/baseline.md`
+- `docs/project-baseline.md`
 - `index.html`
 - `js/app.js`
 - `js/canvas.js`

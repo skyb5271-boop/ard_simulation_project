@@ -45,7 +45,7 @@
     return String(+n.toFixed(4));
   };
 
-  /* Standard component values, as the tidy dropdown Tinkercad offers when a
+  /* Standard component values, as the tidy dropdown offered when a
      part is selected. Each list is ascending; the UI adds a "Custom…" entry so
      an unusual value typed by the user is never lost. */
   AC.STANDARD_VALUES = {
@@ -295,7 +295,7 @@
 
   /* How a wire is routed between the points that define it.
 
-     `straight` (the default) is Tinkercad's behaviour: the wire is the polyline
+     `straight` (the default) is the default behaviour: the wire is the polyline
      through the pins and the points you clicked, so each leg is a single direct
      line and a wire may run diagonally. Nothing is invented between two clicks.
 
@@ -601,7 +601,7 @@
     { color: '#eceff1', label: 'White' },
   ];
 
-  /* Vivid jumper-wire palette, close to the real Tinkercad cables. */
+  /* Vivid jumper-wire palette, close to real jumper cables. */
   AC.NET_COLORS = ['#1e88e5', '#43a047', '#fb8c00', '#8e24aa', '#00acc1', '#e53935', '#c0ca33', '#6d4c41'];
   AC.wireColorFor = function (net) {
     if (!net) return '#78909c';

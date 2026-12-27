@@ -74,7 +74,7 @@ function prefixIds(text, prefix) {
    ------------------------------------------------------------------------- */
 const POST = {
   breadboard(t) {
-    /* Fritzing ships a grey board; Tinkercad's breadboard is near-white. */
+    /* Fritzing ships a grey board; the in-app breadboard is near-white. */
     t = t.replace(/(<rect id="rect425"[^>]*?)fill="#D9D9D9"/, '$1fill="#F0EFEA"');
     t = t.replace(/(<path id="path438"[^>]*?)fill="#CCC9C9"/, '$1fill="#E4E2DC"');
     return t;
@@ -88,7 +88,7 @@ const POST = {
   },
 
   resistor(t) {
-    /* Tan body (Tinkercad look) and five colour-band slots. */
+    /* Tan body and five colour-band slots. */
     t = t.replace(
       /(<path id="body"[^>]*?)fill="#7BC6B8"/,
       '$1fill="#DCC8A2" stroke="#a98a5f" stroke-width=".12"'

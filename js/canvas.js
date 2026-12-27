@@ -1273,7 +1273,7 @@
         if (this.opts.onChange) this.opts.onChange('move-end');
       } else {
         /* A press on a part that never moved is a click-to-select, not a drag.
-           That is the gesture Tinkercad uses to open a component's settings, so
+           That is the standard gesture to open a component's settings, so
            the compact inspector follows the click. Dragging never trips this,
            which keeps re-arranging a circuit free of popovers. */
         this.clickedPart = drag.part.id;

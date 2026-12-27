@@ -92,7 +92,7 @@
         const lo = prop.min != null ? ' min="' + prop.min + '"' : '';
         const hi = prop.max != null ? ' max="' + prop.max + '"' : '';
         /* A standard value list (resistance, capacitance) adds a dropdown of
-           the usual parts-catalogue values, the way Tinkercad's inspector does.
+           the usual parts-catalogue values, as in a compact inspector.
            "Custom..." keeps whatever the user typed in the number field below,
            so an unusual value is never silently rounded to a stock one. */
         let selectHtml = '';
@@ -1067,7 +1067,7 @@
             <input type="text" class="led-hex" inputmode="text" spellcheck="false"
               data-led-hex="1" maxlength="7" value="${hex}" aria-label="LED colour hex code">
           </div>
-          <div class="prop-note">Pick a standard colour or dial in a custom hue. Electrical values follow the colour, the same way Tinkercad maps LED colour to Vf and wavelength.</div>
+          <div class="prop-note">Pick a standard colour or dial in a custom hue. Electrical values follow the colour, so the forward voltage and wavelength follow the LED colour.</div>
         </div>
         <div class="prop-group">
           <div class="prop-label">Electrical</div>

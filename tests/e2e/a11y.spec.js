@@ -2,11 +2,11 @@ const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 
 /* Accessibility audit (T9.3): no critical/serious violations on the main view
-   and the key modals. The SVG canvas is inherently visual; see docs/a11y.md. */
+   and the key modals. The SVG canvas is inherently visual; see docs/accessibility.md. */
 async function audit(page, context) {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa'])
-    .disableRules(['color-contrast']) // theme contrast is tuned separately (see docs/a11y.md)
+    .disableRules(['color-contrast']) // theme contrast is tuned separately (see docs/accessibility.md)
     .analyze();
   const serious = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
   if (serious.length) {

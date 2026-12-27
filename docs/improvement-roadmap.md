@@ -33,7 +33,7 @@ Do this before touching behaviour, so later phases can prove they helped.
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | 0.1 | **Wire the existing checks into one gate:** `npm run check` → eslint + prettier + `tests/*.js` + `playwright test` + `node tools/schematic-audit.js`.              | The schematic audit already exits non-zero on overlap; a future symbol change can silently reintroduce it. |
 | 0.2 | **Add a `tests/fidelity-test.js` skeleton** with a table of "real Arduino says X, we say Y" cases (one line per behaviour). Start with the cases Phase 1 will fix. | Makes simulator accuracy a tracked number, not a vibe.                                                     |
-| 0.3 | **Add a coverage hint to `docs/qa.md`**: which parts/modes have automated coverage and which are manual-only (today: schematic gesture paths, plotter, tour).      | Stops the manual matrix from becoming fiction.                                                             |
+| 0.3 | **Add a coverage hint to `docs/manual-qa.md`**: which parts/modes have automated coverage and which are manual-only (today: schematic gesture paths, plotter, tour).      | Stops the manual matrix from becoming fiction.                                                             |
 
 **Done when:** `npm run check` is green in CI-less form and `fidelity-test.js` reports a score.
 
@@ -120,7 +120,7 @@ vector file.
 
 ## Phase 4 — Keyboard, touch and reach (~1 week)
 
-`docs/qa.md` lists 390 px as a target width, which the current three-pane layout cannot deliver.
+`docs/manual-qa.md` lists 390 px as a target width, which the current three-pane layout cannot deliver.
 
 1. **Mobile layout** — below 860 px: canvas fills the screen, palette becomes a bottom sheet, editor
    becomes a slide-up panel. Wiring on touch: tap pin → tap pin (this already exists as a fallback —
@@ -144,7 +144,7 @@ Runs alongside everything; each item is small and prevents a class of bug.
 
 1. **Harden remote input** (before Phase 2 ships): strict project schema, size limits, no `innerHTML`
    from project data (they are already `escapeHtml`-guarded in most places — audit the rest), and a
-   CSP that matches `docs/deploy.md`.
+   CSP that matches `docs/deployment.md`.
 2. **Split `js/app.js` (4848 lines)** — the honest approach for a no-build app: add three more
    `<script>` files (`js/app-panels.js`, `js/app-projects.js`, `js/app-commands.js`) and keep
    `App` as a namespace of pure functions/objects it mixes in. No module system needed; the suites

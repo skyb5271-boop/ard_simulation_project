@@ -4924,7 +4924,7 @@ body.embed-mode .stage::after {
 }
 
 /* Standard-value dropdown in the compact inspector. Matches the number field
-   below it so the two read as one control, the way Tinkercad's inspector does. */
+   below it so the two read as one control in the compact inspector. */
 .quickedit-field select {
   flex: 1;
   min-width: 0;
@@ -5122,7 +5122,7 @@ html[dir='rtl'] .wire-hex {
   display: none;
 }
 
-/* Scratch blocks, Tinkercad-style: a Blocks sidebar on the side holds the
+/* Scratch blocks: a Blocks sidebar on the side holds the
    categories and their blocks; the script workspace stays beside it.
    Block silhouettes come from 9-slice SVG masks (puzzle notch on top, plug
    underneath, rounded corners) so blocks really interlock when stacked. */

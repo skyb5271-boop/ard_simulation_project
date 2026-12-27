@@ -333,8 +333,8 @@
     'DC VOLTS': 'VOLTS CC',
     'DC AMPS': 'AMPÈRES CC',
     OHMS: 'OHMS',
-    'Pick a standard colour or dial in a custom hue. Electrical values follow the colour, the same way Tinkercad maps LED colour to Vf and wavelength.':
-      'Choisissez une couleur standard ou une teinte personnalisée. Les valeurs électriques suivent la couleur, comme Tinkercad associe la couleur de la LED à Vf et à la longueur d’onde.',
+    'Pick a standard colour or dial in a custom hue. Electrical values follow the colour, so the forward voltage and wavelength follow the LED colour.':
+      'Choisissez une couleur standard ou une teinte personnalisée. Les valeurs électriques suivent la couleur : la tension directe et la longueur d’onde suivent donc la couleur de la LED.',
     Electrical: 'Électrique',
     'Forward voltage': 'Tension directe',
     Wavelength: 'Longueur d’onde',

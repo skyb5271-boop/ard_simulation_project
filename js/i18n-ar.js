@@ -319,8 +319,8 @@
     'DC VOLTS': 'فولت DC',
     'DC AMPS': 'أمبير DC',
     OHMS: 'أوم',
-    'Pick a standard colour or dial in a custom hue. Electrical values follow the colour, the same way Tinkercad maps LED colour to Vf and wavelength.':
-      'اختر لونًا قياسيًا أو درجة لون مخصصة. تتبع القيم الكهربائية اللون، كما يربط Tinkercad لون LED بالجهد الأمامي والطول الموجي.',
+    'Pick a standard colour or dial in a custom hue. Electrical values follow the colour, so the forward voltage and wavelength follow the LED colour.':
+      'اختر لونًا قياسيًا أو درجة لون مخصصة. تتبع القيم الكهربائية اللون، لذا يتبع الجهد الأمامي والطول الموجي لون LED.',
     Electrical: 'كهربائي',
     'Forward voltage': 'الجهد الأمامي',
     Wavelength: 'الطول الموجي',

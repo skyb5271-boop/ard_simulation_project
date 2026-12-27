@@ -157,13 +157,13 @@ theme tokens. The following fixed colors are intentional and documented:
 
 | File                               | Description                                     |
 | ---------------------------------- | ----------------------------------------------- |
-| `theme-qa/theme-light.png`         | Light theme, full app                           |
-| `theme-qa/theme-dark.png`          | Dark theme, full app                            |
-| `theme-qa/theme-contrast.png`      | High-contrast theme, full app                   |
-| `theme-qa/theme-menu-contrast.png` | Theme menu open in the contrast theme           |
-| `theme-qa/examples-modal-dark.png` | Examples modal in the dark theme                |
-| `theme-qa/schematic-light.png`     | Schematic mode (flat, crisp) in the light theme |
-| `theme-qa/mobile-390-light.png`    | Light theme rendered at 390 px                  |
+| `theme-quality-images/theme-light.png`         | Light theme, full app                           |
+| `theme-quality-images/theme-dark.png`          | Dark theme, full app                            |
+| `theme-quality-images/theme-contrast.png`      | High-contrast theme, full app                   |
+| `theme-quality-images/theme-menu-contrast.png` | Theme menu open in the contrast theme           |
+| `theme-quality-images/examples-modal-dark.png` | Examples modal in the dark theme                |
+| `theme-quality-images/schematic-light.png`     | Schematic mode (flat, crisp) in the light theme |
+| `theme-quality-images/mobile-390-light.png`    | Light theme rendered at 390 px                  |
 
 ## Acceptance
 

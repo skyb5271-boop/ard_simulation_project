@@ -520,7 +520,7 @@ void loop() {
           if (this.embed) return;
           this.openWireQuickEdit(wire, at);
         },
-        /* Tinkercad-style: clicking a part (without dragging it) opens its
+        /* Clicking a part (without dragging it) opens its
            compact settings. Dragging never triggers this, so re-arranging a
            circuit stays free of popovers. */
         onSelectPartClick: (part, at) => {

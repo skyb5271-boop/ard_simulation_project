@@ -29,7 +29,7 @@ async function partPt(page, type) {
   }, type);
 }
 
-test('a single click on a part opens its settings, like Tinkercad', async ({ page }) => {
+test('a single click on a part opens its settings', async ({ page }) => {
   await load(page);
   const pt = await partPt(page, 'resistor');
   await page.mouse.click(pt.x, pt.y);
